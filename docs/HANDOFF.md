@@ -10,7 +10,7 @@
 
 | # | المرحلة | الحالة |
 |---|---|---|
-| 1 | الأساس | ✅ (ناقص بس ربطه بـ GitHub، شوف القسم 2) |
+| 1 | الأساس | ✅ (مربوط بـ GitHub) |
 | 2 | الواجهة في Blade | ✅ |
 | 3 | المحتوى | ✅ `7447bc1` |
 | 4 | الأعمال والميديا | ✅ `206ab64` |
@@ -25,14 +25,9 @@
 
 ---
 
-## 2. قبل ما ترفع على GitHub (على الجهاز ده)
+## 2. GitHub والحاجات اللي مش فيه
 
-- [ ] **`hulul-laravel` مالوش remote لسه.** اعمل repo جديد على GitHub (يفضّل Private) وبعدين:
-  ```
-  git remote add origin https://github.com/islamosman2541998/hulul-laravel.git
-  git push -u origin master
-  ```
-  (الفرع اسمه `master` مش `main`.)
+- [x] المشروع مرفوع على https://github.com/islamosman2541998/hulul-laravel (الفرع `main`). على الجهاز التاني اعمل `git clone` وكمّل من القسم 3.
 - [ ] `hulul-v2` (الموقع الثابت) ليه remote بالفعل (`islamosman2541998/hulul-v2`). فيه فولدر `.claude/` مش متضاف، وده مش مهم. نسخة من الـ spec موجودة كمان في `hulul-laravel/docs/LARAVEL-SPEC.md`.
 
 ### حاجات **مش** هتتنقل مع Git، خد بالك منها
