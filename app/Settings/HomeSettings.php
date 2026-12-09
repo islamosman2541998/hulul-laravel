@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Settings;
+
+use Spatie\LaravelSettings\Settings;
+
+/** Home page sections (spec 7.4): order, show/hide, headings, counts and sources. */
+class HomeSettings extends Settings
+{
+    /** [['key' => 'services', 'visible' => true], ...] in display order. */
+    public array $sections;
+
+    /** ['services' => ['eyebrow' => [ar, en], 'title' => [...], 'text' => [...]], ...] */
+    public array $headings;
+
+    public int $services_count;
+
+    /** all | featured | manual */
+    public string $services_source;
+
+    public array $services_ids;
+
+    public int $work_count;
+
+    /** latest | featured | manual */
+    public string $work_source;
+
+    public array $work_ids;
+
+    public int $faq_count;
+
+    public int $testi_count;
+
+    /** seconds between slides */
+    public int $testi_interval;
+
+    /** seconds for one loop of the logos strip */
+    public int $clients_speed;
+
+    public bool $clients_second_row;
+
+    /** [['value' => 1256, 'prefix' => '+', 'suffix' => '', 'label' => [ar, en]], ...] */
+    public array $numbers;
+
+    public static function group(): string
+    {
+        return 'home';
+    }
+
+    public const SECTIONS = ['about', 'services', 'work', 'clients', 'faq', 'testi', 'cta'];
+}

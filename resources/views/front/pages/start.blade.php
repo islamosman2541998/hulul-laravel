@@ -2,7 +2,7 @@
 @section('body')
 @php($S = $T['start'])
 @php($F = $T['form'])
-@include('front.blocks.page-hero', ['eyebrowText' => $V['eyebrows']['contact'], 'heading' => $S['title'], 'lead' => $S['lead'], 'crumbs' => [['label' => $S['title']]], 'imgId' => Front::data()['pageImages']['start']])
+@include('front.blocks.page-hero', ['eyebrowText' => $V['eyebrows']['contact'], 'heading' => $page->section('heading') ?: $page->title, 'lead' => $page->intro, 'crumbs' => [['label' => $page->title]], 'hero' => $page->getFirstMedia('hero')])
 <section class="sec start">
   <div class="wrap start__wrap">
     <ol class="stepper" data-stepper-nav>@foreach ($S['steps'] as $i => $t)<li{!! $i === 0 ? ' class="is-current" aria-current="step"' : '' !!}><span>{{ Front::pad($i + 1) }}</span>{{ $t }}</li>@endforeach</ol>
@@ -23,7 +23,7 @@
       <fieldset class="step" data-step="1" hidden>
         <legend class="h3">{{ $S['steps'][1] }}</legend>
         <p class="step__hint">{{ $S['hint'] }}</p>
-        <div class="choices">@foreach ($C['services'] as $s)<label class="choice"><input type="checkbox" name="services" value="{{ $s['slug'] }}"><span>{{ $s['name'] }}</span></label>@endforeach</div>
+        <div class="choices">@foreach (Content::services() as $s)<label class="choice"><input type="checkbox" name="services" value="{{ $s->slug }}"><span>{{ $s->name }}</span></label>@endforeach</div>
         <p class="err" hidden data-services-err>{{ $S['servicesErr'] }}</p>
         <div class="step__nav"><button type="button" class="pill pill--ghost" data-prev-step>{{ $S['back'] }}</button><button type="button" class="pill" data-next-step>{{ $S['next2'] }}</button></div>
       </fieldset>

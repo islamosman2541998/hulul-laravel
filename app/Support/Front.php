@@ -22,6 +22,9 @@ class Front
     /** The current page path without the language prefix, e.g. "services/branding" ('' for home). */
     public static string $path = '';
 
+    /** True while rendering a signed preview (noindex + "preview" bar). */
+    public static bool $preview = false;
+
     public static function data(): array
     {
         return self::$data ??= json_decode(file_get_contents(database_path('data/content.json')), true, flags: JSON_THROW_ON_ERROR);
@@ -116,9 +119,67 @@ class Front
         'crm' => 'crm-dashboard.webp',
     ];
 
-    public static function mascot(string $slug): HtmlString
+    /** Mascot illustration of a service (media "mascot", else the built-in file by slug). */
+    public static function mascot(\App\Models\Service|string $service): HtmlString
     {
-        return new HtmlString('<img src="'.e(asset('assets/img/mascots/'.(self::MASCOTS[$slug] ?? 'presentation.png'))).'" alt="" width="150" height="150" loading="lazy" decoding="async">');
+        $slug = is_string($service) ? $service : $service->slug;
+        $url = is_string($service) ? null : $service->getFirstMediaUrl('mascot');
+        $url = $url ?: asset('assets/img/mascots/'.(self::MASCOTS[$slug] ?? 'presentation.png'));
+
+        return new HtmlString('<img src="'.e($url).'" alt="" width="150" height="150" loading="lazy" decoding="async">');
+    }
+
+    /**
+     * Responsive image from the media library, same markup as img(). Uses the WebP sizes (w480/w960/w1920)
+     * that exist, and the original file until they are made.
+     */
+    public static function media(?\Spatie\MediaLibrary\MediaCollections\Models\Media $media, string $alt = '', int $w = 1200, string $cls = '', bool $eager = false, string $sizes = '(max-width: 800px) 100vw, 50vw'): HtmlString
+    {
+        if (! $media) {
+            return new HtmlString('');
+        }
+        $set = [];
+        foreach ([480, 960, 1920] as $width) { // the sizes made by HasResponsiveImages
+            if ($media->hasGeneratedConversion('w'.$width)) {
+                $set[$width] = $media->getUrl('w'.$width);
+            }
+        }
+        $src = $set ? (collect($set)->first(fn ($u, $width) => $width >= $w) ?? end($set)) : $media->getUrl();
+        $srcset = $set ? collect($set)->map(fn ($u, $width) => e($u).' '.$width.'w')->join(', ') : '';
+        $load = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
+
+        return new HtmlString(sprintf(
+            '<img class="%s" src="%s"%s alt="%s" %s decoding="async">',
+            e($cls), e($src), $srcset ? ' srcset="'.$srcset.'" sizes="'.e($sizes).'"' : '', e($alt), $load
+        ));
+    }
+
+    /** HTML from the rich editor, cleaned (no scripts, no event attributes). */
+    public static function safeHtml(?string $html): HtmlString
+    {
+        return new HtmlString($html ? \Illuminate\Support\Str::sanitizeHtml($html) : '');
+    }
+
+    /** Text from a settings field ['ar' => .., 'en' => ..]; falls back to the other language (spec 3.1). */
+    public static function tr(mixed $value, ?string $locale = null): string
+    {
+        if (! is_array($value)) {
+            return (string) $value;
+        }
+        $locale ??= self::locale();
+        $other = $locale === 'ar' ? 'en' : 'ar';
+
+        return (string) (filled($value[$locale] ?? null) ? $value[$locale] : ($value[$other] ?? ''));
+    }
+
+    /** URL of a settings media field: a stored path on the public disk, or a full URL. */
+    public static function fileUrl(?string $value): ?string
+    {
+        if (! $value) {
+            return null;
+        }
+
+        return preg_match('#^https?://#', $value) ? $value : \Illuminate\Support\Facades\Storage::disk('public')->url($value);
     }
 
     /** Cache-busted asset URL for files we edit (css/js). */

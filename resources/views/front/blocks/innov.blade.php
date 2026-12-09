@@ -1,4 +1,4 @@
-@php($I = $T['innov'])
+@php($I = array_replace_recursive($T['innov'], (array) (Content::page('services')?->section('innov') ?? [])))
 <section class="innov sec" aria-labelledby="innov-h">
   <div class="wrap">
     <h2 class="innov__h" id="innov-h"><span class="outline">{{ $I['parts'][0] }}</span> <b>+</b> <span class="outline">{{ $I['parts'][1] }}</span> <b>=</b> <span class="solid">{{ $I['parts'][2] }}</span></h2>

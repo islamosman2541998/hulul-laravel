@@ -1,5 +1,5 @@
 @extends('front.layout')
 @section('body')
-@include('front.blocks.page-hero', ['eyebrowText' => null, 'heading' => $heading, 'lead' => null, 'crumbs' => [['label' => $heading]], 'imgId' => Front::data()['pageImages']['legal']])
-<section class="sec"><div class="wrap legal"><p>{{ Front::fmt($T['legalText'], $heading) }}</p></div></section>
+@include('front.blocks.page-hero', ['eyebrowText' => null, 'heading' => $page->title, 'lead' => $page->intro, 'crumbs' => [['label' => $page->title]], 'hero' => $page->getFirstMedia('hero')])
+<section class="sec"><div class="wrap legal">{!! Front::safeHtml($page->body) !!}</div></section>
 @endsection

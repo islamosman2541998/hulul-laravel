@@ -163,7 +163,7 @@
     });
   });
 
-  /* testimonials slider: autoplay every 3s + arrows + drag; touch scrolls natively */
+  /* testimonials slider: autoplay (data-interval seconds, default 3) + arrows + drag; touch scrolls natively */
   $$('[data-tslider]').forEach((sl) => {
     const track = $('[data-track]', sl);
     const cards = $$('.tcard', sl);
@@ -181,7 +181,7 @@
     const paused = () => rm || dragging || touching || !visible || document.hidden;
     const restart = () => {
       clearInterval(timer);
-      timer = paused() ? 0 : setInterval(() => goTo(index() + 1), 3000);
+      timer = paused() ? 0 : setInterval(() => goTo(index() + 1), (Number(sl.dataset.interval) || 3) * 1000);
     };
     const goTo = (i) => {
       const last = lastIndex();

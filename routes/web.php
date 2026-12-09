@@ -13,6 +13,10 @@ Route::get(config('hulul.admin_path').'/locale/{locale}', function (string $loca
     return redirect()->back(fallback: url(config('hulul.admin_path')));
 })->whereIn('locale', ['ar', 'en'])->name('admin.locale');
 
+// Signed preview of drafts (spec 7.10), one hour.
+Route::get('preview/{type}/{id}', \App\Http\Controllers\PreviewController::class)
+    ->middleware('signed')->whereNumber('id')->name('preview');
+
 // Old static links (*.html) -> clean links, 301 (spec 1.3).
 Route::get('{path}.html', function (string $path) {
     $path = preg_replace('#(^|/)index$#', '', $path);

@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Filament\Pages\Settings;
+
+use App\Filament\Support\Lang;
+use App\Filament\Support\SettingsBase;
+use App\Models\Project;
+use App\Models\Service;
+use App\Settings\HomeSettings;
+use BackedEnum;
+use Filament\Forms\Components\Hidden;
+use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
+use Filament\Schemas\Components\Fieldset;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+
+/** Home page (spec 7.4): order and show/hide of sections, headings, how many items and which ones, numbers. */
+class ManageHome extends SettingsBase
+{
+    protected static string $settings = HomeSettings::class;
+
+    protected static string $langKey = 'home';
+
+    protected static ?string $group = 'content';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+
+    protected static ?int $navigationSort = 2;
+
+    /** sections that have their own heading texts */
+    private const HEADED = ['services', 'work', 'clients', 'faq', 'testi', 'cta'];
+
+    public function form(Schema $schema): Schema
+    {
+        $t = fn (string $k) => __('admin.home.'.$k);
+        $s = fn (string $k) => __('admin.home.sections_list.'.$k);
+
+        return $schema->components([
+            Tabs::make('home')->persistTabInQueryString()->columnSpanFull()->tabs([
+                Tab::make($t('tab_sections'))->icon(Heroicon::OutlinedQueueList)->schema([
+                    Section::make($t('sections'))->description($t('sections_help'))->schema([
+                        Repeater::make('sections')->hiddenLabel()
+                            ->schema([
+                                Hidden::make('key'),
+                                Toggle::make('visible')->label($t('visible'))->inline(),
+                            ])
+                            ->itemLabel(fn (array $state) => $s($state['key'] ?? ''))
+                            ->addable(false)->deletable(false)->reorderableWithDragAndDrop()->collapsible(false),
+                    ]),
+                ]),
+                Tab::make($t('tab_headings'))->icon(Heroicon::OutlinedLanguage)->schema([
+                    Lang::tabs(fn (string $l) => array_map(fn (string $key) => Fieldset::make($s($key))->columns(1)->schema([
+                        TextInput::make("headings.{$key}.eyebrow.{$l}")->label($t('eyebrow')),
+                        TextInput::make("headings.{$key}.title.{$l}")->label($t('heading')),
+                        Textarea::make("headings.{$key}.text.{$l}")->label($t('text'))->rows(2),
+                    ]), self::HEADED), key: 'headings-tabs'),
+                ]),
+                Tab::make($t('tab_content'))->icon(Heroicon::OutlinedAdjustmentsHorizontal)->schema([
+                    Section::make($s('services'))->columns(2)->schema([
+                        TextInput::make('services_count')->label($t('count'))->numeric()->minValue(1)->maxValue(20)->required(),
+                        ToggleButtons::make('services_source')->label($t('source'))->inline()->live()->required()
+                            ->options(['all' => $t('source_all'), 'featured' => $t('source_featured'), 'manual' => $t('source_manual')]),
+                        Select::make('services_ids')->label($t('pick'))->multiple()->columnSpanFull()
+                            ->options(fn () => Service::query()->ordered()->get()->mapWithKeys(fn ($r) => [$r->id => $r->name]))
+                            ->visible(fn (Get $get) => $get('services_source') === 'manual'),
+                    ]),
+                    Section::make($s('work'))->columns(2)->schema([
+                        TextInput::make('work_count')->label($t('count'))->numeric()->minValue(1)->maxValue(30)->required(),
+                        ToggleButtons::make('work_source')->label($t('source'))->inline()->live()->required()
+                            ->options(['latest' => $t('source_latest'), 'featured' => $t('source_featured'), 'manual' => $t('source_manual')]),
+                        Select::make('work_ids')->label($t('pick'))->multiple()->columnSpanFull()
+                            ->options(fn () => Project::query()->ordered()->get()->mapWithKeys(fn ($r) => [$r->id => $r->title]))
+                            ->visible(fn (Get $get) => $get('work_source') === 'manual'),
+                    ]),
+                    Grid::make(['default' => 1, 'md' => 2])->schema([
+                        Section::make($s('faq'))->schema([
+                            TextInput::make('faq_count')->label($t('count'))->numeric()->minValue(1)->maxValue(30)->required(),
+                        ]),
+                        Section::make($s('testi'))->schema([
+                            TextInput::make('testi_count')->label($t('count'))->numeric()->minValue(1)->maxValue(30)->required(),
+                            TextInput::make('testi_interval')->label($t('testi_interval'))->numeric()->minValue(2)->maxValue(20)->suffix($t('seconds'))->required(),
+                        ]),
+                        Section::make($s('clients'))->schema([
+                            TextInput::make('clients_speed')->label($t('clients_speed'))->helperText($t('clients_speed_help'))->numeric()->minValue(10)->maxValue(200)->suffix($t('seconds'))->required(),
+                            Toggle::make('clients_second_row')->label($t('clients_second_row')),
+                        ]),
+                    ]),
+                ]),
+                Tab::make($t('tab_numbers'))->icon(Heroicon::OutlinedChartBar)->schema([
+                    Section::make($t('numbers'))->description($t('numbers_help'))->schema([
+                        Repeater::make('numbers')->hiddenLabel()
+                            ->schema([
+                                TextInput::make('prefix')->label($t('prefix'))->maxLength(3),
+                                TextInput::make('value')->label($t('value'))->numeric()->required(),
+                                TextInput::make('suffix')->label($t('suffix'))->maxLength(3),
+                                TextInput::make('label.ar')->label($t('label').' ('.__('admin.lang.ar').')')->required(),
+                                TextInput::make('label.en')->label($t('label').' ('.__('admin.lang.en').')'),
+                            ])
+                            ->columns(5)->maxItems(4)->reorderableWithDragAndDrop()
+                            ->itemLabel(fn (array $state) => ($state['prefix'] ?? '').($state['value'] ?? '').($state['suffix'] ?? '')),
+                    ]),
+                ]),
+            ]),
+        ]);
+    }
+
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        foreach (['sections', 'numbers'] as $k) {
+            $data[$k] = array_values($data[$k] ?? []);
+        }
+        foreach (['services_ids', 'work_ids'] as $k) {
+            $data[$k] = array_map('intval', array_values($data[$k] ?? []));
+        }
+        foreach (['services_count', 'work_count', 'faq_count', 'testi_count', 'testi_interval', 'clients_speed'] as $k) {
+            $data[$k] = (int) $data[$k];
+        }
+        foreach ($data['numbers'] as &$n) {
+            $n['value'] = (int) $n['value'];
+            $n['prefix'] ??= '';
+            $n['suffix'] ??= '';
+        }
+
+        return $data;
+    }
+}

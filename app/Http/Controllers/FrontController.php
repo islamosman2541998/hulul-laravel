@@ -2,93 +2,125 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\Front;
+use App\Models\Page;
+use App\Models\Post;
+use App\Models\Service;
+use App\Support\Content;
 use Illuminate\Contracts\View\View;
 
-/** Front site pages (same pages and markup as the static site). */
+/** Front site pages. Content comes from App\Support\Content (database). */
 class FrontController extends Controller
 {
-    private function c(): array
+    private function suffix(): string
     {
-        return Front::content();
+        return __('front.T.pages.suffix');
+    }
+
+    /** A fixed page; 404 when it is hidden, a draft or not translated in this language. */
+    private function page(string $key): Page
+    {
+        $page = Content::page($key);
+        abort_unless($page && $page->isPublic(), 404);
+
+        return $page;
+    }
+
+    /** Renders a fixed page (also used by the preview, which skips the visibility check). */
+    public function renderPage(Page $page): View
+    {
+        return match ($page->key) {
+            'privacy', 'terms' => view('front.pages.legal', ['page' => $page, 'active' => '', 'title' => $page->seo_title ?: $page->title.$this->suffix(), 'desc' => $page->seo_description ?: $page->title]),
+            'start' => view('front.pages.start', ['page' => $page, 'active' => ''] + $this->meta($page)),
+            default => view('front.pages.'.$page->key, ['page' => $page, 'active' => $page->key] + $this->meta($page)),
+        };
+    }
+
+    private function meta(Page $page): array
+    {
+        return [
+            'title' => $page->seo_title ?: $page->title.$this->suffix(),
+            'desc' => $page->seo_description ?: (string) $page->intro,
+        ];
     }
 
     public function home(): View
     {
-        $P = $this->c()['T']['pages']['home'];
+        $P = __('front.T.pages.home');
 
         return view('front.pages.home', ['title' => $P['title'], 'desc' => $P['desc'], 'active' => 'home', 'cls' => 'home']);
     }
 
     public function about(): View
     {
-        $P = $this->c()['T']['pages']['about'];
-
-        return view('front.pages.about', ['P' => $P, 'title' => $P['title'], 'desc' => $P['desc'], 'active' => 'about']);
+        return $this->renderPage($this->page('about'));
     }
 
     public function services(): View
     {
-        $P = $this->c()['T']['pages']['services'];
-
-        return view('front.pages.services', ['P' => $P, 'title' => $P['title'], 'desc' => $P['desc'], 'active' => 'services']);
+        return $this->renderPage($this->page('services'));
     }
 
     public function service(string $slug): View
     {
-        $list = $this->c()['services'];
-        $i = collect($list)->search(fn ($s) => $s['slug'] === $slug);
-        abort_if($i === false, 404);
-        $s = $list[$i];
-        $others = collect($list)->reject(fn ($_, $j) => $j === $i)->take(3)->values()->all();
+        $s = Content::service($slug);
+        abort_if(! $s, 404);
+
+        return $this->renderService($s);
+    }
+
+    public function renderService(Service $s): View
+    {
+        $list = Content::services()->values();
+        $i = $list->search(fn ($o) => $o->id === $s->id);
+        $i = $i === false ? $list->count() : $i;
 
         return view('front.pages.service', [
-            's' => $s, 'i' => $i, 'others' => $others,
-            'title' => $s['name'].$this->c()['T']['pages']['suffix'], 'desc' => $s['intro'], 'active' => 'services',
+            's' => $s, 'i' => $i, 'others' => $list->reject(fn ($o) => $o->id === $s->id)->take(3)->values(),
+            'title' => $s->seo_title ?: $s->name.$this->suffix(), 'desc' => $s->seo_description ?: (string) $s->intro, 'active' => 'services',
         ]);
     }
 
     public function work(): View
     {
-        $P = $this->c()['T']['pages']['work'];
-
-        return view('front.pages.work', ['P' => $P, 'title' => $P['title'], 'desc' => $P['desc'], 'active' => 'work']);
+        return $this->renderPage($this->page('work'));
     }
 
     public function blog(): View
     {
-        $B = $this->c()['V']['blog'];
+        abort_if(Content::posts()->isEmpty(), 404);
 
-        return view('front.pages.blog', ['title' => $B['pageTitle'], 'desc' => $B['desc'], 'active' => 'blog']);
+        return $this->renderPage($this->page('blog'));
     }
 
     public function post(string $slug): View
     {
-        $posts = collect($this->c()['posts']);
-        $p = $posts->firstWhere('slug', $slug);
+        $p = Content::post($slug);
         abort_if(! $p, 404);
-        $others = $posts->reject(fn ($q) => $q['slug'] === $slug);
-        $related = $others->where('svc', $p['svc'])->concat($others->where('svc', '!=', $p['svc']))->take(3)->values()->all();
-        $svc = collect($this->c()['services'])->firstWhere('slug', $p['svc']);
+
+        return $this->renderPost($p);
+    }
+
+    public function renderPost(Post $p): View
+    {
+        $svc = Content::postService($p);
+        $others = Content::posts()->reject(fn ($q) => $q->id === $p->id);
+        $sameSvc = fn ($q) => $svc && $q->services->contains('id', $svc->id);
+        $related = $others->filter($sameSvc)->concat($others->reject($sameSvc))->take(3)->values();
 
         return view('front.pages.post', [
             'p' => $p, 'svc' => $svc, 'related' => $related,
-            'title' => $p['title'].$this->c()['T']['pages']['suffix'], 'desc' => $p['excerpt'], 'active' => 'blog',
+            'title' => $p->seo_title ?: $p->title.$this->suffix(), 'desc' => $p->seo_description ?: (string) $p->excerpt, 'active' => 'blog',
         ]);
     }
 
     public function contact(): View
     {
-        $P = $this->c()['T']['pages']['contact'];
-
-        return view('front.pages.contact', ['P' => $P, 'title' => $P['title'], 'desc' => $P['desc'], 'active' => 'contact']);
+        return $this->renderPage($this->page('contact'));
     }
 
     public function startProject(): View
     {
-        $P = $this->c()['T']['pages']['start'];
-
-        return view('front.pages.start', ['title' => $P['title'], 'desc' => $P['desc'], 'active' => '']);
+        return $this->renderPage($this->page('start'));
     }
 
     public function privacy(): View
@@ -103,8 +135,6 @@ class FrontController extends Controller
 
     private function legal(string $key): View
     {
-        $title = $this->c()['T'][$key];
-
-        return view('front.pages.legal', ['heading' => $title, 'title' => $title.$this->c()['T']['pages']['suffix'], 'desc' => $title, 'active' => '']);
+        return $this->renderPage($this->page($key));
     }
 }

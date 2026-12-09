@@ -16,7 +16,7 @@
   </div>
   <div class="wrap menu__body">
     <ol class="menu__nav">
-      @foreach ($C['nav'] as $i => $n)<li style="--i:{{ $i }}"><a href="{{ Front::url(Front::pathFromHtml($n['href'])) }}"@if ($n['key'] === $active) aria-current="page"@endif><small dir="ltr">{{ Front::pad($i + 1) }}.</small>{{ $n['label'] }}</a></li>@endforeach
+      @foreach ($C['nav'] as $i => $n)<li style="--i:{{ $i }}"><a href="{{ Front::url($n['path']) }}"@if ($n['key'] === $active) aria-current="page"@endif><small dir="ltr">{{ Front::pad($i + 1) }}.</small>{{ $n['label'] }}</a></li>@endforeach
     </ol>
     <div class="menu__side" style="--i:{{ count($C['nav']) }}">
       <a class="pill" href="{{ Front::url('start-project') }}">{{ $T['startProject'] }}</a>

@@ -1,2 +1,2 @@
-@php($bsvc = collect($C['services'])->firstWhere('slug', $p['svc']))
-<span class="bmeta">@if ($link ?? false)<a class="bcat" href="{{ Front::url('services/'.$bsvc['slug']) }}">{{ $bsvc['name'] }}</a>@else<span class="bcat">{{ $bsvc['name'] }}</span>@endif<time datetime="{{ $p['date'] }}">{{ Front::date($p['date']) }}</time><span>{{ Front::fmt($V['blog']['mins'], $p['mins']) }}</span></span>
+@php($bsvc = Content::postService($p))
+<span class="bmeta">@if ($bsvc)@if ($link ?? false)<a class="bcat" href="{{ Front::url('services/'.$bsvc->slug) }}">{{ $bsvc->name }}</a>@else<span class="bcat">{{ $bsvc->name }}</span>@endif @endif<time datetime="{{ $p->published_at?->toDateString() }}">{{ $p->published_at ? Front::date($p->published_at->toDateString()) : '' }}</time><span>{{ Front::fmt($V['blog']['mins'], $p->reading_minutes) }}</span></span>

@@ -7,11 +7,11 @@
     </div>
     <div>
       <h2 class="ftr__h">{{ $V['nav'] }}</h2>
-      <ul class="ftr__links">@foreach ($C['nav'] as $n)<li><a href="{{ Front::url(Front::pathFromHtml($n['href'])) }}">{{ $n['label'] }}</a></li>@endforeach</ul>
+      <ul class="ftr__links">@foreach ($C['nav'] as $n)<li><a href="{{ Front::url($n['path']) }}">{{ $n['label'] }}</a></li>@endforeach</ul>
     </div>
     <div>
       <h2 class="ftr__h">{{ $T['servicesH'] }}</h2>
-      <ul class="ftr__links ftr__links--2">@foreach ($C['services'] as $s)<li><a href="{{ Front::url('services/'.$s['slug']) }}">{{ $s['name'] }}</a></li>@endforeach</ul>
+      <ul class="ftr__links ftr__links--2">@foreach (Content::services() as $s)<li><a href="{{ Front::url('services/'.$s->slug) }}">{{ $s->name }}</a></li>@endforeach</ul>
     </div>
     <div>
       <h2 class="ftr__h">{{ $V['contactCol'] }}</h2>
@@ -28,6 +28,7 @@
   <div class="lb__stage" data-lightbox-stage></div>
   <p class="lb__title" data-lightbox-title></p>
 </dialog>
+@if ($mascots->whatsapp && count($site['branches']))
 <div class="wa" data-wa>
   <div class="wa__menu" id="wa-menu" hidden>
     <p>{{ $T['waChoose'] }}</p>
@@ -37,11 +38,16 @@
     <button class="wa__btn" type="button" aria-expanded="false" aria-controls="wa-menu" aria-label="{{ $T['waAria'] }}" data-wa-toggle><img class="wa__mascot" src="{{ asset('assets/img/mascots/whatsapp.webp') }}" alt="" width="251" height="300" decoding="async" draggable="false"></button>
   </div>
 </div>
+@endif
+@if ($mascots->back_to_top)
 <button type="button" class="totop" aria-label="{{ $lang === 'ar' ? 'العودة إلى أعلى الصفحة' : 'Back to top' }}" data-totop>
   <svg class="totop__ring" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="24" pathLength="100" data-totop-ring/></svg>
   {{ Icon::get('arrow', 'i totop__ic') }}
 </button>
+@endif
+@if ($mascots->walker)
 <div class="walker" aria-hidden="true" data-walker data-pose="wave">
   <div class="walker__body" data-walker-body><span class="walker__shadow"></span><span class="walker__fig">@foreach (['stand' => 146, 'walk' => 152, 'wave' => 183, 'jump' => 187] as $pose => $w)<img src="{{ asset('assets/img/mascots/walker-'.$pose.'.webp') }}" alt="" width="{{ $w }}" height="260" decoding="async" draggable="false" data-pose="{{ $pose }}">@endforeach</span></div>
 </div>
+@endif
 <div class="cursor" aria-hidden="true" data-cursor></div>

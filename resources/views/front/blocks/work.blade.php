@@ -1,15 +1,18 @@
 @php
   $W = $T['work'];
-  $limit = $limit ?? 6; $heading = $heading ?? true; $page = $page ?? false;
-  $cats = collect($C['cats'])->filter(fn ($c) => collect($C['work'])->contains('cat', $c['key']));
-  $items = $page ? $C['work'] : array_slice($C['work'], 0, $limit);
+  $heading = $heading ?? true; $page = $page ?? false;
+  $all = Content::projects();
+  $items = $page ? $all : ($projects ?? Content::homeProjects());
+  $used = $items->map(fn ($p) => $p->services->first()?->work_category ?? 'other')->unique();
+  $cats = collect(__('front.workCats') ?: [])->only($used->all());
 @endphp
-<section class="work sec" id="work" data-work data-step="{{ $page ? 9 : $limit }}">
+@if ($items->isNotEmpty())
+<section class="work sec" id="work" data-work data-step="{{ $page ? 9 : $items->count() }}">
   <div class="wrap">
     @if ($heading)<div class="head head--row"><div><p class="eyebrow">{{ $V['eyebrows']['work'] }}</p><h2 class="h2">{{ $W['h2'] }}</h2></div><a class="tlink" href="{{ Front::url('work') }}">{{ $V['viewAll'] }}</a></div>@endif
     <div class="filter" role="group" aria-label="{{ $W['filtersAria'] }}" data-filters>
       <button type="button" class="is-on" data-filter="all" aria-pressed="true">{{ $W['all'] }}</button>
-      @foreach ($cats as $c)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $c['key'] }}" aria-pressed="false">{{ $c['label'] }}</button>@endforeach
+      @foreach ($cats as $key => $label)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $key }}" aria-pressed="false">{{ $label }}</button>@endforeach
     </div>
     <ul class="wgrid" data-grid>
       @foreach ($items as $i => $w)@include('front.blocks.work-card')@endforeach
@@ -18,3 +21,4 @@
     @if ($page)<div class="work__more"><button type="button" class="box-btn" data-more>{{ $V['loadMore'] }}</button></div>@endif
   </div>
 </section>
+@endif

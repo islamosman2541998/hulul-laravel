@@ -3,36 +3,32 @@
 @php
   $B = $V['blog'];
   $brand = $lang === 'ar' ? 'حلول' : 'Hulul';
-  $ld = ['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $p['title'], 'description' => $p['excerpt'], 'datePublished' => $p['date'], 'inLanguage' => $lang, 'image' => Front::px($p['img'], 1600), 'author' => ['@type' => 'Organization', 'name' => $brand], 'publisher' => ['@type' => 'Organization', 'name' => $brand]];
+  $ld = ['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $p->title, 'description' => $p->excerpt, 'datePublished' => $p->published_at?->toDateString(), 'inLanguage' => $lang, 'image' => $p->getFirstMediaUrl('cover'), 'author' => ['@type' => 'Organization', 'name' => $brand], 'publisher' => ['@type' => 'Organization', 'name' => $brand]];
 @endphp
 <article class="post">
   <header class="phero post__hero">
-    <div class="phero__bg">{{ Front::img($p['img'], '', 1920, '', true) }}</div>
+    <div class="phero__bg">{{ Front::media($p->getFirstMedia('cover'), '', 1920, '', true) }}</div>
     <div class="wrap post__head">
       <nav class="crumbs" aria-label="{{ $T['crumbsAria'] }}"><ol>
         <li><a href="{{ Front::url() }}">{{ $T['home'] }}</a></li>
         <li><a href="{{ Front::url('blog') }}">{{ $B['eyebrow'] }}</a></li>
-        <li aria-current="page">{{ $p['title'] }}</li>
+        <li aria-current="page">{{ $p->title }}</li>
       </ol></nav>
       @include('front.blocks.blog-meta', ['link' => true])
-      <h1 class="phero__title post__title">{{ $p['title'] }}</h1>
-      <p class="phero__lead">{{ $p['excerpt'] }}</p>
+      <h1 class="phero__title post__title">{{ $p->title }}</h1>
+      <p class="phero__lead">{{ $p->excerpt }}</p>
     </div>
   </header>
   <div class="sec post__sec">
     <div class="wrap post__grid">
       <div class="prose">
-        @foreach ($p['body'] as $b)
-          @if (is_string($b))<p>{{ $b }}</p>
-          @elseif ($b[0] === 'h')<h2>{{ $b[1] }}</h2>
-          @elseif ($b[0] === 'ul')<ul>@foreach ($b[1] as $li)<li>{{ $li }}</li>@endforeach</ul>
-          @elseif ($b[0] === 'quote')<blockquote><p>{{ $b[1] }}</p></blockquote>
-          @endif
-        @endforeach
+        {!! Front::safeHtml($p->body) !!}
+        @if ($svc)
         <aside class="post__svc">
-          <span class="post__svc-ic">{{ Front::mascot($svc['slug']) }}</span>
-          <div><p class="post__svc-h">{{ $B['svcBox'] }}</p><a class="tlink" href="{{ Front::url('services/'.$svc['slug']) }}">{{ Front::fmt($B['svcLink'], $svc['name']) }}</a></div>
+          <span class="post__svc-ic">{{ Front::mascot($svc) }}</span>
+          <div><p class="post__svc-h">{{ $B['svcBox'] }}</p><a class="tlink" href="{{ Front::url('services/'.$svc->slug) }}">{{ Front::fmt($B['svcLink'], $svc->name) }}</a></div>
         </aside>
+        @endif
       </div>
       <aside class="post__aside">
         @include('front.blocks.share')

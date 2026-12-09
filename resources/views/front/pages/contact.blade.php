@@ -1,5 +1,5 @@
 @extends('front.layout')
 @section('body')
-@include('front.blocks.page-hero', ['eyebrowText' => $V['eyebrows']['contact'], 'heading' => $T['contact']['h2'], 'lead' => $P['lead'], 'crumbs' => [['label' => $P['h1']]], 'imgId' => Front::data()['pageImages']['contact']])
+@include('front.blocks.page-hero', ['eyebrowText' => $V['eyebrows']['contact'], 'heading' => $page->section('heading') ?: $page->title, 'lead' => $page->intro, 'crumbs' => [['label' => $page->title]], 'hero' => $page->getFirstMedia('hero')])
 @include('front.blocks.contact')
 @endsection

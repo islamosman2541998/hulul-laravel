@@ -6,6 +6,7 @@
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $desc }}">
 <meta name="theme-color" content="#0B0340">
+@if (Front::$preview)<meta name="robots" content="noindex, nofollow">@endif
 <meta property="og:title" content="{{ $title }}">
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:locale" content="{{ $T['locale'] }}">
@@ -19,6 +20,7 @@
 @stack('head')
 </head>
 <body class="{{ $cls ?? '' }}">
+@if (Front::$preview)<div style="position:fixed;inset-inline:0;bottom:0;z-index:9999;background:#F2BF04;color:#0B0340;text-align:center;font:600 14px/1 sans-serif;padding:8px">{{ $lang === 'ar' ? 'معاينة: الصفحة دي مش ظاهرة للزوار بالشكل ده' : 'Preview: visitors do not see this page like this' }}</div>@endif
 @include('front.partials.header')
 <main id="main">
 @yield('body')

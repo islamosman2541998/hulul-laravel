@@ -6,7 +6,7 @@
       <p>{{ $T['about']['p1'] }}</p>
       @if ($withCta ?? true)<a class="tlink" href="{{ Front::url('about') }}">{{ $T['about']['cta'] }}</a>@endif
       <dl class="stats">
-        @foreach ($C['numbers'] as $n)<div><dd><span class="num" data-count="{{ $n['value'] }}" data-prefix="{{ $n['prefix'] }}" data-suffix="{{ $n['suffix'] }}">{{ $n['prefix'] }}{{ number_format($n['value']) }}{{ $n['suffix'] }}</span></dd><dt>{{ $n['label'] }}</dt></div>@endforeach
+        @foreach ($home->numbers as $n)<div><dd><span class="num" data-count="{{ (int) $n['value'] }}" data-prefix="{{ $n['prefix'] ?? '' }}" data-suffix="{{ $n['suffix'] ?? '' }}">{{ $n['prefix'] ?? '' }}{{ number_format((int) $n['value']) }}{{ $n['suffix'] ?? '' }}</span></dd><dt>{{ Front::tr($n['label'] ?? '') }}</dt></div>@endforeach
       </dl>
     </div>
     <div class="we__collage">
