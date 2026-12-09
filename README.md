@@ -11,6 +11,8 @@ The Hulul agency website and its dashboard. Everything follows **[docs/LARAVEL-S
 5. `php artisan storage:link`
 6. `php artisan serve --port=8010` and open `http://localhost:8010/admin`.
 
+> Moving to another machine or picking up later? Read `docs/HANDOFF.md` first (what is left, setup, what is not in git).
+
 ## What is done
 
 | Phase (spec section 10) | Status |
