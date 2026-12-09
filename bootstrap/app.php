@@ -18,4 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Front 404 (spec 6.5): a saved redirect first, then the log, then the 404 page in the visitor's language.
+        $exceptions->render(fn (Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, Request $request) => App\Support\NotFound::handle($request));
     })->create();

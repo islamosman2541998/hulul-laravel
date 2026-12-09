@@ -3,6 +3,12 @@
 namespace App\Filament\Support;
 
 use App\Enums\ContentStatus;
+use App\Models\Page;
+use App\Settings\SeoSettings;
+use App\Support\Front;
+use App\Support\Seo;
+use Filament\Actions\Action;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -13,7 +19,9 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Str;
 
 /** Shared form pieces: main column + side column, publishing box, SEO box, slug. */
@@ -54,19 +62,85 @@ class ContentForm
         return ($status instanceof ContentStatus ? $status->value : $status) === ContentStatus::Scheduled->value;
     }
 
-    public static function seo(): Section
+    /**
+     * SEO box (spec 6.2, 7.11): search title and description, share title, description and image,
+     * canonical, noindex, a Google result preview and a WhatsApp card preview per language,
+     * and a button that opens the Facebook Sharing Debugger for the saved page.
+     *
+     * @param  string  $titleField  the item's main title field (used when the SEO title is empty)
+     * @param  string|null  $descField  the item's short text (used when the SEO description is empty)
+     */
+    public static function seo(string $titleField = 'title', ?string $descField = null): Section
     {
+        $t = fn (string $k) => __('admin.seo_box.'.$k);
+
         return Section::make(__('admin.common.seo'))
             ->description(__('admin.common.seo_help'))
             ->collapsed()
+            ->headerActions([
+                Action::make('facebookDebugger')->label($t('fb_debugger'))->icon(Heroicon::OutlinedArrowTopRightOnSquare)
+                    ->color('gray')->size('sm')
+                    ->url(fn ($record) => $record ? 'https://developers.facebook.com/tools/debug/?q='.urlencode((string) self::publicUrl($record, $record->slug ?? null, 'ar')) : null)
+                    ->openUrlInNewTab()
+                    ->visible(fn ($record) => $record?->exists && self::publicUrl($record, $record->slug ?? null, 'ar')),
+            ])
             ->schema([
                 Lang::tabs(fn (string $l) => [
-                    TextInput::make("seo_title.{$l}")->label(__('admin.common.seo_title'))->maxLength(70)
+                    TextInput::make("seo_title.{$l}")->label(__('admin.common.seo_title'))->maxLength(70)->live(debounce: 600)
                         ->hint(fn (?string $state) => mb_strlen((string) $state).' / 60'),
-                    Textarea::make("seo_description.{$l}")->label(__('admin.common.seo_description'))->rows(3)->maxLength(200)
+                    Textarea::make("seo_description.{$l}")->label(__('admin.common.seo_description'))->rows(3)->maxLength(200)->live(debounce: 600)
                         ->hint(fn (?string $state) => mb_strlen((string) $state).' / 160'),
+                    TextInput::make("og_title.{$l}")->label($t('og_title'))->helperText($t('og_title_help'))->maxLength(95)->live(debounce: 600),
+                    Textarea::make("og_description.{$l}")->label($t('og_description'))->rows(2)->maxLength(200)->live(debounce: 600),
+                    View::make('filament.seo-preview')->viewData(fn (Get $get, $record) => self::preview($get, $record, $l, $titleField, $descField)),
                 ], key: 'seo-tabs'),
+                SpatieMediaLibraryFileUpload::make('og')->label($t('og_image'))->helperText($t('og_image_help'))
+                    ->collection('og')->image()->imageEditor()->imageEditorAspectRatioOptions(['1.91:1'])->maxSize(10240),
+                Grid::make(['default' => 1, 'md' => 2])->schema([
+                    TextInput::make('seo_canonical')->label($t('canonical'))->helperText($t('canonical_help'))->url()->maxLength(255),
+                    Toggle::make('noindex')->label($t('noindex'))->helperText($t('noindex_help'))->inline(false)->live(),
+                ]),
             ]);
+    }
+
+    /** Public link of an item in a language (null when it has none or no slug yet). */
+    public static function publicUrl($record, ?string $slug, string $locale): ?string
+    {
+        if ($record instanceof Page) {
+            $path = $record->key === 'start' ? 'start-project' : $record->key;
+        } else {
+            $prefix = $record && method_exists($record, 'publicPrefix') ? $record::publicPrefix() : null;
+            if (! $prefix || blank($slug)) {
+                return null;
+            }
+            $path = $prefix.$slug;
+        }
+
+        return Front::url($path, $locale);
+    }
+
+    /** What Google and WhatsApp would show, from the form as it is now. */
+    private static function preview(Get $get, $record, string $l, string $titleField, ?string $descField): array
+    {
+        $seo = app(SeoSettings::class);
+        $site = Front::tr($seo->site_name, $l);
+        $name = (string) $get("{$titleField}.{$l}");
+        $title = filled($get("seo_title.{$l}")) ? (string) $get("seo_title.{$l}")
+            : ($name !== '' ? strtr($seo->title_template, ['%title%' => $name, '%sep%' => $seo->separator, '%site%' => $site]) : '');
+        $desc = filled($get("seo_description.{$l}")) ? (string) $get("seo_description.{$l}")
+            : (($descField && filled($get("{$descField}.{$l}"))) ? (string) $get("{$descField}.{$l}") : Front::tr($seo->default_description, $l));
+
+        return [
+            'l' => $l,
+            'title' => $title,
+            'desc' => Seo::clip($desc),
+            'ogTitle' => filled($get("og_title.{$l}")) ? (string) $get("og_title.{$l}") : $title,
+            'ogDesc' => Seo::clip(filled($get("og_description.{$l}")) ? (string) $get("og_description.{$l}") : $desc, 200),
+            'url' => self::publicUrl($record, $get('slug'), $l) ?? Front::url('', $l),
+            'host' => parse_url(url('/'), PHP_URL_HOST),
+            'image' => $record?->exists ? Seo::image($record, $title)['url'] : Seo::defaultImage()['url'],
+            'noindex' => (bool) $get('noindex'),
+        ];
     }
 
     /** English slug, the same for both languages; filled from the English title while empty. */

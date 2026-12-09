@@ -426,6 +426,18 @@ return array (
       'feedTitle' => 'Hulul blog',
       'gallery' => 'Image gallery',
     ),
+    'notFound' => 
+    array (
+      'crumb' => 'Page not found',
+      'h1' => 'We could not find this page',
+      'lead' => 'The link may have changed or the page was removed. You can continue from one of the links below.',
+      'h2' => 'Where would you like to go?',
+      'home' => 'Home page',
+      'services' => 'Our services',
+      'work' => 'Our work',
+      'contact' => 'Contact us',
+      'title' => 'Page not found',
+    ),
   ),
   'workCats' => 
   array (

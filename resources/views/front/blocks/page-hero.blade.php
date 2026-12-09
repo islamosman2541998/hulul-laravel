@@ -11,4 +11,5 @@
     @if (! empty($lead))<p class="phero__lead">{{ $lead }}</p>@endif
     <a class="ring" href="{{ Front::url('start-project') }}"><span>{{ $V['startNow'] }}</span></a>
   </div>
+  @if (empty($noSchema))<script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org'] + \App\Support\Schema::breadcrumb($crumbs), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>@endif
 </section>

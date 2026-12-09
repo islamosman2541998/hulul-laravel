@@ -24,32 +24,46 @@ class SetFrontLocale
 {
     public function handle(Request $request, Closure $next, string $locale = Front::DEFAULT_LOCALE): Response
     {
+        self::apply($locale, $request->path());
+
+        return $next($request);
+    }
+
+    /** Language from the first path segment (for pages outside the route groups, like the 404 page). */
+    public static function localeFromPath(string $path): string
+    {
+        $first = explode('/', trim($path, '/'))[0];
+
+        return in_array($first, Front::LOCALES, true) && $first !== Front::DEFAULT_LOCALE ? $first : Front::DEFAULT_LOCALE;
+    }
+
+    /** Sets the language and the page path, and shares the view data. Also used by the 404 page. */
+    public static function apply(string $locale, string $requestPath): void
+    {
         app()->setLocale($locale);
 
-        $path = trim($request->path(), '/');
+        $path = trim($requestPath, '/');
         if ($locale !== Front::DEFAULT_LOCALE) {
             $path = trim(preg_replace('#^'.preg_quote($locale, '#').'(/|$)#', '', $path), '/');
         }
         Front::$path = $path;
 
-        [$T, $V] = $this->texts();
+        [$T, $V] = self::texts();
 
         View::share([
             'T' => $T,
             'V' => $V,
             'C' => ['nav' => __('front.nav')],
-            'site' => $this->site(),
+            'site' => self::site(),
             'lang' => $locale,
             'rtl' => $T['dir'] === 'rtl',
             'home' => app(HomeSettings::class),
             'mascots' => app(MascotSettings::class),
         ]);
-
-        return $next($request);
     }
 
     /** Fixed texts with the dashboard values on top. */
-    private function texts(): array
+    private static function texts(): array
     {
         $T = __('front.T');
         $V = __('front.V');
@@ -98,7 +112,7 @@ class SetFrontLocale
     }
 
     /** Contacts in the shape the layout uses. */
-    private function site(): array
+    private static function site(): array
     {
         $general = app(GeneralSettings::class);
 

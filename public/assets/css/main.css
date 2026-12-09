@@ -864,3 +864,8 @@ a.bcat:hover { color: var(--gold); }
   .pb-cta { padding: 20px; }
   .pb-gallery ul { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 404 page (phase 6) */
+.nf__in { display: grid; justify-items: center; gap: 28px; text-align: center; padding-block: 24px 40px; }
+.nf__h { font-size: clamp(1.25rem, 2.2vw, 1.6rem); font-weight: 700; }
+.nf__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }

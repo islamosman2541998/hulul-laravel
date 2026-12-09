@@ -22,3 +22,15 @@ Artisan::command('content:publish-scheduled', function () {
 })->purpose('Publish scheduled articles and works whose time has come');
 
 \Illuminate\Support\Facades\Schedule::command('content:publish-scheduled')->everyMinute()->withoutOverlapping();
+
+// Sitemaps are rebuilt on every save; this nightly run also catches scheduled items that went live (spec 6.3).
+Artisan::command('seo:sitemap', function () {
+    \App\Support\Sitemap::flush();
+    \App\Support\Sitemap::index();
+    foreach (\App\Support\Sitemap::PARTS as $part) {
+        \App\Support\Sitemap::part($part);
+    }
+    $this->info('Sitemaps rebuilt.');
+})->purpose('Rebuild the cached XML sitemaps');
+
+\Illuminate\Support\Facades\Schedule::command('seo:sitemap')->dailyAt('03:00');

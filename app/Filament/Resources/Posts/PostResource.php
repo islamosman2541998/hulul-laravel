@@ -65,7 +65,7 @@ class PostResource extends ContentResource
                     PostEditor::make("body.{$l}", __('admin.posts.body')),
                 ], ['title', 'body']),
             ]),
-            ContentForm::seo(),
+            ContentForm::seo('title', 'excerpt'),
         ], [
             ContentForm::publishing(),
             Section::make(__('admin.common.basics'))->schema([

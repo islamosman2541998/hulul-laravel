@@ -99,7 +99,7 @@ class ProjectResource extends ContentResource
                     ->badge(fn (Get $get) => count($get('media_items') ?? []) ?: null)->schema([self::mediaList()]),
                 Tab::make(self::t('tab_links'))->icon(Heroicon::OutlinedLink)->schema(self::linksTab()),
                 Tab::make(self::t('tab_details'))->icon(Heroicon::OutlinedSquaresPlus)->schema([self::extraBlocks()]),
-                Tab::make(__('admin.common.seo'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([ContentForm::seo()->collapsed(false)]),
+                Tab::make(__('admin.common.seo'))->icon(Heroicon::OutlinedMagnifyingGlass)->schema([ContentForm::seo('title', 'summary')->collapsed(false)]),
             ]),
         ], [
             Section::make(self::t('preview'))->description(self::t('preview_help'))->schema([

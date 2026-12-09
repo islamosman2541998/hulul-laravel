@@ -45,7 +45,7 @@ class CategoryResource extends ContentResource
                     Textarea::make("description.{$l}")->label(__('admin.categories.description'))->rows(3),
                 ], ['name']),
             ]),
-            ContentForm::seo(),
+            ContentForm::seo('name', 'description'),
         ], [
             ContentForm::publishing(featured: false),
             Section::make(__('admin.common.basics'))->schema([ContentForm::slug('categories')]),

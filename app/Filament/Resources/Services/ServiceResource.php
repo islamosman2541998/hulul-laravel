@@ -56,7 +56,7 @@ class ServiceResource extends ContentResource
                         ->collapsed()->reorderableWithDragAndDrop()->defaultItems(0),
                 ], ['name', 'short']),
             ]),
-            ContentForm::seo(),
+            ContentForm::seo('name', 'intro'),
         ], [
             ContentForm::publishing(),
             Section::make(__('admin.common.basics'))->schema([

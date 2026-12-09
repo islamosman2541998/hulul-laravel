@@ -39,6 +39,50 @@ trait IsContent
         return $changes;
     }
 
+    /** Path prefix of the item's public page, or null (pages, FAQs, partners...). */
+    public static function publicPrefix(): ?string
+    {
+        return match (static::class) {
+            \App\Models\Service::class => 'services/',
+            \App\Models\Project::class => 'work/',
+            \App\Models\Post::class => 'blog/',
+            \App\Models\Category::class => 'blog/category/',
+            default => null,
+        };
+    }
+
+    /**
+     * SEO on save (spec 6.3, 6.5): clear the sitemaps, add a 301 when a slug changes
+     * (both languages; older redirects to the old link are pointed to the new one), tell IndexNow.
+     */
+    public static function bootIsContent(): void
+    {
+        static::updated(function ($model) {
+            $prefix = static::publicPrefix();
+            if (! $prefix || ! $model->wasChanged('slug') || blank($old = $model->getOriginal('slug'))) {
+                return;
+            }
+            foreach (Front::LOCALES as $l) {
+                $lp = $l === Front::DEFAULT_LOCALE ? '' : $l.'/';
+                $from = $lp.$prefix.$old;
+                $to = $lp.$prefix.$model->slug;
+                \App\Models\Redirect::query()->where('from_path', $to)->delete();
+                \App\Models\Redirect::query()->where('to_path', $from)->update(['to_path' => $to]);
+                \App\Models\Redirect::query()->updateOrCreate(['from_path' => $from], ['to_path' => $to, 'status' => 301, 'is_active' => true, 'note' => 'auto: slug changed']);
+            }
+        });
+
+        foreach (['saved', 'deleted', 'restored'] as $event) {
+            static::$event(function ($model) {
+                \App\Support\Sitemap::flush();
+                $prefix = static::publicPrefix();
+                if ($prefix && $model->exists && ! $model->trashed()) {
+                    \App\Support\IndexNow::submit(collect(Front::LOCALES)->filter(fn ($l) => $model->isTranslatedIn($l))->map(fn ($l) => Front::url($prefix.$model->slug, $l))->values()->all());
+                }
+            });
+        }
+    }
+
     public function initializeIsContent(): void
     {
         $this->mergeCasts([

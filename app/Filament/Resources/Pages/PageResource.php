@@ -120,7 +120,7 @@ class PageResource extends ContentResource
                     ]),
                 ], ['title']),
             ]),
-            ContentForm::seo(),
+            ContentForm::seo('title', 'intro'),
         ], [
             ContentForm::publishing(featured: false),
             Section::make(__('admin.common.media'))->schema([

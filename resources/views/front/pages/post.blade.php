@@ -2,10 +2,8 @@
 @section('body')
 @php
   $B = $V['blog'];
-  $brand = $lang === 'ar' ? 'حلول' : 'Hulul';
   $faqLd = $body->faq ? ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => array_map(fn ($it) => ['@type' => 'Question', 'name' => $it['q'], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $it['a']]], $body->faq)] : null;
   $cat = Content::postCategory($p);
-  $ld = ['@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => $p->title, 'description' => $p->excerpt, 'datePublished' => $p->published_at?->toDateString(), 'inLanguage' => $lang, 'image' => $p->getFirstMediaUrl('cover'), 'author' => ['@type' => 'Organization', 'name' => $brand], 'publisher' => ['@type' => 'Organization', 'name' => $brand]];
 @endphp
 <article class="post">
   <header class="phero post__hero">
@@ -41,7 +39,7 @@
       </aside>
     </div>
   </div>
-  <script type="application/ld+json">{!! json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
+  <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org'] + \App\Support\Schema::breadcrumb(array_values(array_filter([['label' => $B['eyebrow'], 'href' => 'blog'], $cat ? ['label' => $cat->name, 'href' => 'blog/category/'.$cat->slug] : null, ['label' => $p->title]]))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
   @if ($faqLd)<script type="application/ld+json">{!! json_encode($faqLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endif
 </article>
 @if ($related->isNotEmpty())

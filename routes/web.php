@@ -17,6 +17,16 @@ Route::get(config('hulul.admin_path').'/locale/{locale}', function (string $loca
 Route::get('preview/{type}/{id}', \App\Http\Controllers\PreviewController::class)
     ->middleware('signed')->whereNumber('id')->name('preview');
 
+// Search engine and browser files (spec 6.1, 6.3).
+Route::controller(\App\Http\Controllers\SeoController::class)->group(function () {
+    Route::get('sitemap.xml', 'sitemapIndex')->name('sitemap');
+    Route::get('sitemap-{part}.xml', 'sitemap')->whereIn('part', \App\Support\Sitemap::PARTS);
+    Route::get('robots.txt', 'robots');
+    Route::get('llms.txt', 'llms');
+    Route::get('site.webmanifest', 'manifest');
+    Route::get('{key}.txt', 'indexNowKey')->where('key', '[a-z0-9]{32}');
+});
+
 // Old static links (*.html) -> clean links, 301 (spec 1.3).
 Route::get('{path}.html', function (string $path) {
     $path = preg_replace('#(^|/)index$#', '', $path);

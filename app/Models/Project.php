@@ -33,7 +33,7 @@ class Project extends Model implements HasMedia
 
     protected $guarded = ['id'];
 
-    public array $translatable = ['title', 'client_name', 'summary', 'seo_title', 'seo_description'];
+    public array $translatable = ['title', 'client_name', 'summary', 'seo_title', 'seo_description', 'og_title', 'og_description'];
 
     protected array $requiredTranslations = ['title'];
 

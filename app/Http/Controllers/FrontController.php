@@ -10,17 +10,14 @@ use App\Models\Service;
 use App\Support\Content;
 use App\Support\Front;
 use App\Support\PostBody;
+use App\Support\Schema;
+use App\Support\Seo;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Response;
 
 /** Front site pages. Content comes from App\Support\Content (database). */
 class FrontController extends Controller
 {
-    private function suffix(): string
-    {
-        return __('front.T.pages.suffix');
-    }
-
     /** A fixed page; 404 when it is hidden, a draft or not translated in this language. */
     private function page(string $key): Page
     {
@@ -34,25 +31,32 @@ class FrontController extends Controller
     public function renderPage(Page $page): View
     {
         return match ($page->key) {
-            'privacy', 'terms' => view('front.pages.legal', ['page' => $page, 'active' => '', 'title' => $page->seo_title ?: $page->title.$this->suffix(), 'desc' => $page->seo_description ?: $page->title]),
-            'start' => view('front.pages.start', ['page' => $page, 'active' => ''] + $this->meta($page)),
-            default => view('front.pages.'.$page->key, ['page' => $page, 'active' => $page->key] + $this->meta($page)),
+            'privacy', 'terms' => view('front.pages.legal', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro ?: $page->title, $page)]),
+            'start' => view('front.pages.start', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro, $page)]),
+            default => view('front.pages.'.$page->key, ['page' => $page, 'active' => $page->key, 'seo' => $this->pageSeo($page)]),
         };
     }
 
-    private function meta(Page $page): array
+    /** Head and structured data of a fixed page: lists for work and blog (spec 6.4), branches on contact. */
+    private function pageSeo(Page $page): Seo
     {
-        return [
-            'title' => $page->seo_title ?: $page->title.$this->suffix(),
-            'desc' => $page->seo_description ?: (string) $page->intro,
-        ];
+        $seo = Seo::make($page->title, $page->intro, $page);
+
+        return match ($page->key) {
+            'work' => $seo->schema(Schema::collection($page->title, $seo->description, Content::projects()->map(fn ($p) => Front::url('work/'.$p->slug)))),
+            'blog' => $seo->schema(Schema::collection($page->title, $seo->description, Content::posts()->map(fn ($p) => Front::url('blog/'.$p->slug)))),
+            'contact' => $seo->schema(...Schema::localBusinesses()),
+            default => $seo,
+        };
     }
 
     public function home(): View
     {
         $P = __('front.T.pages.home');
 
-        return view('front.pages.home', ['title' => $P['title'], 'desc' => $P['desc'], 'active' => 'home', 'cls' => 'home']);
+        $seo = Seo::make($P['title'], $P['desc'], raw: true)->schema(...Schema::localBusinesses());
+
+        return view('front.pages.home', ['seo' => $seo, 'active' => 'home', 'cls' => 'home']);
     }
 
     public function about(): View
@@ -79,9 +83,11 @@ class FrontController extends Controller
         $i = $list->search(fn ($o) => $o->id === $s->id);
         $i = $i === false ? $list->count() : $i;
 
+        $seo = Seo::make($s->name, $s->intro ?: $s->short, $s);
+
         return view('front.pages.service', [
             's' => $s, 'i' => $i, 'others' => $list->reject(fn ($o) => $o->id === $s->id)->take(3)->values(),
-            'title' => $s->seo_title ?: $s->name.$this->suffix(), 'desc' => $s->seo_description ?: (string) $s->intro, 'active' => 'services',
+            'seo' => $seo->schema(Schema::service($s, $seo)), 'active' => 'services',
         ]);
     }
 
@@ -101,11 +107,11 @@ class FrontController extends Controller
 
     public function renderWork(Project $p): View
     {
+        $seo = Seo::make($p->title, (string) $p->summary ?: $p->title, $p);
+
         return view('front.pages.work-show', [
             'p' => $p, 'related' => Content::relatedProjects($p),
-            'title' => $p->seo_title ?: $p->title.$this->suffix(),
-            'desc' => $p->seo_description ?: ((string) $p->summary ?: $p->title),
-            'active' => 'work',
+            'seo' => $seo->schema(Schema::creativeWork($p, $seo)), 'active' => 'work',
         ]);
     }
 
@@ -129,7 +135,7 @@ class FrontController extends Controller
         return view('front.pages.post', [
             'p' => $p, 'svc' => Content::postService($p), 'related' => Content::relatedPosts($p),
             'body' => PostBody::make($p->body),
-            'title' => $p->seo_title ?: $p->title.$this->suffix(), 'desc' => $p->seo_description ?: (string) $p->excerpt, 'active' => 'blog',
+            'seo' => ($seo = Seo::make($p->title, $p->excerpt, $p))->schema(Schema::blogPosting($p, $seo)), 'active' => 'blog',
         ]);
     }
 
@@ -145,12 +151,12 @@ class FrontController extends Controller
     public function renderCategory(Category $c): View
     {
         $B = __('front.V.blog');
+        $posts = Content::posts()->where('category_id', $c->id)->values();
+        $seo = Seo::make($c->name.app(\App\Settings\SeoSettings::class)->separator.$B['eyebrow'], (string) $c->description ?: Front::fmt($B['catLead'], $c->name), $c);
 
         return view('front.pages.category', [
-            'c' => $c, 'posts' => Content::posts()->where('category_id', $c->id)->values(),
-            'title' => $c->seo_title ?: $c->name.' | '.$B['eyebrow'].$this->suffix(),
-            'desc' => $c->seo_description ?: ((string) $c->description ?: Front::fmt($B['catLead'], $c->name)),
-            'active' => 'blog',
+            'c' => $c, 'posts' => $posts, 'active' => 'blog',
+            'seo' => $seo->schema(Schema::collection($c->name, $seo->description, $posts->map(fn ($p) => Front::url('blog/'.$p->slug)))),
         ]);
     }
 

@@ -18,7 +18,7 @@ class Service extends Model implements HasMedia
 
     protected $guarded = ['id'];
 
-    public array $translatable = ['name', 'short', 'intro', 'body', 'items', 'cta', 'method', 'seo_title', 'seo_description'];
+    public array $translatable = ['name', 'short', 'intro', 'body', 'items', 'cta', 'method', 'seo_title', 'seo_description', 'og_title', 'og_description'];
 
     protected array $requiredTranslations = ['name', 'short'];
 
@@ -26,6 +26,7 @@ class Service extends Model implements HasMedia
     {
         $this->addMediaCollection('mascot')->singleFile();
         $this->addMediaCollection('hero')->singleFile();
+        $this->addMediaCollection('og')->singleFile();
     }
 
     public function projects(): BelongsToMany
