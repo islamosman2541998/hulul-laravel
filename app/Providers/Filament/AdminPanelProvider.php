@@ -41,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path(env('ADMIN_PATH', 'admin'))
+            ->path(config('hulul.admin_path'))
             ->login(Login::class)
             ->passwordReset()
             ->profile(isSimple: false)

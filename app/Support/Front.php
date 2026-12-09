@@ -1,0 +1,131 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\HtmlString;
+use IntlDateFormatter;
+
+/**
+ * Front-end content and URL helpers.
+ *
+ * Phase 2: content comes from database/data/content.json (exported from the static site).
+ * Phase 3 replaces the content source with the database; the views keep the same shape.
+ */
+class Front
+{
+    public const LOCALES = ['en', 'ar'];
+
+    public const DEFAULT_LOCALE = 'en';
+
+    private static ?array $data = null;
+
+    /** The current page path without the language prefix, e.g. "services/branding" ('' for home). */
+    public static string $path = '';
+
+    public static function data(): array
+    {
+        return self::$data ??= json_decode(file_get_contents(database_path('data/content.json')), true, flags: JSON_THROW_ON_ERROR);
+    }
+
+    public static function locale(): string
+    {
+        return in_array(app()->getLocale(), self::LOCALES, true) ? app()->getLocale() : self::DEFAULT_LOCALE;
+    }
+
+    public static function other(): string
+    {
+        return self::locale() === 'ar' ? 'en' : 'ar';
+    }
+
+    /** Content of the current language: T (UI strings), V, nav, services, cats, work, numbers, method, why, testimonials, posts. */
+    public static function content(?string $locale = null): array
+    {
+        return self::data()[$locale ?? self::locale()];
+    }
+
+    /** A page URL in a language. "" is the home page. English sits at the root, Arabic under /ar. */
+    public static function url(string $path = '', ?string $locale = null): string
+    {
+        $locale ??= self::locale();
+        $path = trim($path, '/');
+        $prefix = $locale === self::DEFAULT_LOCALE ? '' : $locale;
+
+        return url(trim($prefix.'/'.$path, '/') ?: '/');
+    }
+
+    /** Convert an old static link ("about.html", "index.html") to a page path. */
+    public static function pathFromHtml(string $href): string
+    {
+        $path = preg_replace('/\.html$/', '', $href);
+
+        return $path === 'index' ? '' : $path;
+    }
+
+    /** Fill :p1, :p2 … placeholders. */
+    public static function fmt(string $text, ...$args): string
+    {
+        foreach ($args as $i => $arg) {
+            $text = str_replace(':p'.($i + 1), (string) $arg, $text);
+        }
+
+        return $text;
+    }
+
+    public static function pad(int $n): string
+    {
+        return str_pad((string) $n, 2, '0', STR_PAD_LEFT);
+    }
+
+    public static function px(int|string $id, int $w = 1600): string
+    {
+        return "https://images.pexels.com/photos/{$id}/pexels-photo-{$id}.jpeg?auto=compress&cs=tinysrgb&w={$w}";
+    }
+
+    /** Responsive stock image, same markup as the static site. */
+    public static function img(int|string $id, string $alt = '', int $w = 1200, string $cls = '', bool $eager = false): HtmlString
+    {
+        $half = (int) round($w / 2);
+        $load = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
+
+        return new HtmlString(sprintf(
+            '<img class="%s" src="%s" srcset="%s %dw, %s %dw" sizes="(max-width: 800px) 100vw, 50vw" alt="%s" %s decoding="async">',
+            e($cls), e(self::px($id, $w)), e(self::px($id, $half)), $half, e(self::px($id, $w)), $w, e($alt), $load
+        ));
+    }
+
+    public static function date(string $iso, ?string $locale = null): string
+    {
+        $locale ??= self::locale();
+        $intl = $locale === 'ar' ? 'ar-EG@numbers=latn' : 'en-GB';
+
+        return (new IntlDateFormatter($intl, IntlDateFormatter::NONE, IntlDateFormatter::NONE, 'UTC', null, 'd MMMM y'))
+            ->format(new \DateTimeImmutable($iso.' 00:00:00', new \DateTimeZone('UTC')));
+    }
+
+    /** Mascot illustration per service. */
+    public const MASCOTS = [
+        'strategy' => 'presentation.png',
+        'branding' => 'palette.png',
+        'digital-marketing' => 'billboard.png',
+        'social-media' => 'reporter.png',
+        'content-production' => 'video-camera.png',
+        'web-development' => 'laptop-phone.png',
+        'apps' => 'apps-phone.webp',
+        'ai-solutions' => 'ai.webp',
+        'influencer-marketing' => 'selfie.png',
+        'crm' => 'crm-dashboard.webp',
+    ];
+
+    public static function mascot(string $slug): HtmlString
+    {
+        return new HtmlString('<img src="'.e(asset('assets/img/mascots/'.(self::MASCOTS[$slug] ?? 'presentation.png'))).'" alt="" width="150" height="150" loading="lazy" decoding="async">');
+    }
+
+    /** Cache-busted asset URL for files we edit (css/js). */
+    public static function asset(string $file): string
+    {
+        $full = public_path($file);
+
+        return asset($file).(is_file($full) ? '?v='.filemtime($full) : '');
+    }
+}

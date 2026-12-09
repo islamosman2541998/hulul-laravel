@@ -1,0 +1,14 @@
+{{-- $eyebrowText, $heading, $lead, $crumbs [[label, href?]], $imgId --}}
+<section class="phero">
+  @if (! empty($imgId))<div class="phero__bg">{{ Front::img($imgId, '', 1920, '', true) }}</div>@endif
+  <div class="wrap phero__in">
+    <nav class="crumbs" aria-label="{{ $T['crumbsAria'] }}"><ol>
+      <li><a href="{{ Front::url() }}">{{ $T['home'] }}</a></li>
+      @foreach ($crumbs as $c)@if ($loop->last)<li aria-current="page">{{ $c['label'] }}</li>@else<li><a href="{{ Front::url($c['href']) }}">{{ $c['label'] }}</a></li>@endif @endforeach
+    </ol></nav>
+    @if (! empty($eyebrowText))<p class="eyebrow">{{ $eyebrowText }}</p>@endif
+    <h1 class="phero__title">{{ $heading }}</h1>
+    @if (! empty($lead))<p class="phero__lead">{{ $lead }}</p>@endif
+    <a class="ring" href="{{ Front::url('start-project') }}"><span>{{ $V['startNow'] }}</span></a>
+  </div>
+</section>

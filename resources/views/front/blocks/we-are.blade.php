@@ -1,0 +1,18 @@
+<section class="we sec" id="about">
+  <div class="wrap we__grid">
+    <div class="we__text">
+      <h2 class="we__title"><span class="outline">{{ $V['weAre'] }}</span><span class="solid">{{ $V['brand'] }}</span></h2>
+      <p class="we__lead">{{ $T['about']['h2'] }}</p>
+      <p>{{ $T['about']['p1'] }}</p>
+      @if ($withCta ?? true)<a class="tlink" href="{{ Front::url('about') }}">{{ $T['about']['cta'] }}</a>@endif
+      <dl class="stats">
+        @foreach ($C['numbers'] as $n)<div><dd><span class="num" data-count="{{ $n['value'] }}" data-prefix="{{ $n['prefix'] }}" data-suffix="{{ $n['suffix'] }}">{{ $n['prefix'] }}{{ number_format($n['value']) }}{{ $n['suffix'] }}</span></dd><dt>{{ $n['label'] }}</dt></div>@endforeach
+      </dl>
+    </div>
+    <div class="we__collage">
+      <figure class="we__a"><img src="{{ asset('assets/img/about/hulul-team.webp') }}" alt="{{ $T['about']['imgAlt'] }}" width="1122" height="1402" loading="lazy" decoding="async"></figure>
+      <figure class="we__b"><img src="{{ asset('assets/img/about/hulul-studio.png') }}" alt="{{ $T['why']['imgAlt'] }}" width="382" height="382" loading="lazy" decoding="async"></figure>
+    </div>
+  </div>
+  <figure class="wrap we__wide"><img src="{{ asset('assets/img/about/hulul-services-banner.webp') }}" alt="{{ $lang === 'ar' ? 'خدمات حلول: التسويق الرقمي، التصميم والهوية، المواقع والتطبيقات، الإنتاج الإعلامي، التسويق بالمؤثرين، التغطية الإعلامية، الإعلانات الخارجية، الطباعة، الإنتاج الصوتي، والدورات التدريبية' : 'Hulul services: digital marketing, graphic design and branding, websites and apps, media production, influencer marketing, media coverage, outdoor and indoor advertising, printing, audio production, and training courses' }}" width="2000" height="688" loading="lazy" decoding="async"></figure>
+</section>

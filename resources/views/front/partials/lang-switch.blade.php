@@ -1,0 +1,1 @@
+<a class="lang" href="{{ Front::url(Front::$path, Front::other()) }}" lang="{{ $T['switchLang'] }}" hreflang="{{ $T['switchLang'] }}" aria-label="{{ $T['switchAria'] }}">{{ Icon::get('globe') }}<span>{{ $T['switchLabel'] }}</span></a>

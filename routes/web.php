@@ -1,15 +1,42 @@
 <?php
 
+use App\Http\Controllers\FrontController;
+use App\Http\Middleware\SetFrontLocale;
+use App\Support\Front;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
 // Dashboard language switch (spec 7.1): saved on the user, or in the session on the login page.
-Route::get('admin/locale/{locale}', function (string $locale) {
+Route::get(config('hulul.admin_path').'/locale/{locale}', function (string $locale) {
     session(['admin_locale' => $locale]);
     request()->user()?->forceFill(['locale' => $locale])->save();
 
-    return redirect()->back(fallback: url(env('ADMIN_PATH', 'admin')));
+    return redirect()->back(fallback: url(config('hulul.admin_path')));
 })->whereIn('locale', ['ar', 'en'])->name('admin.locale');
+
+// Old static links (*.html) -> clean links, 301 (spec 1.3).
+Route::get('{path}.html', function (string $path) {
+    $path = preg_replace('#(^|/)index$#', '', $path);
+
+    return redirect(url($path ?: '/'), 301);
+})->where('path', '.*');
+
+// Front site: English at the root, Arabic under /ar (spec 1.3).
+foreach (Front::LOCALES as $locale) {
+    Route::prefix($locale === Front::DEFAULT_LOCALE ? '' : $locale)
+        ->middleware(SetFrontLocale::class.':'.$locale)
+        ->name($locale.'.')
+        ->controller(FrontController::class)
+        ->group(function () {
+            Route::get('/', 'home')->name('home');
+            Route::get('about', 'about')->name('about');
+            Route::get('services', 'services')->name('services');
+            Route::get('services/{slug}', 'service')->name('service');
+            Route::get('work', 'work')->name('work');
+            Route::get('blog', 'blog')->name('blog');
+            Route::get('blog/{slug}', 'post')->name('post');
+            Route::get('contact', 'contact')->name('contact');
+            Route::get('start-project', 'startProject')->name('start');
+            Route::get('privacy', 'privacy')->name('privacy');
+            Route::get('terms', 'terms')->name('terms');
+        });
+}
