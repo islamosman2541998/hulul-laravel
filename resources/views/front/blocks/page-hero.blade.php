@@ -1,6 +1,6 @@
 {{-- $eyebrowText, $heading, $lead, $crumbs [[label, href?]], $hero (Media|null) --}}
 <section class="phero">
-  @if (! empty($hero))<div class="phero__bg">{{ Front::media($hero, '', 1920, '', true) }}</div>@endif
+  @if (! empty($hero))<div class="phero__bg">{{ Front::media($hero, '', 1600, '', true) }}</div>@endif
   <div class="wrap phero__in">
     <nav class="crumbs" aria-label="{{ $T['crumbsAria'] }}"><ol>
       <li><a href="{{ Front::url() }}">{{ $T['home'] }}</a></li>

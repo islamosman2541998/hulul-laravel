@@ -16,6 +16,7 @@ use App\Settings\GeneralSettings;
 use App\Support\Front;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Spatie\MediaLibrary\HasMedia;
 use Throwable;
 
@@ -292,24 +293,30 @@ class ContentSeeder extends Seeder
                 'تطبيق هوية حلول على الأكواب', 'Hulul identity on mugs'],
             ['mRy5nClQMGsYPit9rrrzywFpNt1yOqdn1Nybg8qr.webp', 'website', ['web-development'], 'Hulul',
                 'موقع حلول', 'Hulul website'],
-            // a 2-page print of the website; waits for its full-page screenshot cover (phase 4), so it starts as a draft
+            // a 2-page print of the website; stays a draft until its full-page screenshot is uploaded
             ['k5ptRSpllvLm8Qn1icHgggXbcWZpP057ZJ9eUO0m.pdf', 'website', ['web-development'], 'Dalia El-Haggar Florist',
                 'موقع مشتل داليا الحجار', 'Dalia El-Haggar Florist website', 'https://daliaelhaggar.com/en', ContentStatus::Draft],
         ];
+
+        // made for this import (database/data/works): a full-page shot of the Hulul site and the promo video's poster
+        $extra = database_path('data/works');
 
         foreach ($works as $i => $w) {
             [$file, $type, $services, $client, $ar, $en] = $w;
             $url = $w[6] ?? ($type === 'website' && $client === 'Hulul' ? 'https://hululeg.com' : null);
             $path = $dir.DIRECTORY_SEPARATOR.$file;
             $ext = pathinfo($file, PATHINFO_EXTENSION);
+            $hululSite = $type === 'website' && $client === 'Hulul';
 
             $project = Project::create([
-                'slug' => \Illuminate\Support\Str::slug($en),
+                'slug' => Str::slug($en),
                 'title' => ['ar' => $ar, 'en' => $en],
                 'client_name' => $client ? ['ar' => $client, 'en' => $client] : null,
                 'type' => $type,
                 'website_url' => $url,
-                'cover_mode' => $ext === 'mp4' ? 'video_crop' : ($ext === 'pdf' ? 'website' : 'image'),
+                // the promo video is landscape, so it sits on a blurred fill inside the portrait card
+                'cover_mode' => match (true) { $ext === 'mp4' => 'video_blur', $type === 'website' => 'website', default => 'image' },
+                'cover_focus' => 50,
                 'needs_review' => true,
                 'status' => $w[7] ?? ContentStatus::Published,
                 'published_at' => now()->subDays($i),
@@ -318,15 +325,35 @@ class ContentSeeder extends Seeder
             ]);
             $project->services()->attach(collect($services)->map(fn ($s) => $this->svc[$s]->id));
 
-            match ($ext) {
-                'mp4' => $this->file($project, $path, 'cover_video'),
-                'pdf' => $this->file($project, $path, 'media', ['type' => 'pdf']),
-                default => $this->file($project, $path, 'cover_image'),
+            // the media list: each item's files carry its uid (spec 4.4)
+            $items = [];
+            $item = function (string $kind, array $files, array $data = []) use ($project, &$items) {
+                $uid = (string) Str::uuid();
+                foreach ($files as $field => $file) {
+                    $this->file($project, $file, 'media', ['item' => $uid, 'field' => $field]);
+                }
+                $items[] = ['type' => $kind, 'data' => ['uid' => $uid] + $data];
             };
-            $media = $project->getFirstMedia($ext === 'mp4' ? 'cover_video' : ($ext === 'pdf' ? 'media' : 'cover_image'));
-            if ($media) {
-                $project->update(['media_items' => [['type' => $ext === 'mp4' ? 'video' : ($ext === 'pdf' ? 'pdf' : 'image'), 'media_id' => $media->id]]]);
+            $names = ['ar' => $ar, 'en' => $en];
+
+            if ($ext === 'mp4') {
+                $poster = $extra.'/promo-video-poster.webp';
+                $this->file($project, $path, 'cover_video');
+                $this->file($project, $poster, 'cover_poster');
+                $item('video', ['file' => $path, 'poster' => $poster]);
+            } elseif ($ext === 'pdf') {
+                $item('pdf', ['file' => $path], ['title' => $names]);
+            } else {
+                if ($hululSite) {
+                    $shot = $extra.'/hulul-website-full.webp';
+                    $this->file($project, $shot, 'cover_screenshot');
+                    $item('website', ['file' => $shot], ['caption' => ['ar' => 'الصفحة الرئيسية', 'en' => 'Home page']]);
+                }
+                // no cover image: the card uses the first image of the list, cropped from the center (spec 4.3)
+                $item('image', ['file' => $path], ['alt' => $names]);
             }
+            $project->media_items = $items;
+            $project->saveQuietly();
         }
     }
 

@@ -11,7 +11,7 @@
     </div>
     <article class="bfeat" data-cat="{{ Content::postService($first)?->slug }}">
       <a href="{{ Front::url('blog/'.$first->slug) }}">
-        <span class="bfeat__media">{{ Front::media($first->getFirstMedia('cover'), '', 1920) }}<span class="bfeat__tag">{{ $B['featured'] }}</span></span>
+        <span class="bfeat__media">{{ Front::media($first->getFirstMedia('cover'), '', 1600) }}<span class="bfeat__tag">{{ $B['featured'] }}</span></span>
         <span class="bfeat__body">
           @include('front.blocks.blog-meta', ['p' => $first, 'link' => false])
           <h2>{{ $first->title }}</h2>

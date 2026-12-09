@@ -32,7 +32,77 @@ class Content
     public static function projects(): Collection
     {
         return once(fn () => Project::query()->visible()->ordered()->with(['media', 'services'])->get()
-            ->filter(fn (Project $p) => $p->getFirstMedia('cover_image') || $p->getFirstMedia('cover_video'))->values());
+            ->filter(fn (Project $p) => $p->hasCover())->values());
+    }
+
+    public static function project(string $slug): ?Project
+    {
+        return self::projects()->firstWhere('slug', $slug);
+    }
+
+    /** Up to $n works sharing a service with this one, then the latest others. */
+    public static function relatedProjects(Project $project, int $n = 3): Collection
+    {
+        $ids = $project->services->pluck('id');
+        $others = self::projects()->reject(fn (Project $p) => $p->id === $project->id);
+        $same = fn (Project $p) => $p->services->pluck('id')->intersect($ids)->isNotEmpty();
+
+        return $others->filter($same)->concat($others->reject($same))->take($n)->values();
+    }
+
+    /** What the work viewer shows for one work (spec 4.5), as plain data for JSON. */
+    public static function viewerData(Project $p): array
+    {
+        $loc = app()->getLocale();
+        $V = __('front.T.viewer');
+        $thumb = fn ($m) => $m ? Front::mediaSet($m, 400)['src'] : null;
+
+        $items = $p->mediaItems()->map(function (array $it) use ($p, $loc, $thumb) {
+            $f = $it['files'];
+            $d = $it['data'];
+            $base = ['type' => $it['type'], 'caption' => Project::txt($d['caption'] ?? null, $loc)];
+
+            return $base + match ($it['type']) {
+                'image' => Front::mediaSet($f['file'], 1600) + ['alt' => Project::txt($d['alt'] ?? null, $loc) ?: $p->title, 'thumb' => $thumb($f['file'])],
+                'video' => ['src' => $f['file']->getUrl(), 'poster' => isset($f['poster']) ? Front::mediaSet($f['poster'], 1200)['src'] : null, 'thumb' => $thumb($f['poster'] ?? null)],
+                'embed' => (Project::embed($d['url']) ?? []) + ['thumb' => Project::embed($d['url'])['thumb'] ?? null],
+                'pdf' => ['src' => $f['file']->getUrl(), 'title' => Project::txt($d['title'] ?? null, $loc) ?: $f['file']->name, 'cover' => isset($f['cover']) ? Front::mediaSet($f['cover'], 800)['src'] : null, 'thumb' => $thumb($f['cover'] ?? null)],
+                'website' => ['src' => Front::mediaSet($f['file'], 1600)['src'], 'mobile' => isset($f['mobile']) ? Front::mediaSet($f['mobile'], 800)['src'] : null, 'thumb' => $thumb($f['file'])],
+                default => [],
+            };
+        })->values()->all();
+
+        // a work with no media list still opens with its cover
+        if (! $items && ($cover = $p->getFirstMedia('cover_video'))) {
+            $items[] = ['type' => 'video', 'caption' => '', 'src' => $cover->getUrl(), 'poster' => $p->getFirstMediaUrl('cover_poster') ?: null, 'thumb' => $thumb($p->getFirstMedia('cover_poster'))];
+        } elseif (! $items && ($img = $p->coverImage() ?? $p->getFirstMedia('cover_screenshot'))) {
+            $items[] = ['type' => 'image', 'caption' => '', 'alt' => $p->title, 'thumb' => $thumb($img)] + Front::mediaSet($img, 1600);
+        }
+
+        return [
+            'slug' => $p->slug,
+            'url' => Front::url('work/'.$p->slug),
+            'title' => $p->title,
+            'type' => __('front.T.workTypes.'.$p->type),
+            'client' => $p->client_name,
+            'services' => $p->services->map(fn ($s) => self::service($s->slug)?->name ?? $s->name)->filter()->values()->all(),
+            'year' => $p->year,
+            'summary' => $p->summary,
+            'website' => $p->website_url,
+            'domain' => $p->domain(),
+            'appStore' => $p->app_store_url,
+            'playStore' => $p->play_store_url,
+            'items' => $items,
+        ];
+    }
+
+    /** JSON for the viewer script: labels + the works on the page, keyed by slug. Safe inside <script>. */
+    public static function viewerJson(Collection $works): string
+    {
+        return json_encode([
+            'labels' => __('front.T.viewer'),
+            'works' => $works->mapWithKeys(fn (Project $p) => [$p->slug => self::viewerData($p)]),
+        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 
     /** Works for the home page, by the source chosen in the home settings. */

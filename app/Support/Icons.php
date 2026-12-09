@@ -33,6 +33,12 @@ class Icons
             'menu' => self::sv(self::ln('M4 8h16M9 13h11M13 18h7')),
             'play' => self::sv('<path d="M9 7.5v9l7.5-4.5z" fill="currentColor"/>'),
             'plus' => self::sv(self::ln('M12 5v14M5 12h14')),
+            // work cards and viewer (phase 4)
+            'image' => self::sv('<rect x="3.5" y="5" width="17" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>'.self::ln('m3.5 16 5-5 4 4 2.5-2.5 5.5 5.5').'<circle cx="15.5" cy="9.5" r="1.5" fill="currentColor"/>'),
+            'film' => self::sv('<rect x="3.5" y="6" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>'.self::ln('m15.5 10.5 5-3v9l-5-3')),
+            'doc' => self::sv(self::ln('M14 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5zM14 3.5v5h5M9 13h6M9 16.5h4')),
+            'site' => self::sv('<rect x="3" y="4.5" width="18" height="15" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>'.self::ln('M3 9h18M6.5 6.8h.01M9 6.8h.01')),
+            'download' => self::sv(self::ln('M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14')),
             'quote' => '<svg class="i" viewBox="0 0 48 48" aria-hidden="true"><path d="M20 10C11 13 6 20 6 29v9h14V24h-7c0-6 3-9 8-11zm22 0c-9 3-14 10-14 19v9h14V24h-7c0-6 3-9 8-11z" fill="currentColor"/></svg>',
             'chevL' => self::sv(self::ln('m15 6-6 6 6 6')),
             'chevR' => self::sv(self::ln('m9 6 6 6-6 6')),

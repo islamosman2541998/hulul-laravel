@@ -20,5 +20,7 @@
     <p class="work__empty" hidden data-empty>{{ $W['empty'] }}</p>
     @if ($page)<div class="work__more"><button type="button" class="box-btn" data-more>{{ $V['loadMore'] }}</button></div>@endif
   </div>
+  <script type="application/json" data-work-data>{!! Content::viewerJson($items) !!}</script>
 </section>
+@pushOnce('scripts')<script src="{{ Front::asset('assets/js/work-viewer.js') }}" defer></script>@endPushOnce
 @endif

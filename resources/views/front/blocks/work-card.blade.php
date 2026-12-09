@@ -1,20 +1,48 @@
+{{-- Work card (spec 4.3): always 3:4; the cover is drawn by its mode. A link to the work page, opened in the viewer by JS. --}}
 @php
   $svc = $w->services->first();
   $svcName = $svc ? (Content::service($svc->slug)?->name ?? $svc->name) : '';
+  $mode = $w->coverMode();
+  $counts = $w->mediaCounts();
+  $VW = $T['viewer'];
+  $focus = ($w->cover_focus ?? 50).'% 50%';
   $video = $w->getFirstMedia('cover_video');
-  $cover = $w->getFirstMedia('cover_image');
   $poster = $w->getFirstMedia('cover_poster');
-  $isVideo = (bool) $video;
-  $full = $isVideo ? $video->getUrl() : ($cover->hasGeneratedConversion('w1920') ? $cover->getUrl('w1920') : $cover->getUrl());
+  $posterSrc = $poster ? Front::mediaSet($poster, 800)['src'] : null;
+  $countIcons = ['image' => 'image', 'video' => 'film', 'pdf' => 'doc', 'website' => 'site'];
 @endphp
-<li class="wcard" data-cat="{{ $svc->work_category ?? 'other' }}" style="--n:{{ $i }}">
-    <button type="button" class="wcard__btn" data-open="{{ $isVideo ? 'video' : 'image' }}" data-src="{{ $full }}" data-title="{{ $w->title }}">
-      <span class="wcard__media">@if ($isVideo)<video data-src="{{ $video->getUrl() }}"@if ($poster) poster="{{ $poster->getUrl() }}"@endif muted playsinline loop preload="none" aria-hidden="true" data-card-video></video>@else{{ Front::media($cover, '', 960) }}@endif</span>
+<li class="wcard wcard--{{ $mode }}" data-cat="{{ $svc->work_category ?? 'other' }}" style="--n:{{ $i }}">
+    <a class="wcard__btn" href="{{ Front::url('work/'.$w->slug) }}" data-work-open="{{ $w->slug }}" aria-haspopup="dialog">
+      <span class="wcard__media">
+        @switch($mode)
+          @case('website')
+            {{ Front::media($w->getFirstMedia('cover_screenshot'), '', 800, 'wcard__shot', false, '(max-width: 800px) 100vw, 400px') }}
+            @break
+          @case('video_crop')
+            <video data-src="{{ $video->getUrl() }}"@if ($posterSrc) poster="{{ $posterSrc }}"@endif muted playsinline loop preload="none" aria-hidden="true" data-card-video style="object-position: {{ $focus }}"></video>
+            @break
+          @case('video_blur')
+            @if ($posterSrc)<img class="wcard__fill" src="{{ $posterSrc }}" alt="" loading="lazy" decoding="async">@endif
+            <video class="wcard__fit" data-src="{{ $video->getUrl() }}"@if ($posterSrc) poster="{{ $posterSrc }}"@endif muted playsinline loop preload="none" aria-hidden="true" data-card-video></video>
+            @break
+          @case('brand_logo')
+            <span class="wcard__logo" style="background: {{ $w->brand_color ?: '#14056B' }}">{{ Front::media($w->getFirstMedia('client_logo'), '', 800) }}</span>
+            @break
+          @default
+            {{ Front::media($w->coverImage(), '', 800, '', false, '(max-width: 800px) 100vw, 400px', 'object-position: '.$focus) }}
+        @endswitch
+      </span>
+      @if ($mode === 'website')<span class="wcard__bar" aria-hidden="true"><i></i><i></i><i></i><span>{{ $w->domain() }}</span></span>@endif
       <span class="wcard__shade" aria-hidden="true"></span>
+      <span class="wcard__chips">
+        <span class="wcard__type">{{ $T['workTypes'][$w->type] ?? '' }}</span>
+        @foreach ($counts as $kind => $n)@if (isset($countIcons[$kind]))<span class="wcard__count" title="{{ trans_choice('front.T.viewer.count.'.$kind, $n, ['n' => $n]) }}">{{ Icon::get($countIcons[$kind]) }}<span aria-hidden="true">{{ $n }}</span><span class="sr-only">{{ trans_choice('front.T.viewer.count.'.$kind, $n, ['n' => $n]) }}</span></span>@endif @endforeach
+      </span>
       <span class="wcard__meta">
-        <span class="wcard__cat">{{ $svcName }}@if ($isVideo) · {{ $T['work']['video'] }}@endif</span>
+        <span class="wcard__cat">{{ $svcName }}</span>
         <span class="wcard__title">{{ $w->title }}</span>
       </span>
-      <span class="wcard__go" aria-hidden="true">{{ Icon::get($isVideo ? 'play' : 'arrowUp') }}</span>
-    </button>
+      <span class="wcard__go" aria-hidden="true">{{ Icon::get(in_array($mode, ['video_crop', 'video_blur'], true) ? 'play' : 'arrowUp') }}</span>
+    </a>
+    @if ($w->type === 'website' && $w->website_url)<a class="wcard__visit" href="{{ $w->website_url }}" target="_blank" rel="noopener">{{ $VW['visit'] }} <span aria-hidden="true">↗</span></a>@endif
   </li>

@@ -7,7 +7,7 @@
 @endphp
 <article class="post">
   <header class="phero post__hero">
-    <div class="phero__bg">{{ Front::media($p->getFirstMedia('cover'), '', 1920, '', true) }}</div>
+    <div class="phero__bg">{{ Front::media($p->getFirstMedia('cover'), '', 1600, '', true) }}</div>
     <div class="wrap post__head">
       <nav class="crumbs" aria-label="{{ $T['crumbsAria'] }}"><ol>
         <li><a href="{{ Front::url() }}">{{ $T['home'] }}</a></li>

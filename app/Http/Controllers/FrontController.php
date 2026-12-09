@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Page;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Service;
 use App\Support\Content;
 use Illuminate\Contracts\View\View;
@@ -83,6 +84,25 @@ class FrontController extends Controller
     public function work(): View
     {
         return $this->renderPage($this->page('work'));
+    }
+
+    /** A work's own page (spec 4.6): what search engines index, and what a shared /work/{slug} link opens. */
+    public function workShow(string $slug): View
+    {
+        $p = Content::project($slug);
+        abort_if(! $p, 404);
+
+        return $this->renderWork($p);
+    }
+
+    public function renderWork(Project $p): View
+    {
+        return view('front.pages.work-show', [
+            'p' => $p, 'related' => Content::relatedProjects($p),
+            'title' => $p->seo_title ?: $p->title.$this->suffix(),
+            'desc' => $p->seo_description ?: ((string) $p->summary ?: $p->title),
+            'active' => 'work',
+        ]);
     }
 
     public function blog(): View

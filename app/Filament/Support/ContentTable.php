@@ -47,7 +47,9 @@ class ContentTable
         $o += ['featured' => true, 'status' => true, 'translated' => true, 'reorder' => true, 'filters' => [], 'export' => [], 'exportName' => 'export'];
 
         $all = [];
-        if (! empty($o['thumb'])) {
+        if (! empty($o['thumbColumn'])) {
+            $all[] = $o['thumbColumn'];
+        } elseif (! empty($o['thumb'])) {
             $all[] = SpatieMediaLibraryImageColumn::make('thumb')
                 ->label(__('admin.common.image'))
                 ->collection($o['thumb'])

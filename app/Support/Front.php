@@ -130,28 +130,40 @@ class Front
     }
 
     /**
-     * Responsive image from the media library, same markup as img(). Uses the WebP sizes (w480/w960/w1920)
+     * Responsive image from the media library, same markup as img(). Uses the WebP sizes (w400/w800/w1200/w1600)
      * that exist, and the original file until they are made.
      */
-    public static function media(?\Spatie\MediaLibrary\MediaCollections\Models\Media $media, string $alt = '', int $w = 1200, string $cls = '', bool $eager = false, string $sizes = '(max-width: 800px) 100vw, 50vw'): HtmlString
+    public static function media(?\Spatie\MediaLibrary\MediaCollections\Models\Media $media, string $alt = '', int $w = 1200, string $cls = '', bool $eager = false, string $sizes = '(max-width: 800px) 100vw, 50vw', string $style = ''): HtmlString
     {
         if (! $media) {
             return new HtmlString('');
         }
+        ['src' => $src, 'srcset' => $srcset] = self::mediaSet($media, $w);
+        $load = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
+
+        return new HtmlString(sprintf(
+            '<img class="%s" src="%s"%s alt="%s"%s %s decoding="async">',
+            e($cls), e($src), $srcset ? ' srcset="'.e($srcset).'" sizes="'.e($sizes).'"' : '', e($alt), $style ? ' style="'.e($style).'"' : '', $load
+        ));
+    }
+
+    /**
+     * src + srcset of a media file from its WebP sizes (w400/w800/w1200/w1600); the original until they exist.
+     * $w is the width wanted for src.
+     */
+    public static function mediaSet(\Spatie\MediaLibrary\MediaCollections\Models\Media $media, int $w = 1200): array
+    {
         $set = [];
-        foreach ([480, 960, 1920] as $width) { // the sizes made by HasResponsiveImages
+        foreach ([400, 800, 1200, 1600] as $width) { // the sizes made by HasResponsiveImages
             if ($media->hasGeneratedConversion('w'.$width)) {
                 $set[$width] = $media->getUrl('w'.$width);
             }
         }
-        $src = $set ? (collect($set)->first(fn ($u, $width) => $width >= $w) ?? end($set)) : $media->getUrl();
-        $srcset = $set ? collect($set)->map(fn ($u, $width) => e($u).' '.$width.'w')->join(', ') : '';
-        $load = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
 
-        return new HtmlString(sprintf(
-            '<img class="%s" src="%s"%s alt="%s" %s decoding="async">',
-            e($cls), e($src), $srcset ? ' srcset="'.$srcset.'" sizes="'.e($sizes).'"' : '', e($alt), $load
-        ));
+        return [
+            'src' => $set ? (collect($set)->first(fn ($u, $width) => $width >= $w) ?? end($set)) : $media->getUrl(),
+            'srcset' => $set ? collect($set)->map(fn ($u, $width) => $u.' '.$width.'w')->join(', ') : '',
+        ];
     }
 
     /** HTML from the rich editor, cleaned (no scripts, no event attributes). */

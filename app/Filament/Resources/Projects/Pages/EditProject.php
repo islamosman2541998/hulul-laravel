@@ -7,5 +7,7 @@ use App\Filament\Support\Pages\ContentEdit;
 
 class EditProject extends ContentEdit
 {
+    use ProjectFormHooks;
+
     protected static string $resource = ProjectResource::class;
 }

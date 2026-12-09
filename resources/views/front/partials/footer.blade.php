@@ -23,11 +23,6 @@
     <ul><li><a href="{{ Front::url('privacy') }}">{{ $T['privacy'] }}</a></li><li><a href="{{ Front::url('terms') }}">{{ $T['terms'] }}</a></li><li>@include('front.partials.lang-switch')</li></ul>
   </div>
 </footer>
-<dialog class="lb" data-lightbox aria-label="{{ $T['lightbox'] }}">
-  <button class="lb__close" type="button" data-lightbox-close><span class="sr-only">{{ $T['close'] }}</span>{{ Icon::get('close') }}</button>
-  <div class="lb__stage" data-lightbox-stage></div>
-  <p class="lb__title" data-lightbox-title></p>
-</dialog>
 @if ($mascots->whatsapp && count($site['branches']))
 <div class="wa" data-wa>
   <div class="wa__menu" id="wa-menu" hidden>
