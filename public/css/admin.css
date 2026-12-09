@@ -1,0 +1,22 @@
+/* Hulul dashboard polish (loaded after Filament's theme). Plain CSS: no build step on the server. */
+
+/* sidebar */
+.fi-sidebar { border-inline-end: 1px solid var(--gray-200); }
+.fi-sidebar-header { min-height: 4.25rem; }
+.fi-sidebar-group-label { letter-spacing: .02em; }
+.fi-sidebar-item-btn { border-radius: .7rem; transition: background-color .2s, color .2s; }
+.fi-sidebar-item.fi-active .fi-sidebar-item-btn { box-shadow: inset 3px 0 0 var(--primary-500); }
+[dir="rtl"] .fi-sidebar-item.fi-active .fi-sidebar-item-btn { box-shadow: inset -3px 0 0 var(--primary-500); }
+.dark .fi-sidebar { background: #0B0340; border-color: rgba(255, 255, 255, .06); }
+.dark .fi-topbar > nav, .dark .fi-topbar { background: rgba(11, 3, 64, .85); }
+
+/* cards and tables: softer corners */
+.fi-section, .fi-ta-ctn, .fi-wi-stats-overview-stat { border-radius: 1rem; }
+
+/* language switch */
+.hl-locale { display: inline-flex; align-items: center; gap: .4rem; height: 2.25rem; padding: 0 .85rem; border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--gray-700); background: var(--gray-100); transition: background-color .2s, color .2s; white-space: nowrap; }
+.hl-locale:hover { background: var(--primary-400); color: #0B0340; }
+.dark .hl-locale { color: var(--gray-200); background: rgba(255, 255, 255, .06); }
+.dark .hl-locale:hover { background: var(--primary-400); color: #0B0340; }
+.hl-locale--login { background: rgba(255, 255, 255, .14); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+@media (max-width: 640px) { .hl-locale--topbar span { display: none; } .hl-locale--topbar { padding: 0 .6rem; } }
