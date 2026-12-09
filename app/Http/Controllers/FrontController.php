@@ -3,11 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\Page;
+use App\Models\Category;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
 use App\Support\Content;
+use App\Support\Front;
+use App\Support\PostBody;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Response;
 
 /** Front site pages. Content comes from App\Support\Content (database). */
 class FrontController extends Controller
@@ -122,15 +126,41 @@ class FrontController extends Controller
 
     public function renderPost(Post $p): View
     {
-        $svc = Content::postService($p);
-        $others = Content::posts()->reject(fn ($q) => $q->id === $p->id);
-        $sameSvc = fn ($q) => $svc && $q->services->contains('id', $svc->id);
-        $related = $others->filter($sameSvc)->concat($others->reject($sameSvc))->take(3)->values();
-
         return view('front.pages.post', [
-            'p' => $p, 'svc' => $svc, 'related' => $related,
+            'p' => $p, 'svc' => Content::postService($p), 'related' => Content::relatedPosts($p),
+            'body' => PostBody::make($p->body),
             'title' => $p->seo_title ?: $p->title.$this->suffix(), 'desc' => $p->seo_description ?: (string) $p->excerpt, 'active' => 'blog',
         ]);
+    }
+
+    /** A blog category: /blog/category/{slug} (spec 2.3). */
+    public function category(string $slug): View
+    {
+        $c = Content::category($slug);
+        abort_if(! $c, 404);
+
+        return $this->renderCategory($c);
+    }
+
+    public function renderCategory(Category $c): View
+    {
+        $B = __('front.V.blog');
+
+        return view('front.pages.category', [
+            'c' => $c, 'posts' => Content::posts()->where('category_id', $c->id)->values(),
+            'title' => $c->seo_title ?: $c->name.' | '.$B['eyebrow'].$this->suffix(),
+            'desc' => $c->seo_description ?: ((string) $c->description ?: Front::fmt($B['catLead'], $c->name)),
+            'active' => 'blog',
+        ]);
+    }
+
+    /** RSS 2.0 of the latest articles in this language: /feed and /ar/feed. */
+    public function feed(): Response
+    {
+        $posts = Content::posts()->take(20);
+
+        return response()->view('front.feed', ['posts' => $posts, 'updated' => $posts->max('updated_at') ?? now()], 200)
+            ->header('Content-Type', 'application/rss+xml; charset=UTF-8');
     }
 
     public function contact(): View

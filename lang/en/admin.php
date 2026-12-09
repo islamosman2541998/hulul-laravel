@@ -63,6 +63,7 @@ return [
     'lang' => ['ar' => 'Arabic', 'en' => 'English', 'missing' => 'Missing'],
 
     'common' => [
+        'scheduled_future' => 'The publish time must be in the future to schedule this.',
         'basics' => 'Basics',
         'texts' => 'Texts',
         'media' => 'Images',
@@ -178,6 +179,20 @@ return [
         'nav' => 'Articles', 'single' => 'article', 'plural' => 'Articles',
         'title' => 'Title', 'excerpt' => 'Excerpt', 'body' => 'Content', 'cover' => 'Cover image',
         'category' => 'Category', 'services' => 'Services', 'author' => 'Author', 'reading_minutes' => 'Reading minutes',
+        'drafts_badge' => 'drafts',
+        'link_nofollow' => 'nofollow (pass no ranking credit to this site)', 'link_nofollow_help' => 'For ads, paid links or sites you do not vouch for.',
+        'colors' => ['gold' => 'Hulul gold', 'mint' => 'Hulul mint', 'muted' => 'Gray'],
+        'blocks' => ['figure' => 'Image with caption', 'gallery' => 'Image gallery', 'video' => 'YouTube or Vimeo video', 'service' => 'Service box', 'cta' => 'Consultation or WhatsApp button', 'faq' => 'Article questions'],
+        'blocks_f' => [
+            'image' => 'Image', 'images' => 'Images', 'add_image' => 'Add image', 'alt' => 'Image description (alt)',
+            'alt_help' => 'A sentence describing the image for Google and screen readers.', 'caption' => 'Caption (optional)',
+            'video_url' => 'Video link', 'video_help' => 'A YouTube or Vimeo link.', 'video_invalid' => 'The link must be a YouTube or Vimeo video.',
+            'service' => 'Service', 'service_text' => 'Line above the link (optional)', 'service_text_help' => 'Empty: "Need help with this?"',
+            'cta_kind' => 'Button type', 'cta_consult' => 'Book a free consultation', 'cta_whatsapp' => 'WhatsApp',
+            'cta_heading' => 'Line (optional)', 'cta_button' => 'Button text (optional)', 'cta_default_help' => 'Empty shows the default text.',
+            'cta_default_heading' => 'Need help applying this to your brand?',
+            'questions' => 'Questions', 'add_question' => 'Add question', 'question' => 'Question', 'answer' => 'Answer',
+        ],
     ],
     'categories' => [
         'nav' => 'Categories', 'single' => 'category', 'plural' => 'Categories',

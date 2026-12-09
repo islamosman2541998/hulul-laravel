@@ -14,6 +14,7 @@
 <link rel="alternate" hreflang="ar" href="{{ Front::url(Front::$path, 'ar') }}">
 <link rel="alternate" hreflang="en" href="{{ Front::url(Front::$path, 'en') }}">
 <link rel="alternate" hreflang="x-default" href="{{ Front::url(Front::$path, 'en') }}">
+<link rel="alternate" type="application/rss+xml" title="{{ $V['blog']['feedTitle'] }}" href="{{ Front::url('feed') }}">
 <link rel="icon" type="image/png" href="{{ asset('assets/img/favicon.png') }}">
 <link rel="preconnect" href="https://images.pexels.com">
 <link rel="stylesheet" href="{{ Front::asset('assets/css/main.css') }}">

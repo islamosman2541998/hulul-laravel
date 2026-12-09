@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Middleware\SetFrontLocale;
+use App\Models\Category;
 use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
@@ -20,7 +21,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PreviewController extends Controller
 {
-    public const TYPES = ['service' => Service::class, 'post' => Post::class, 'page' => Page::class, 'work' => Project::class];
+    public const TYPES = ['service' => Service::class, 'post' => Post::class, 'page' => Page::class, 'work' => Project::class, 'category' => Category::class];
 
     public static function url(Model $model, ?string $locale = null): string
     {
@@ -41,6 +42,7 @@ class PreviewController extends Controller
             'service' => 'services/'.$model->slug,
             'post' => 'blog/'.$model->slug,
             'work' => 'work/'.$model->slug,
+            'category' => 'blog/category/'.$model->slug,
             'page' => match ($model->key) { 'start' => 'start-project', default => $model->key },
         };
 
@@ -55,6 +57,7 @@ class PreviewController extends Controller
             'service' => $front->renderService($model),
             'post' => $front->renderPost($model),
             'work' => $front->renderWork($model),
+            'category' => $front->renderCategory($model),
             'page' => $front->renderPage($model),
         };
 

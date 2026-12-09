@@ -36,12 +36,22 @@ class ContentForm
                 ->options(ContentStatus::class)->default(ContentStatus::Published->value)->inline()->required()->live() : null,
             $status ? DateTimePicker::make('published_at')->label(__('admin.common.published_at'))
                 ->helperText(__('admin.common.published_at_help'))->seconds(false)->native(false)
-                ->required(fn (Get $get) => $get('status') === ContentStatus::Scheduled->value || $get('status') === ContentStatus::Scheduled)
+                ->required(fn (Get $get) => self::isScheduled($get))
+                // a scheduled item needs a time in the future, otherwise it would just be published
+                ->rule(fn (Get $get, $record) => self::isScheduled($get) && ! ($record?->status === ContentStatus::Scheduled && $record?->published_at?->isPast()) ? 'after:now' : null)
+                ->validationMessages(['after' => __('admin.common.scheduled_future')])
                 ->default(now()) : null,
             Toggle::make('is_active')->label(__('admin.common.is_active'))->default(true),
             $featured ? Toggle::make('is_featured')->label(__('admin.common.is_featured')) : null,
             ...$extra,
         ])));
+    }
+
+    private static function isScheduled(Get $get): bool
+    {
+        $status = $get('status');
+
+        return ($status instanceof ContentStatus ? $status->value : $status) === ContentStatus::Scheduled->value;
     }
 
     public static function seo(): Section

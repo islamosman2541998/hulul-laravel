@@ -1,4 +1,4 @@
-<li class="bcard" data-cat="{{ Content::postService($p)?->slug }}">
+<li class="bcard" data-cat="{{ Content::postCategory($p)?->slug }}">
   <a href="{{ Front::url('blog/'.$p->slug) }}">
     <span class="bcard__media">{{ Front::media($p->getFirstMedia('cover'), '', 960) }}</span>
     <span class="bcard__body">

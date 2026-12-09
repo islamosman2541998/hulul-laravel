@@ -7,6 +7,7 @@ use App\Models\Branch;
 use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Partner;
+use App\Models\Category;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
@@ -238,9 +239,20 @@ class ContentSeeder extends Seeder
     private function posts(): void
     {
         $author = User::query()->orderBy('id')->value('id');
+        // Blog categories: the static site filtered articles by service, so each category starts with that service's name.
+        $cats = [];
+        foreach ($this->d['ar']['posts'] as $ar) {
+            $svc = $this->svc[$ar['svc']];
+            $cats[$ar['svc']] ??= Category::create([
+                'slug' => $svc->slug,
+                'name' => $svc->getTranslations('name'),
+                'sort_order' => count($cats) + 1,
+            ]);
+        }
         foreach ($this->d['ar']['posts'] as $i => $ar) {
             $en = collect($this->d['en']['posts'])->firstWhere('slug', $ar['slug']);
             $post = Post::create([
+                'category_id' => $cats[$ar['svc']]->id,
                 'slug' => $ar['slug'],
                 'title' => ['ar' => $ar['title'], 'en' => $en['title']],
                 'excerpt' => ['ar' => $ar['excerpt'], 'en' => $en['excerpt']],

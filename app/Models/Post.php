@@ -23,7 +23,10 @@ class Post extends Model implements HasMedia
     {
         // reading time from the longer language, ~200 words a minute
         static::saving(function (Post $post) {
-            $words = collect($post->getTranslations('body'))->map(fn ($html) => str_word_count(strip_tags((string) $html)) ?: count(preg_split('/\s+/u', trim(strip_tags((string) $html)), -1, PREG_SPLIT_NO_EMPTY)))->max() ?? 0;
+            // words split on spaces: str_word_count() only counts Latin letters, so it misses Arabic
+            $words = collect($post->getTranslations('body'))
+                ->map(fn ($html) => count(preg_split('/\s+/u', trim(html_entity_decode(strip_tags(str_replace('<', ' <', (string) $html)))), -1, PREG_SPLIT_NO_EMPTY)))
+                ->max() ?? 0;
             $post->reading_minutes = max(1, (int) round($words / 200));
         });
     }

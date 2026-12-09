@@ -1,2 +1,2 @@
-@php($bsvc = Content::postService($p))
-<span class="bmeta">@if ($bsvc)@if ($link ?? false)<a class="bcat" href="{{ Front::url('services/'.$bsvc->slug) }}">{{ $bsvc->name }}</a>@else<span class="bcat">{{ $bsvc->name }}</span>@endif @endif<time datetime="{{ $p->published_at?->toDateString() }}">{{ $p->published_at ? Front::date($p->published_at->toDateString()) : '' }}</time><span>{{ Front::fmt($V['blog']['mins'], $p->reading_minutes) }}</span></span>
+@php($bcat = Content::postCategory($p))
+<span class="bmeta">@if ($bcat)@if ($link ?? false)<a class="bcat" href="{{ Front::url('blog/category/'.$bcat->slug) }}">{{ $bcat->name }}</a>@else<span class="bcat">{{ $bcat->name }}</span>@endif @endif<time datetime="{{ $p->published_at?->toDateString() }}">{{ $p->published_at ? Front::date($p->published_at->toDateString()) : '' }}</time><span>{{ Front::fmt($V['blog']['mins'], $p->reading_minutes) }}</span></span>

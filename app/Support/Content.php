@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Partner;
+use App\Models\Category;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
@@ -134,7 +135,39 @@ class Content
 
     public static function posts(): Collection
     {
-        return once(fn () => Post::query()->visible()->with(['media', 'services'])->orderByDesc('published_at')->orderByDesc('id')->get());
+        return once(fn () => Post::query()->visible()->with(['media', 'services', 'category'])->orderByDesc('published_at')->orderByDesc('id')->get());
+    }
+
+    /** Blog categories shown in this language that have at least one visible article, in the dashboard order. */
+    public static function categories(): Collection
+    {
+        return once(function () {
+            $ids = self::posts()->pluck('category_id')->filter()->unique()->all();
+
+            return Category::query()->visible()->whereIn('id', $ids)->ordered()->get();
+        });
+    }
+
+    public static function category(string $slug): ?Category
+    {
+        return self::categories()->firstWhere('slug', $slug);
+    }
+
+    /** The article's category, when it is shown in this language. */
+    public static function postCategory(Post $post): ?Category
+    {
+        return $post->category_id ? self::categories()->firstWhere('id', $post->category_id) : null;
+    }
+
+    /** Up to $n other articles: same category first, then a shared service, then the newest (spec 7.7). */
+    public static function relatedPosts(Post $post, int $n = 3): Collection
+    {
+        $others = self::posts()->reject(fn (Post $q) => $q->id === $post->id);
+        $svc = $post->services->pluck('id');
+        $score = fn (Post $q) => ($post->category_id && $q->category_id === $post->category_id ? 2 : 0)
+            + ($q->services->pluck('id')->intersect($svc)->isNotEmpty() ? 1 : 0);
+
+        return $others->sortByDesc($score)->take($n)->values();
     }
 
     public static function post(string $slug): ?Post

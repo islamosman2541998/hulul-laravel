@@ -397,4 +397,20 @@
     box.replaceChildren(f);
     box.removeAttribute('data-embed');
   });
+  /* article table of contents: mark the section being read */
+  const tocLinks = [...document.querySelectorAll('.toc--side [data-toc-link]')];
+  if (tocLinks.length && 'IntersectionObserver' in window) {
+    const byId = new Map(tocLinks.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
+    const heads = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
+    const seen = new Set();
+    const mark = () => {
+      const current = heads.filter((h) => seen.has(h)).at(0) || heads.filter((h) => h.getBoundingClientRect().top < 120).at(-1);
+      tocLinks.forEach((a) => a.classList.toggle('is-on', !!current && byId.get(current.id) === a));
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => (en.isIntersecting ? seen.add(en.target) : seen.delete(en.target)));
+      mark();
+    }, { rootMargin: '-80px 0px -60% 0px' });
+    heads.forEach((h) => io.observe(h));
+  }
 })();

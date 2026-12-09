@@ -9,10 +9,11 @@ use App\Filament\Resources\Posts\Pages\PostHistory;
 use App\Filament\Support\ContentForm;
 use App\Filament\Support\ContentResource;
 use App\Filament\Support\ContentTable;
+use App\Filament\Support\Editor\PostEditor;
 use App\Filament\Support\Lang;
+use App\Enums\ContentStatus;
 use App\Models\Post;
 use BackedEnum;
-use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
@@ -23,7 +24,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 
-/** Articles. The full editor blocks, table of contents and RSS come in phase 5. */
+/** Articles (spec 7.7): editor with Hulul blocks, category, scheduling, preview and history. */
 class PostResource extends ContentResource
 {
     protected static ?string $model = Post::class;
@@ -41,6 +42,19 @@ class PostResource extends ContentResource
         return __('admin.nav.blog');
     }
 
+    /** Number of drafts next to "Articles" in the menu (spec 7.1). */
+    public static function getNavigationBadge(): ?string
+    {
+        $n = Post::query()->where('status', ContentStatus::Draft)->count();
+
+        return $n ? (string) $n : null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return __('admin.posts.drafts_badge');
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ContentForm::layout($schema, [
@@ -48,17 +62,7 @@ class PostResource extends ContentResource
                 Lang::tabs(fn (string $l) => [
                     ContentForm::title('title', $l, __('admin.posts.title'), max: 200),
                     Textarea::make("excerpt.{$l}")->label(__('admin.posts.excerpt'))->rows(3)->maxLength(400),
-                    RichEditor::make("body.{$l}")->label(__('admin.posts.body'))
-                        ->toolbarButtons([
-                            ['bold', 'italic', 'underline', 'strike', 'link'],
-                            ['h2', 'h3'],
-                            ['alignStart', 'alignCenter', 'alignEnd'],
-                            ['blockquote', 'bulletList', 'orderedList', 'table'],
-                            ['attachFiles'],
-                            ['undo', 'redo'],
-                        ])
-                        ->fileAttachmentsDisk('public')->fileAttachmentsDirectory('posts/content')->fileAttachmentsVisibility('public')
-                        ->extraInputAttributes(['style' => 'min-height: 22rem']),
+                    PostEditor::make("body.{$l}", __('admin.posts.body')),
                 ], ['title', 'body']),
             ]),
             ContentForm::seo(),
