@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\HasResponsiveImages;
 use App\Models\Concerns\IsContent;
+use App\Support\Front;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Collection;

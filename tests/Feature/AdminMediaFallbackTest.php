@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Partner;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Testimonial;
 use App\Models\User;
 use App\Support\Front;
@@ -58,6 +59,26 @@ class AdminMediaFallbackTest extends TestCase
         $imageUrl = Front::mediaSet($media, 400)['src'];
 
         $this->assertSame($media->getUrl(), $imageUrl);
+    }
+
+    public function test_projects_list_renders_a_saved_cover_image(): void
+    {
+        Storage::fake('public');
+        Role::findOrCreate('super_admin', 'web');
+        $user = User::factory()->create();
+        $user->assignRole('super_admin');
+        $this->actingAs($user);
+
+        $project = Project::query()->create([
+            'slug' => 'sample-project',
+            'title' => ['ar' => 'عمل تجريبي', 'en' => 'Sample project'],
+        ]);
+        $this->missingMedia($project, 'cover_image', 'cover.jpg');
+        $media = $project->getFirstMedia('cover_image');
+        Storage::disk('public')->put($media->id.'/cover.jpg', 'image content');
+
+        $this->assertSame($media->getUrl(), $project->fresh()->thumbUrl());
+        $this->get('/admin/projects')->assertOk();
     }
 
     private function missingMedia(Model $record, string $collection, string $fileName, array $properties = []): void
