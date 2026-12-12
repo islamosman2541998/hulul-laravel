@@ -22,6 +22,8 @@ final class Seo
 {
     public string $title;
 
+    public ?Model $model = null;
+
     public string $description;
 
     public string $canonical;
@@ -56,6 +58,7 @@ final class Seo
     public static function make(string $title, ?string $description = null, ?Model $model = null, bool $raw = false): self
     {
         $seo = new self;
+        $seo->model = $model;
         $settings = app(SeoSettings::class);
         $locale = Front::locale();
 
@@ -135,7 +138,7 @@ final class Seo
             }
         }
         if ($media) {
-            return $media->hasGeneratedConversion('og')
+            return $media->hasGeneratedConversion('og') && ($media->conversions_disk !== 'public' || is_file($media->getPath('og')))
                 ? ['url' => $media->getUrl('og'), 'width' => 1200, 'height' => 630, 'alt' => $alt]
                 : ['url' => Front::mediaSet($media, 1200)['src'], 'width' => null, 'height' => null, 'alt' => $alt];
         }

@@ -4,17 +4,13 @@ namespace App\Filament\Pages\Settings;
 
 use App\Filament\Support\Lang;
 use App\Filament\Support\SettingsBase;
-use App\Models\Project;
-use App\Models\Service;
 use App\Settings\HomeSettings;
 use BackedEnum;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -52,7 +48,8 @@ class ManageHome extends SettingsBase
                         Repeater::make('sections')->hiddenLabel()
                             ->schema([
                                 Hidden::make('key'),
-                                Toggle::make('visible')->label($t('visible'))->inline(),
+                                Toggle::make('visible')->label($t('visible'))->inline()
+                                    ->helperText(fn (Get $get): ?string => $get('key') === 'testi' ? $t('testimonials_visibility_help') : null),
                             ])
                             ->itemLabel(fn (array $state) => $s($state['key'] ?? ''))
                             ->addable(false)->deletable(false)->reorderableWithDragAndDrop()->collapsible(false),
@@ -67,20 +64,10 @@ class ManageHome extends SettingsBase
                 ]),
                 Tab::make($t('tab_content'))->icon(Heroicon::OutlinedAdjustmentsHorizontal)->schema([
                     Section::make($s('services'))->columns(2)->schema([
-                        TextInput::make('services_count')->label($t('count'))->numeric()->minValue(1)->maxValue(20)->required(),
-                        ToggleButtons::make('services_source')->label($t('source'))->inline()->live()->required()
-                            ->options(['all' => $t('source_all'), 'featured' => $t('source_featured'), 'manual' => $t('source_manual')]),
-                        Select::make('services_ids')->label($t('pick'))->multiple()->columnSpanFull()
-                            ->options(fn () => Service::query()->ordered()->get()->mapWithKeys(fn ($r) => [$r->id => $r->name]))
-                            ->visible(fn (Get $get) => $get('services_source') === 'manual'),
+                        TextInput::make('services_count')->label($t('count'))->helperText($t('featured_help'))->numeric()->minValue(1)->maxValue(20)->required(),
                     ]),
                     Section::make($s('work'))->columns(2)->schema([
-                        TextInput::make('work_count')->label($t('count'))->numeric()->minValue(1)->maxValue(30)->required(),
-                        ToggleButtons::make('work_source')->label($t('source'))->inline()->live()->required()
-                            ->options(['latest' => $t('source_latest'), 'featured' => $t('source_featured'), 'manual' => $t('source_manual')]),
-                        Select::make('work_ids')->label($t('pick'))->multiple()->columnSpanFull()
-                            ->options(fn () => Project::query()->ordered()->get()->mapWithKeys(fn ($r) => [$r->id => $r->title]))
-                            ->visible(fn (Get $get) => $get('work_source') === 'manual'),
+                        TextInput::make('work_count')->label($t('count'))->helperText($t('featured_help'))->numeric()->minValue(1)->maxValue(30)->required(),
                     ]),
                     Grid::make(['default' => 1, 'md' => 2])->schema([
                         Section::make($s('faq'))->schema([
@@ -118,9 +105,6 @@ class ManageHome extends SettingsBase
     {
         foreach (['sections', 'numbers'] as $k) {
             $data[$k] = array_values($data[$k] ?? []);
-        }
-        foreach (['services_ids', 'work_ids'] as $k) {
-            $data[$k] = array_map('intval', array_values($data[$k] ?? []));
         }
         foreach (['services_count', 'work_count', 'faq_count', 'testi_count', 'testi_interval', 'clients_speed'] as $k) {
             $data[$k] = (int) $data[$k];

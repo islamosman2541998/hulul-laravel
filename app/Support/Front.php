@@ -2,8 +2,12 @@
 
 namespace App\Support;
 
+use App\Models\Service;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Str;
 use IntlDateFormatter;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
  * Front-end content and URL helpers.
@@ -119,21 +123,53 @@ class Front
         'crm' => 'crm-dashboard.webp',
     ];
 
-    /** Mascot illustration of a service (media "mascot", else the built-in file by slug). */
-    public static function mascot(\App\Models\Service|string $service): HtmlString
+    /** URL of a service mascot, falling back to the original design asset. */
+    public static function mascotUrl(Service|string $service): string
     {
         $slug = is_string($service) ? $service : $service->slug;
-        $url = is_string($service) ? null : $service->getFirstMediaUrl('mascot');
-        $url = $url ?: asset('assets/img/mascots/'.(self::MASCOTS[$slug] ?? 'presentation.png'));
+        $media = is_string($service) ? null : $service->getFirstMedia('mascot');
+        $url = asset('assets/img/mascots/'.(self::MASCOTS[$slug] ?? 'presentation.png'));
 
-        return new HtmlString('<img src="'.e($url).'" alt="" width="150" height="150" loading="lazy" decoding="async">');
+        if ($media && ($media->disk !== 'public' || is_file($media->getPath()))) {
+            $url = $media->disk === 'public'
+                ? asset(ltrim((string) parse_url($media->getUrl(), PHP_URL_PATH), '/'))
+                : $media->getUrl();
+        }
+
+        return $url;
+    }
+
+    /** Mascot illustration of a service (media "mascot", else the built-in file by slug). */
+    public static function mascot(Service|string $service): HtmlString
+    {
+        return new HtmlString('<img src="'.e(self::mascotUrl($service)).'" alt="" width="150" height="150" loading="lazy" decoding="async">');
+    }
+
+    /** Use the original partner artwork when a seeded logo is missing from storage. */
+    public static function partnerLogo(?Media $media): ?string
+    {
+        if (! $media) {
+            return null;
+        }
+
+        if ($media->disk !== 'public') {
+            return $media->getUrl();
+        }
+
+        if (is_file($media->getPath())) {
+            return asset(ltrim((string) parse_url($media->getUrl(), PHP_URL_PATH), '/'));
+        }
+
+        $original = 'assets/img/partners/'.basename($media->file_name);
+
+        return is_file(public_path($original)) ? asset($original) : null;
     }
 
     /**
      * Responsive image from the media library, same markup as img(). Uses the WebP sizes (w400/w800/w1200/w1600)
      * that exist, and the original file until they are made.
      */
-    public static function media(?\Spatie\MediaLibrary\MediaCollections\Models\Media $media, string $alt = '', int $w = 1200, string $cls = '', bool $eager = false, string $sizes = '(max-width: 800px) 100vw, 50vw', string $style = ''): HtmlString
+    public static function media(?Media $media, string $alt = '', int $w = 1200, string $cls = '', bool $eager = false, string $sizes = '(max-width: 800px) 100vw, 50vw', string $style = ''): HtmlString
     {
         if (! $media) {
             return new HtmlString('');
@@ -151,11 +187,23 @@ class Front
      * src + srcset of a media file from its WebP sizes (w400/w800/w1200/w1600); the original until they exist.
      * $w is the width wanted for src.
      */
-    public static function mediaSet(\Spatie\MediaLibrary\MediaCollections\Models\Media $media, int $w = 1200): array
+    public static function mediaSet(Media $media, int $w = 1200): array
     {
+        $pexelsId = $media->getCustomProperty('pexels_id');
+
+        if ($media->disk === 'public' && ! is_file($media->getPath()) && $pexelsId) {
+            $half = (int) round($w / 2);
+
+            return [
+                'src' => self::px($pexelsId, $w),
+                'srcset' => self::px($pexelsId, $half).' '.$half.'w, '.self::px($pexelsId, $w).' '.$w.'w',
+            ];
+        }
+
         $set = [];
         foreach ([400, 800, 1200, 1600] as $width) { // the sizes made by HasResponsiveImages
-            if ($media->hasGeneratedConversion('w'.$width)) {
+            if ($media->hasGeneratedConversion('w'.$width)
+                && ($media->disk !== 'public' || is_file($media->getPath('w'.$width)))) {
                 $set[$width] = $media->getUrl('w'.$width);
             }
         }
@@ -169,7 +217,7 @@ class Front
     /** HTML from the rich editor, cleaned (no scripts, no event attributes). */
     public static function safeHtml(?string $html): HtmlString
     {
-        return new HtmlString($html ? \Illuminate\Support\Str::sanitizeHtml($html) : '');
+        return new HtmlString($html ? Str::sanitizeHtml($html) : '');
     }
 
     /** Text from a settings field ['ar' => .., 'en' => ..]; falls back to the other language (spec 3.1). */
@@ -191,7 +239,7 @@ class Front
             return null;
         }
 
-        return preg_match('#^https?://#', $value) ? $value : \Illuminate\Support\Facades\Storage::disk('public')->url($value);
+        return preg_match('#^https?://#', $value) ? $value : Storage::disk('public')->url($value);
     }
 
     /** Cache-busted asset URL for files we edit (css/js). */

@@ -13,8 +13,8 @@
     <h1 class="hero__h" id="hero-h"><span>{{ $H['l1'] }}</span> <span>{{ $H['l2'] }}</span></h1>
     <p class="hero__sub">{{ $H['sub'] }} {{ $H['body'] }}</p>
     <div class="hero__cta">
-      <a class="pill" href="{{ $primary }}">{{ $H['cta2'] }}</a>
-      <a class="tlink tlink--light" href="{{ $site['company_profile'] }}" target="_blank" rel="noopener">{{ $H['cta1'] }}</a>
+      <a class="pill" href="{{ $primary }}" data-track-consultation>{{ $H['cta2'] }}</a>
+      <a class="tlink tlink--light" href="{{ $site['company_profile'] }}" target="_blank" rel="noopener" data-track-profile>{{ $H['cta1'] }}</a>
     </div>
   </div>
 </section>

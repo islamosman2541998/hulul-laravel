@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'consent' => 'I agree to the :link',
+    'privacy' => 'Privacy Policy',
+    'consent_required' => 'Please agree to the Privacy Policy.',
+    'services_required' => 'Please select at least one service.',
+    'challenge_required' => 'Please complete the security check.',
+    'invalid' => 'We could not submit your request. Please try again.',
+    'success' => 'Your message has been received. We will contact you soon.',
+    'send_error' => 'We could not send your message. Please try again.',
+    'new_message' => 'New message from :name',
+    'open' => 'Open in dashboard',
+    'contact' => 'Contact us',
+    'start_project' => 'Start a project',
+    'mail_subject' => 'New message from :name',
+    'mail_new_title' => 'New message for Hulul',
+    'mail_form' => 'Form',
+    'mail_name' => 'Name',
+    'mail_email' => 'Email',
+    'mail_phone' => 'Phone',
+    'mail_company' => 'Company',
+    'mail_sector' => 'Sector',
+    'mail_services' => 'Services',
+];

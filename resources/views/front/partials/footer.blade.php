@@ -20,7 +20,7 @@
   </div>
   <div class="wrap ftr__bottom">
     <p>{!! Front::fmt($T['rights'], date('Y')) !!}</p>
-    <ul><li><a href="{{ Front::url('privacy') }}">{{ $T['privacy'] }}</a></li><li><a href="{{ Front::url('terms') }}">{{ $T['terms'] }}</a></li><li>@include('front.partials.lang-switch')</li></ul>
+    <ul><li><a href="{{ Front::url('privacy') }}">{{ $T['privacy'] }}</a></li><li><a href="{{ Front::url('terms') }}">{{ $T['terms'] }}</a></li>@if (app(\App\Settings\TrackingSettings::class)->cookie_banner_enabled)<li><button type="button" class="ftr__consent" data-consent-open>{{ __('marketing.cookie_settings') }}</button></li>@endif<li>@include('front.partials.lang-switch')</li></ul>
   </div>
 </footer>
 @if ($mascots->whatsapp && count($site['branches']))

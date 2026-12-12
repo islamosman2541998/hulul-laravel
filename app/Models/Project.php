@@ -72,12 +72,12 @@ class Project extends Model implements HasMedia
 
         // a mode without its file falls back to what is there
         return match (true) {
-            $mode === 'website' && $this->getFirstMedia('cover_screenshot') => 'website',
-            in_array($mode, ['video_crop', 'video_blur'], true) && $this->getFirstMedia('cover_video') => $mode,
-            $mode === 'brand_logo' && $this->getFirstMedia('client_logo') => 'brand_logo',
-            (bool) $this->getFirstMedia('cover_image') => 'image',
-            (bool) $this->getFirstMedia('cover_screenshot') => 'website',
-            (bool) $this->getFirstMedia('cover_video') => 'video_crop',
+            $mode === 'website' && self::mediaAvailable($this->getFirstMedia('cover_screenshot')) => 'website',
+            in_array($mode, ['video_crop', 'video_blur'], true) && self::mediaAvailable($this->getFirstMedia('cover_video')) => $mode,
+            $mode === 'brand_logo' && self::mediaAvailable($this->getFirstMedia('client_logo')) => 'brand_logo',
+            self::mediaAvailable($this->getFirstMedia('cover_image')) => 'image',
+            self::mediaAvailable($this->getFirstMedia('cover_screenshot')) => 'website',
+            self::mediaAvailable($this->getFirstMedia('cover_video')) => 'video_crop',
             default => 'image',
         };
     }
@@ -85,23 +85,25 @@ class Project extends Model implements HasMedia
     /** The image the card shows: the cover image, or the first image of the media list (spec 4.3). */
     public function coverImage(): ?Media
     {
-        return $this->getFirstMedia('cover_image') ?? $this->mediaItems()->firstWhere('type', 'image')['files']['file'] ?? null;
+        $cover = $this->getFirstMedia('cover_image');
+
+        return self::mediaAvailable($cover) ? $cover : ($this->mediaItems()->firstWhere('type', 'image')['files']['file'] ?? null);
     }
 
     public function hasCover(): bool
     {
-        return $this->getFirstMedia('cover_image') || $this->getFirstMedia('cover_video')
-            || $this->getFirstMedia('cover_screenshot') || $this->getFirstMedia('client_logo')
-            || $this->mediaItems()->isNotEmpty();
+        return self::mediaAvailable($this->coverImage()) || self::mediaAvailable($this->getFirstMedia('cover_video'))
+            || self::mediaAvailable($this->getFirstMedia('cover_screenshot')) || self::mediaAvailable($this->getFirstMedia('client_logo'));
     }
 
     /** Small picture for the dashboard and share previews. */
     public function thumbUrl(): ?string
     {
-        $m = $this->getFirstMedia('cover_image') ?? $this->getFirstMedia('cover_poster') ?? $this->getFirstMedia('cover_screenshot')
-            ?? $this->coverImage() ?? $this->getFirstMedia('client_logo');
+        $m = collect(['cover_image', 'cover_poster', 'cover_screenshot', 'client_logo'])
+            ->map(fn (string $collection) => $this->getFirstMedia($collection))
+            ->first(fn (?Media $media) => self::mediaAvailable($media)) ?? $this->coverImage();
 
-        return $m ? ($m->hasGeneratedConversion('w400') ? $m->getUrl('w400') : $m->getUrl()) : null;
+        return $m ? Front::mediaSet($m, 400)['src'] : null;
     }
 
     /**
@@ -127,9 +129,14 @@ class Project extends Model implements HasMedia
             ->filter(function (array $item) {
                 $need = array_key_exists($item['type'], self::ITEM_REQUIRED) ? self::ITEM_REQUIRED[$item['type']] : 'file';
 
-                return $need ? isset($item['files'][$need]) : filled($item['data']['url'] ?? null);
+                return $need ? self::mediaAvailable($item['files'][$need] ?? null) : filled($item['data']['url'] ?? null);
             })
             ->values();
+    }
+
+    private static function mediaAvailable(?Media $media): bool
+    {
+        return $media !== null && ($media->disk !== 'public' || is_file($media->getPath()));
     }
 
     /** Content icons on the card: ['image' => 5, 'video' => 2, 'pdf' => 1, 'website' => 1], counted from the media list. */

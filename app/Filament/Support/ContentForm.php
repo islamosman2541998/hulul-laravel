@@ -8,8 +8,10 @@ use App\Settings\SeoSettings;
 use App\Support\Front;
 use App\Support\Seo;
 use Filament\Actions\Action;
-use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\CodeEditor;
+use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\DateTimePicker;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -70,7 +72,7 @@ class ContentForm
      * @param  string  $titleField  the item's main title field (used when the SEO title is empty)
      * @param  string|null  $descField  the item's short text (used when the SEO description is empty)
      */
-    public static function seo(string $titleField = 'title', ?string $descField = null): Section
+    public static function seo(string $titleField = 'title', ?string $descField = null, bool $marketingScripts = true): Section
     {
         $t = fn (string $k) => __('admin.seo_box.'.$k);
 
@@ -100,6 +102,13 @@ class ContentForm
                     TextInput::make('seo_canonical')->label($t('canonical'))->helperText($t('canonical_help'))->url()->maxLength(255),
                     Toggle::make('noindex')->label($t('noindex'))->helperText($t('noindex_help'))->inline(false)->live(),
                 ]),
+                ...($marketingScripts ? [Section::make(__('admin.scripts.title'))->description(__('admin.scripts.page_help'))
+                    ->schema([
+                        CodeEditor::make('marketing_head_script')->label(__('admin.scripts.page_head'))->language(Language::Html),
+                        CodeEditor::make('marketing_body_script')->label(__('admin.scripts.page_body'))->language(Language::Html),
+                    ])
+                    ->visible(fn () => auth()->user()?->hasRole('super_admin') ?? false)
+                    ->dehydratedWhenHidden(false)] : []),
             ]);
     }
 

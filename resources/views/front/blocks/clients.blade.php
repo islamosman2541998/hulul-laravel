@@ -17,7 +17,7 @@
     <div class="marquee{{ $r ? ' marquee--rev' : '' }}">
       <div class="marquee__track">
         @foreach ([$r > 0, true] as $u => $hideAll)
-        <ul class="logos"@if ($u === 1 || $r) aria-hidden="true"@endif>@foreach (array_merge($row, $row) as $k => $p)@php($hidden = $hideAll || $k >= count($row))<li{!! $p->keep_color ? ' class="is-color"' : '' !!}@if ($hidden) aria-hidden="true"@endif>@if ($p->url)<a href="{{ $p->url }}" target="_blank" rel="noopener"@if ($hidden) tabindex="-1"@endif>@endif<img src="{{ $p->getFirstMediaUrl('logo') }}" alt="{{ $hidden ? '' : $p->name }}" loading="lazy" decoding="async">@if ($p->url)</a>@endif</li>@endforeach</ul>
+        <ul class="logos"@if ($u === 1 || $r) aria-hidden="true"@endif>@foreach (array_merge($row, $row) as $k => $p)@php($hidden = $hideAll || $k >= count($row))<li{!! $p->keep_color ? ' class="is-color"' : '' !!}@if ($hidden) aria-hidden="true"@endif>@if ($p->url)<a href="{{ $p->url }}" target="_blank" rel="noopener"@if ($hidden) tabindex="-1"@endif>@endif@if ($logo = Front::partnerLogo($p->getFirstMedia('logo')))<img src="{{ $logo }}" alt="{{ $hidden ? '' : $p->name }}" loading="lazy" decoding="async">@endif@if ($p->url)</a>@endif</li>@endforeach</ul>
         @endforeach
       </div>
     </div>

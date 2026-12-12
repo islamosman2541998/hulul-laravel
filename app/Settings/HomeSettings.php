@@ -4,7 +4,7 @@ namespace App\Settings;
 
 use Spatie\LaravelSettings\Settings;
 
-/** Home page sections (spec 7.4): order, show/hide, headings, counts and sources. */
+/** Home page sections (spec 7.4): order, show/hide, headings and counts. */
 class HomeSettings extends Settings
 {
     /** [['key' => 'services', 'visible' => true], ...] in display order. */
@@ -15,14 +15,14 @@ class HomeSettings extends Settings
 
     public int $services_count;
 
-    /** all | featured | manual */
+    /** Legacy setting retained for existing settings records. */
     public string $services_source;
 
     public array $services_ids;
 
     public int $work_count;
 
-    /** latest | featured | manual */
+    /** Legacy setting retained for existing settings records. */
     public string $work_source;
 
     public array $work_ids;

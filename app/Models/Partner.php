@@ -15,6 +15,8 @@ class Partner extends Model implements HasMedia
 
     public array $translatable = [];
 
+    protected array $requiredTranslations = [];
+
     protected function casts(): array
     {
         return ['keep_color' => 'boolean'];

@@ -11,6 +11,7 @@ use App\Filament\Support\ContentResource;
 use App\Filament\Support\ContentTable;
 use App\Filament\Support\Lang;
 use App\Models\Service;
+use App\Support\Front;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -20,8 +21,11 @@ use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class ServiceResource extends ContentResource
 {
@@ -66,9 +70,11 @@ class ServiceResource extends ContentResource
             ]),
             Section::make(__('admin.common.media'))->schema([
                 SpatieMediaLibraryFileUpload::make('mascot')->label(__('admin.services.mascot'))->collection('mascot')
-                    ->image()->maxSize(4096)->imagePreviewHeight('120'),
+                    ->image()->maxSize(4096)->imagePreviewHeight('120')
+                    ->getUploadedFileUsing(fn (SpatieMediaLibraryFileUpload $component, string $file): ?array => self::mediaPreview($component, $file)),
                 SpatieMediaLibraryFileUpload::make('hero')->label(__('admin.services.hero'))->collection('hero')
-                    ->image()->imageEditor()->maxSize(10240),
+                    ->image()->imageEditor()->maxSize(10240)
+                    ->getUploadedFileUsing(fn (SpatieMediaLibraryFileUpload $component, string $file): ?array => self::mediaPreview($component, $file)),
             ]),
         ]);
     }
@@ -79,7 +85,44 @@ class ServiceResource extends ContentResource
             TextColumn::make('name')->label(__('admin.services.name'))->searchable()->sortable()->weight('medium')
                 ->description(fn (Service $r) => $r->slug),
             TextColumn::make('projects_count')->label(__('admin.services.projects'))->badge()->color('gray')->toggleable(),
-        ], static::tableOptions(['thumb' => 'mascot']));
+        ], static::tableOptions([
+            'thumbColumn' => ImageColumn::make('mascot_preview')->label(__('admin.common.image'))
+                ->state(fn (Service $record): string => Front::mascotUrl($record))
+                ->imageHeight(44)->square()->toggleable(),
+        ]));
+    }
+
+    private static function mediaPreview(SpatieMediaLibraryFileUpload $component, string $file): ?array
+    {
+        $record = $component->getRecord();
+
+        if (! $record instanceof Service) {
+            return null;
+        }
+
+        $media = $record->getMedia($component->getCollection() ?? 'default')
+            ->first(fn (Media $item): bool => strcasecmp($item->uuid, $file) === 0);
+
+        if (! $media) {
+            return null;
+        }
+
+        if ($component->getCollection() === 'mascot') {
+            $url = Front::mascotUrl($record);
+        } elseif (is_file($media->getPath())) {
+            $url = $media->getUrl();
+        } elseif ($pexelsId = $media->getCustomProperty('pexels_id')) {
+            $url = Front::px($pexelsId, 1920);
+        } else {
+            return null;
+        }
+
+        return [
+            'name' => $media->name ?? $media->file_name,
+            'size' => $media->size,
+            'type' => $media->mime_type,
+            'url' => Str::sanitizeUrl($url),
+        ];
     }
 
     public static function exportColumns(): array

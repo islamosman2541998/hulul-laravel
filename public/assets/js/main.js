@@ -79,6 +79,8 @@
     nums.forEach((el) => { if (!rm) el.textContent = (el.dataset.prefix || '') + '0' + (el.dataset.suffix || ''); io.observe(el); });
   }
 
+  let syncCardVideos = () => {};
+
   /* work: filters + load more */
   $$('[data-work]').forEach((sec) => {
     const cards = $$('.wcard', sec);
@@ -97,6 +99,7 @@
       });
       if (empty) empty.hidden = visible > 0;
       if (more) more.parentElement.hidden = visible <= shown;
+      syncCardVideos();
     };
     $$('[data-filter]', sec).forEach((b) => b.addEventListener('click', () => {
       filter = b.dataset.filter;
@@ -109,13 +112,29 @@
   });
 
   /* card videos play while on screen */
-  const vids = $$('[data-card-video]');
+  const vids = $$('[data-card-video], [data-card-embed]');
   if (vids.length) {
-    const vio = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting }) => {
-      if (isIntersecting && !v.closest('.is-out, .is-more')) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+    const onScreen = new WeakMap();
+    const syncVideo = (v) => {
+      const shouldPlay = onScreen.get(v) && !document.hidden && !v.closest('.is-out, .is-more');
+      if (v.tagName === 'IFRAME') {
+        if (shouldPlay && !v.hasAttribute('src')) v.src = v.dataset.src;
+        if (!shouldPlay && v.hasAttribute('src')) { v.removeAttribute('src'); v.classList.remove('is-playing'); }
+        return;
+      }
+      if (shouldPlay) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
       else v.pause();
-    }), { rootMargin: '150px 0px', threshold: 0.2 });
-    vids.forEach((v) => vio.observe(v));
+    };
+    const vio = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting }) => {
+      onScreen.set(target, isIntersecting);
+      syncVideo(target);
+    }), { threshold: 0.2 });
+    vids.forEach((v) => {
+      if (v.tagName === 'IFRAME') v.addEventListener('load', () => { if (v.hasAttribute('src')) v.classList.add('is-playing'); });
+      vio.observe(v);
+    });
+    syncCardVideos = () => vids.forEach(syncVideo);
+    document.addEventListener('visibilitychange', syncCardVideos);
   }
 
   /* accordion */
@@ -230,18 +249,58 @@
     return !bad;
   };
   const sent = (form) => { form.classList.add('is-sent'); const d = $('[data-done]', form); d.hidden = false; d.focus(); };
+  const notyf = typeof Notyf === 'function' ? new Notyf({ duration: 5000, position: { x: 'center', y: 'top' }, types: [
+    { type: 'success', background: '#238C76', icon: false }, { type: 'error', background: '#B43746', icon: false },
+  ] }) : null;
+  const consentOk = (form) => {
+    const input = $('input[name="consent"]', form);
+    const ok = !!input?.checked;
+    const err = $('[data-consent-err]', form);
+    if (err) err.hidden = ok;
+    input?.setAttribute('aria-invalid', String(!ok));
+    if (!ok) input?.focus();
+    return ok;
+  };
+  const send = async (form) => {
+    const button = $('[type="submit"]', form);
+    button.disabled = true;
+    const data = new FormData(form);
+    data.set('page_url', location.href);
+    if (document.referrer) data.set('referrer', document.referrer);
+    const query = new URLSearchParams(location.search);
+    ['utm_source', 'utm_medium', 'utm_campaign'].forEach((key) => { if (query.has(key)) data.set(key, query.get(key)); });
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' } });
+      const result = await response.json();
+      if (!response.ok) {
+        const first = result.errors ? Object.values(result.errors).flat()[0] : null;
+        notyf?.error(first || result.message || form.dataset.error);
+        window.turnstile?.reset();
+        return false;
+      }
+      sent(form);
+      window.hululTrack?.('Lead', { form: form.hasAttribute('data-stepper') ? 'start_project' : 'contact' });
+      notyf?.success(result.message);
+      return true;
+    } catch {
+      notyf?.error(form.dataset.error);
+      window.turnstile?.reset();
+      return false;
+    } finally {
+      button.disabled = false;
+    }
+  };
   $$('.field').forEach((f) => {
     const i = $('input, select, textarea', f);
     i?.addEventListener('blur', () => { if (f.classList.contains('is-bad') || i.value) check(f); });
     i?.addEventListener('input', () => { if (f.classList.contains('is-bad')) check(f); });
   });
-  // TODO: connect forms to a backend or mail service before launch
-  $$('[data-form]').forEach((form) => form.addEventListener('submit', (e) => { e.preventDefault(); if (checkGroup(form)) sent(form); }));
+  $$('[data-form]').forEach((form) => form.addEventListener('submit', (e) => { e.preventDefault(); if (checkGroup(form) && consentOk(form)) send(form); }));
 
   const wanted = new URLSearchParams(location.search).get('service');
   if (wanted) {
     $$('select[name="service"]').forEach((s) => { if ($(`option[value="${wanted}"]`, s)) s.value = wanted; });
-    $$(`input[name="services"][value="${wanted}"]`).forEach((c) => { c.checked = true; });
+    $$(`input[name="services[]"][value="${wanted}"]`).forEach((c) => { c.checked = true; });
   }
 
   const stepper = $('[data-stepper]');
@@ -256,17 +315,16 @@
       $('legend', steps[i]).scrollIntoView({ block: 'center', behavior: rm ? 'auto' : 'smooth' });
       $('input, textarea', steps[i])?.focus({ preventScroll: true });
     };
-    const svcOk = () => { const ok = $$('input[name="services"]:checked', stepper).length > 0; $('[data-services-err]', stepper).hidden = ok; return ok; };
+    const svcOk = () => { const ok = $$('input[name="services[]"]:checked', stepper).length > 0; $('[data-services-err]', stepper).hidden = ok; return ok; };
     stepper.addEventListener('click', (e) => {
       if (e.target.closest('[data-next-step]') && (cur === 1 ? svcOk() : checkGroup(steps[cur]))) go(cur + 1);
       if (e.target.closest('[data-prev-step]')) go(cur - 1);
     });
-    stepper.addEventListener('change', (e) => { if (e.target.name === 'services') svcOk(); });
-    stepper.addEventListener('submit', (e) => {
+    stepper.addEventListener('change', (e) => { if (e.target.name === 'services[]') svcOk(); });
+    stepper.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (!checkGroup(steps[cur])) return;
-      nav.forEach((li) => { li.classList.remove('is-current'); li.classList.add('is-done'); });
-      sent(stepper);
+      if (!checkGroup(steps[cur]) || !consentOk(stepper)) return;
+      if (await send(stepper)) nav.forEach((li) => { li.classList.remove('is-current'); li.classList.add('is-done'); });
     });
   }
 

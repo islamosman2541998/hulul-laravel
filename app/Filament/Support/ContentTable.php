@@ -4,6 +4,7 @@ namespace App\Filament\Support;
 
 use App\Enums\ContentStatus;
 use App\Filament\Actions\ExcelExport;
+use App\Support\Front;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -19,7 +20,7 @@ use Filament\Actions\RestoreBulkAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Notifications\Notification;
 use Filament\Support\Icons\Heroicon;
-use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\Filter;
@@ -50,9 +51,25 @@ class ContentTable
         if (! empty($o['thumbColumn'])) {
             $all[] = $o['thumbColumn'];
         } elseif (! empty($o['thumb'])) {
-            $all[] = SpatieMediaLibraryImageColumn::make('thumb')
+            $table->modifyQueryUsing(fn (Builder $query) => $query->with('media'));
+            $all[] = ImageColumn::make('thumb')
                 ->label(__('admin.common.image'))
-                ->collection($o['thumb'])
+                ->state(function (Model $record) use ($o): ?string {
+                    $media = $record->getFirstMedia($o['thumb']);
+                    if (! $media) {
+                        return null;
+                    }
+
+                    if ($o['thumb'] === 'logo') {
+                        return Front::partnerLogo($media);
+                    }
+
+                    if ($media->disk === 'public' && ! is_file($media->getPath()) && ! $media->getCustomProperty('pexels_id')) {
+                        return null;
+                    }
+
+                    return Front::mediaSet($media, 400)['src'];
+                })
                 ->imageHeight(44)
                 ->square()
                 ->toggleable();
@@ -159,7 +176,7 @@ class ContentTable
             $filters[] = SelectFilter::make('missing_translation')
                 ->label(__('admin.common.missing_translation'))
                 ->options(['any' => __('admin.common.all'), 'ar' => __('admin.lang.ar'), 'en' => __('admin.lang.en')])
-                ->query(fn (Builder $query, array $data) => $data["value"] ? $query->missingTranslation($data["value"] === "any" ? null : $data["value"]) : $query);
+                ->query(fn (Builder $query, array $data) => $data['value'] ? $query->missingTranslation($data['value'] === 'any' ? null : $data['value']) : $query);
         }
         $filters[] = TrashedFilter::make();
 

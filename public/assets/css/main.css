@@ -276,7 +276,11 @@ html.locked { overflow: hidden; }
 .wcard__btn { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; text-align: start; background: var(--bg-2); }
 .wcard__media, .wcard__media img, .wcard__media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .wcard__media img, .wcard__media video { transition: transform 1.1s var(--ease), filter .6s; }
+.wcard__media .wcard__embed { position: absolute; top: 50%; left: 50%; width: 100%; height: auto; aspect-ratio: 16 / 9; transform: translate(-50%, -50%); border: 0; pointer-events: none; opacity: 0; filter: grayscale(1) contrast(1.08); transition: opacity .3s, filter .6s; }
+.wcard__media .wcard__embed--portrait { width: 100%; height: auto; min-height: 100%; aspect-ratio: 9 / 16; }
+.wcard__media .wcard__embed.is-playing { opacity: 1; }
 .wcard__btn:hover .wcard__media img, .wcard__btn:hover .wcard__media video, .wcard__btn:focus-visible .wcard__media img, .wcard__btn:focus-visible .wcard__media video { transform: scale(1.06); filter: grayscale(0) contrast(1); }
+.wcard__btn:hover .wcard__embed, .wcard__btn:focus-visible .wcard__embed { filter: none; }
 .wcard__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(7, 1, 43, .92) 0%, rgba(7, 1, 43, .1) 55%, transparent); }
 .wcard__meta { position: absolute; inset-inline: 26px 90px; bottom: 26px; display: grid; gap: 6px; }
 .wcard__cat { font-size: .86rem; font-weight: 400; color: var(--mint); }
@@ -411,6 +415,11 @@ html.locked { overflow: hidden; }
 /* start a project */
 .start__wrap { max-width: calc(900px + var(--gut) * 2); }
 .stepper { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 44px; }
+.form__trap { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form__consent { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; font-size: .9rem; color: var(--muted); }
+.form__consent input { flex: 0 0 auto; width: 18px; height: 18px; margin-top: 4px; accent-color: var(--gold); }
+.form__consent a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.form__consent a:hover { color: var(--gold); }
 .stepper li { display: flex; align-items: center; gap: 12px; color: var(--dim); border-top: 1px solid var(--line); padding-top: 16px; font-weight: 400; }
 .stepper span { font-family: var(--latin); font-size: .9rem; }
 .stepper li.is-current { color: var(--text); border-color: var(--mint); font-weight: 700; }
@@ -457,6 +466,20 @@ html.locked { overflow: hidden; }
 .ftr__bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; border-top: 1px solid var(--line); padding-top: 24px; color: var(--dim); font-size: .9rem; }
 .ftr__bottom ul { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
 .ftr__bottom a:hover { color: var(--mint); }
+.ftr__consent { padding: 0; color: inherit; background: none; border: 0; cursor: pointer; font: inherit; }
+.ftr__consent:hover { color: var(--mint); }
+.cookie-consent { position: fixed; z-index: 9990; inset-inline: var(--gut); bottom: 20px; display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1040px; margin-inline: auto; padding: 22px 26px; border: 1px solid var(--line); border-radius: var(--r); background: #140D47; color: var(--text); box-shadow: 0 18px 55px rgba(0, 0, 0, .42); }
+.cookie-consent__copy { max-width: 640px; }
+.cookie-consent__copy strong { display: block; margin-bottom: 6px; font-size: 1.1rem; }
+.cookie-consent__copy p { margin: 0; color: var(--muted); line-height: 1.6; }
+.cookie-consent__copy a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+.cookie-consent__actions { display: flex; flex: 0 0 auto; gap: 10px; }
+.cookie-consent__actions .pill { min-width: 110px; justify-content: center; }
+@media (max-width: 720px) {
+  .cookie-consent { flex-direction: column; align-items: stretch; gap: 16px; padding: 18px; }
+  .cookie-consent__actions { justify-content: stretch; }
+  .cookie-consent__actions .pill { flex: 1; }
+}
 
 /* ---------- WhatsApp ---------- */
 .wa { position: fixed; z-index: 55; left: 24px; bottom: 24px; display: grid; justify-items: start; gap: 10px; }

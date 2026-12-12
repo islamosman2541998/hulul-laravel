@@ -4,10 +4,10 @@ namespace Database\Seeders;
 
 use App\Enums\ContentStatus;
 use App\Models\Branch;
+use App\Models\Category;
 use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Partner;
-use App\Models\Category;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
@@ -44,6 +44,7 @@ class ContentSeeder extends Seeder
         $this->faqs();
         $this->posts();
         $this->projects();
+        $this->call(LegacyPortfolioSamplesSeeder::class);
         $this->files();
     }
 
@@ -94,6 +95,7 @@ class ContentSeeder extends Seeder
                 'method' => $method,
                 'work_category' => $map[$ar['slug']] ?? 'other',
                 'sort_order' => $i + 1,
+                'is_featured' => true,
                 'status' => ContentStatus::Published,
                 'published_at' => now(),
             ]);
@@ -275,8 +277,9 @@ class ContentSeeder extends Seeder
     private function projects(): void
     {
         $dir = env('OLD_PORTFOLIO_PATH', base_path('../Hulul-eg/public/attachments/portfolio'));
-        if (! is_dir($dir)) {
-            $this->command?->warn("Old portfolio folder not found ({$dir}); no works imported.");
+        $localDir = database_path('data/works/legacy');
+        if (! is_dir($dir) && ! is_dir($localDir)) {
+            $this->command?->warn('No portfolio files found; no works imported.');
 
             return;
         }
@@ -316,7 +319,14 @@ class ContentSeeder extends Seeder
         foreach ($works as $i => $w) {
             [$file, $type, $services, $client, $ar, $en] = $w;
             $url = $w[6] ?? ($type === 'website' && $client === 'Hulul' ? 'https://hululeg.com' : null);
-            $path = $dir.DIRECTORY_SEPARATOR.$file;
+            $path = is_file($dir.DIRECTORY_SEPARATOR.$file)
+                ? $dir.DIRECTORY_SEPARATOR.$file
+                : $localDir.DIRECTORY_SEPARATOR.$file;
+            if (! is_file($path)) {
+                $this->command?->warn("Portfolio file missing: {$file}");
+
+                continue;
+            }
             $ext = pathinfo($file, PATHINFO_EXTENSION);
             $hululSite = $type === 'website' && $client === 'Hulul';
 
@@ -327,7 +337,9 @@ class ContentSeeder extends Seeder
                 'type' => $type,
                 'website_url' => $url,
                 // the promo video is landscape, so it sits on a blurred fill inside the portrait card
-                'cover_mode' => match (true) { $ext === 'mp4' => 'video_blur', $type === 'website' => 'website', default => 'image' },
+                'cover_mode' => match (true) {
+                    $ext === 'mp4' => 'video_blur', $type === 'website' => 'website', default => 'image'
+                },
                 'cover_focus' => 50,
                 'needs_review' => true,
                 'status' => $w[7] ?? ContentStatus::Published,

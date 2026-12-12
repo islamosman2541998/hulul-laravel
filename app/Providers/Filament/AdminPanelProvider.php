@@ -2,7 +2,9 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Support\DatabaseNotifications;
 use App\Http\Middleware\SetAdminLocale;
 use App\Settings\LoginSettings;
 use App\Support\LoginAppearance;
@@ -44,7 +46,9 @@ class AdminPanelProvider extends PanelProvider
             ->path(config('hulul.admin_path'))
             ->login(Login::class)
             ->passwordReset()
-            ->profile(isSimple: false)
+            ->profile(EditProfile::class, isSimple: false)
+            ->databaseNotifications(livewireComponent: DatabaseNotifications::class)
+            ->databaseNotificationsPollingInterval('30s')
             ->brandName('Hulul')
             ->brandLogo(fn () => $this->loginLogo() ?? asset('images/logo-navy.png'))
             ->darkModeBrandLogo(fn () => $this->loginLogo() ?? asset('images/logo-white.png'))

@@ -12,6 +12,7 @@ use App\Filament\Support\ContentTable;
 use App\Filament\Support\Lang;
 use App\Models\Project;
 use App\Models\Testimonial;
+use App\Support\Front;
 use BackedEnum;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
@@ -42,6 +43,7 @@ use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /** Works (spec 4): data, card cover by type, the media list, links, extra blocks for the detail page, SEO. */
@@ -339,7 +341,7 @@ class ProjectResource extends ContentResource
     {
         $url = function ($state): ?string {
             foreach ((array) $state as $file) {
-                if ($file instanceof \Livewire\Features\SupportFileUploads\TemporaryUploadedFile) {
+                if ($file instanceof TemporaryUploadedFile) {
                     try {
                         return $file->temporaryUrl();
                     } catch (\Throwable) {
@@ -347,7 +349,7 @@ class ProjectResource extends ContentResource
                     }
                 }
                 if (is_string($file) && Str::isUuid($file) && ($m = Media::findByUuid($file))) {
-                    return $m->hasGeneratedConversion('w800') ? $m->getUrl('w800') : $m->getUrl();
+                    return $m->disk !== 'public' || is_file($m->getPath()) ? Front::mediaSet($m, 800)['src'] : null;
                 }
             }
 

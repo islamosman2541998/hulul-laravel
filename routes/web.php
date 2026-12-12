@@ -1,8 +1,12 @@
 <?php
 
+use App\Http\Controllers\FormSubmissionController;
 use App\Http\Controllers\FrontController;
+use App\Http\Controllers\PreviewController;
+use App\Http\Controllers\SeoController;
 use App\Http\Middleware\SetFrontLocale;
 use App\Support\Front;
+use App\Support\Sitemap;
 use Illuminate\Support\Facades\Route;
 
 // Dashboard language switch (spec 7.1): saved on the user, or in the session on the login page.
@@ -14,13 +18,13 @@ Route::get(config('hulul.admin_path').'/locale/{locale}', function (string $loca
 })->whereIn('locale', ['ar', 'en'])->name('admin.locale');
 
 // Signed preview of drafts (spec 7.10), one hour.
-Route::get('preview/{type}/{id}', \App\Http\Controllers\PreviewController::class)
+Route::get('preview/{type}/{id}', PreviewController::class)
     ->middleware('signed')->whereNumber('id')->name('preview');
 
 // Search engine and browser files (spec 6.1, 6.3).
-Route::controller(\App\Http\Controllers\SeoController::class)->group(function () {
+Route::controller(SeoController::class)->group(function () {
     Route::get('sitemap.xml', 'sitemapIndex')->name('sitemap');
-    Route::get('sitemap-{part}.xml', 'sitemap')->whereIn('part', \App\Support\Sitemap::PARTS);
+    Route::get('sitemap-{part}.xml', 'sitemap')->whereIn('part', Sitemap::PARTS);
     Route::get('robots.txt', 'robots');
     Route::get('llms.txt', 'llms');
     Route::get('site.webmanifest', 'manifest');
@@ -52,7 +56,9 @@ foreach (Front::LOCALES as $locale) {
             Route::get('blog/{slug}', 'post')->name('post');
             Route::get('feed', 'feed')->name('feed');
             Route::get('contact', 'contact')->name('contact');
+            Route::post('contact', [FormSubmissionController::class, 'contact'])->middleware('throttle:5,1')->name('contact.submit');
             Route::get('start-project', 'startProject')->name('start');
+            Route::post('start-project', [FormSubmissionController::class, 'start'])->middleware('throttle:5,1')->name('start.submit');
             Route::get('privacy', 'privacy')->name('privacy');
             Route::get('terms', 'terms')->name('terms');
         });

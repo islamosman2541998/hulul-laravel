@@ -3,10 +3,10 @@
 namespace App\Support;
 
 use App\Models\Branch;
+use App\Models\Category;
 use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Partner;
-use App\Models\Category;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
@@ -106,31 +106,22 @@ class Content
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
     }
 
-    /** Works for the home page, by the source chosen in the home settings. */
+    /** Featured works for the home page, newest first. */
     public static function homeProjects(): Collection
     {
-        $h = app(HomeSettings::class);
-        $all = self::projects();
-        $list = match ($h->work_source) {
-            'featured' => $all->where('is_featured', true),
-            'manual' => collect($h->work_ids)->map(fn ($id) => $all->firstWhere('id', (int) $id))->filter(),
-            default => $all->sortByDesc('published_at'),
-        };
-
-        return $list->take($h->work_count)->values();
+        return self::projects()
+            ->where('is_featured', true)
+            ->sortByDesc('published_at')
+            ->take(app(HomeSettings::class)->work_count)
+            ->values();
     }
 
     public static function homeServices(): Collection
     {
-        $h = app(HomeSettings::class);
-        $all = self::services();
-        $list = match ($h->services_source) {
-            'featured' => $all->where('is_featured', true),
-            'manual' => collect($h->services_ids)->map(fn ($id) => $all->firstWhere('id', (int) $id))->filter(),
-            default => $all,
-        };
-
-        return $list->take($h->services_count)->values();
+        return self::services()
+            ->where('is_featured', true)
+            ->take(app(HomeSettings::class)->services_count)
+            ->values();
     }
 
     public static function posts(): Collection

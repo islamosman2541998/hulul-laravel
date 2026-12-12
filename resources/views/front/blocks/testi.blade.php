@@ -18,7 +18,7 @@
       <ul class="tslider__track" data-track>
         @foreach ($list->take($home->testi_count) as $i => $t)<li class="tcard" aria-roledescription="slide" aria-label="{{ Front::fmt($S['of'], $i + 1, min($list->count(), $home->testi_count)) }}">
           <div class="tcard__top">
-            <span class="tcard__logo{{ $t->keep_color ? ' is-color' : '' }}">@if ($logo = $t->getFirstMediaUrl('logo'))<img src="{{ $logo }}" alt="" loading="lazy" decoding="async" draggable="false">@endif</span>
+            <span class="tcard__logo{{ $t->keep_color ? ' is-color' : '' }}">@if ($logo = Front::partnerLogo($t->getFirstMedia('logo')))<img src="{{ $logo }}" alt="" loading="lazy" decoding="async" draggable="false">@endif</span>
             <span class="tcard__q">{{ Icon::get('quote') }}</span>
           </div>
           <p class="tcard__text">{{ $t->quote }}</p>
