@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Page;
 use App\Models\Category;
+use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Settings\SeoSettings;
 use App\Support\Content;
 use App\Support\Front;
 use App\Support\PostBody;
@@ -52,9 +53,13 @@ class FrontController extends Controller
 
     public function home(): View
     {
+        // title and description from the SEO settings, the language file if they are empty
         $P = __('front.T.pages.home');
+        $s = app(SeoSettings::class);
+        $title = trim(Front::tr($s->home_title)) ?: $P['title'];
+        $desc = trim(Front::tr($s->home_description)) ?: $P['desc'];
 
-        $seo = Seo::make($P['title'], $P['desc'], raw: true)->schema(...Schema::localBusinesses());
+        $seo = Seo::make($title, $desc, raw: true)->schema(...Schema::localBusinesses());
 
         return view('front.pages.home', ['seo' => $seo, 'active' => 'home', 'cls' => 'home']);
     }
@@ -152,7 +157,7 @@ class FrontController extends Controller
     {
         $B = __('front.V.blog');
         $posts = Content::posts()->where('category_id', $c->id)->values();
-        $seo = Seo::make($c->name.app(\App\Settings\SeoSettings::class)->separator.$B['eyebrow'], (string) $c->description ?: Front::fmt($B['catLead'], $c->name), $c);
+        $seo = Seo::make($c->name.app(SeoSettings::class)->separator.$B['eyebrow'], (string) $c->description ?: Front::fmt($B['catLead'], $c->name), $c);
 
         return view('front.pages.category', [
             'c' => $c, 'posts' => $posts, 'active' => 'blog',

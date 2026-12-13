@@ -32,18 +32,7 @@ class ManageTracking extends SettingsBase
 
     public function form(Schema $schema): Schema
     {
-        $platforms = [
-            'gtm' => '^GTM-[A-Z0-9]+$',
-            'ga4' => '^G-[A-Z0-9]+$',
-            'google_ads' => '^AW-[0-9]+$',
-            'meta' => '^[0-9]+$',
-            'tiktok' => '^[A-Z0-9]+$',
-            'snapchat' => '^[a-fA-F0-9-]{36}$',
-            'x' => '^[a-zA-Z0-9]+$',
-            'linkedin' => '^[0-9]+$',
-            'pinterest' => '^[0-9]+$',
-            'clarity' => '^[a-zA-Z0-9]+$',
-        ];
+        $platforms = TrackingSettings::PATTERNS;
 
         $sections = [];
         foreach ($platforms as $key => $pattern) {

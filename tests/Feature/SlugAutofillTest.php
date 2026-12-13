@@ -56,7 +56,7 @@ class SlugAutofillTest extends TestCase
 
     public function test_slug_never_changes_by_itself_when_editing(): void
     {
-        $service = Service::query()->create(['name' => ['ar' => 'خدمة', 'en' => 'Service'], 'slug' => 'service', 'sort' => 1]);
+        $service = Service::query()->create(['name' => ['ar' => 'خدمة', 'en' => 'Service'], 'slug' => 'service', 'sort_order' => 1]);
 
         Livewire::actingAs($this->admin())->test(EditService::class, ['record' => $service->id])
             ->fillForm(['name' => ['ar' => 'خدمة', 'en' => 'Renamed service']])

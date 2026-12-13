@@ -52,7 +52,8 @@
       }[event] || event.toLowerCase(), data);
     }
     if (has('google_ads') && typeof window.gtag === 'function') {
-      const label = event === 'Lead' ? config.googleAdsLeadLabel : kind === 'Contact' ? config.googleAdsWhatsappLabel : '';
+      // the WhatsApp label counts WhatsApp only (phone and email clicks are not WhatsApp conversions)
+      const label = event === 'Lead' ? config.googleAdsLeadLabel : event === 'Contact' && data.method === 'whatsapp' ? config.googleAdsWhatsappLabel : '';
       if (label) window.gtag('event', 'conversion', { send_to: platforms.google_ads.id + '/' + label });
     }
     if (has('meta') && typeof window.fbq === 'function') window.fbq('track', kind === 'ViewContent' ? 'ViewContent' : kind, data);
@@ -84,5 +85,7 @@
     if (link.matches('[data-track-profile]')) track('ViewContent', { content_type: 'company_profile' });
     if (link.matches('[data-track-consultation]')) track('Consultation');
     if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(link.href) && !link.closest('.share')) track('Contact', { method: 'whatsapp' });
+    if (/^tel:/i.test(link.href)) track('Contact', { method: 'phone' });
+    if (/^mailto:/i.test(link.href)) track('Contact', { method: 'email' });
   });
 })();

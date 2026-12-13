@@ -6,6 +6,20 @@ use Spatie\LaravelSettings\Settings;
 
 class TrackingSettings extends Settings
 {
+    /** The ID format of each platform (checked in the dashboard and by the SEO seeder). */
+    public const PATTERNS = [
+        'gtm' => '^GTM-[A-Z0-9]+$',
+        'ga4' => '^G-[A-Z0-9]+$',
+        'google_ads' => '^AW-[0-9]+$',
+        'meta' => '^[0-9]+$',
+        'tiktok' => '^[A-Z0-9]+$',
+        'snapchat' => '^[a-fA-F0-9-]{36}$',
+        'x' => '^[a-zA-Z0-9]+$',
+        'linkedin' => '^[0-9]+$',
+        'pinterest' => '^[0-9]+$',
+        'clarity' => '^[a-zA-Z0-9]+$',
+    ];
+
     public array $platforms;
 
     public string $google_ads_lead_label;

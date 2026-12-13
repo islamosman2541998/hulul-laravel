@@ -14,6 +14,11 @@ class SeoSettings extends Settings
 
     public array $default_description;
 
+    /** The home page's full title (no template) and description. */
+    public array $home_title;
+
+    public array $home_description;
+
     /** WebSite.name and alternateName for Google. */
     public array $site_name;
 

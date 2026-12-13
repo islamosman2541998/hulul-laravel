@@ -49,6 +49,14 @@ class ManageSeo extends SettingsBase
                 ], ['site_name', 'default_description'], key: 'seo-site')->columnSpanFull(),
                 TextInput::make('alternate_name')->label($t('alternate_name'))->helperText($t('alternate_name_help'))->maxLength(60),
             ]),
+            Section::make($t('home'))->description($t('home_help'))->schema([
+                Lang::tabs(fn (string $l) => [
+                    TextInput::make("home_title.{$l}")->label($t('home_title'))->required()->maxLength(70)->live(debounce: 600)
+                        ->hint(fn (?string $state) => mb_strlen((string) $state).' / 60'),
+                    Textarea::make("home_description.{$l}")->label($t('home_description'))->rows(3)->required()->maxLength(200)->live(debounce: 600)
+                        ->hint(fn (?string $state) => mb_strlen((string) $state).' / 160'),
+                ], ['home_title', 'home_description'], key: 'seo-home'),
+            ]),
             Section::make($t('organization'))->description($t('organization_help'))->columns(2)->schema([
                 Lang::tabs(fn (string $l) => [
                     TextInput::make("org_name.{$l}")->label($t('org_name'))->required()->maxLength(100),

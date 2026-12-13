@@ -9,14 +9,16 @@
 <html lang="{{ $T['lang'] }}" dir="{{ $T['dir'] }}">
 <head>
 @if ($googleTracking)
+@php($consentState = $marketingAllowed ? 'granted' : 'denied')
+{{-- the value must not be HTML-escaped: &#039; here is a JavaScript error that stops gtag (GA4 / Google Ads) completely --}}
 <script>
 window.dataLayer=window.dataLayer||[];
 function gtag(){dataLayer.push(arguments)}
 gtag('consent','default',{
-  ad_storage:{{ $marketingAllowed ? "'granted'" : "'denied'" }},
-  ad_user_data:{{ $marketingAllowed ? "'granted'" : "'denied'" }},
-  ad_personalization:{{ $marketingAllowed ? "'granted'" : "'denied'" }},
-  analytics_storage:{{ $marketingAllowed ? "'granted'" : "'denied'" }}
+  ad_storage:'{{ $consentState }}',
+  ad_user_data:'{{ $consentState }}',
+  ad_personalization:'{{ $consentState }}',
+  analytics_storage:'{{ $consentState }}'
 });
 </script>
 @endif
