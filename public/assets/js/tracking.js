@@ -46,7 +46,7 @@
     if (has('ga4') && typeof window.gtag === 'function') {
       window.gtag('event', {
         Lead: 'generate_lead',
-        Contact: 'contact',
+        Contact: data.method === 'whatsapp' ? 'whatsapp_click' : 'contact',
         ViewContent: 'view_item',
         Consultation: 'select_content',
       }[event] || event.toLowerCase(), data);
