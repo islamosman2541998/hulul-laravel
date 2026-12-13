@@ -2,6 +2,7 @@
 
 namespace App\Filament\RichBlocks;
 
+use App\Support\Uploads;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TextInput;
@@ -32,7 +33,7 @@ class GalleryBlock extends PostBlock
                 ->reorderableWithDragAndDrop()->addActionLabel(self::t('add_image'))
                 ->schema([
                     FileUpload::make('image')->hiddenLabel()->image()->required()
-                        ->disk('public')->directory('posts/blocks')->visibility('public')->maxSize(10240),
+                        ->disk('public')->directory('posts/blocks')->visibility('public')->maxSize(Uploads::kb(10240)),
                     TextInput::make('alt')->label(self::t('alt'))->required()->maxLength(200),
                 ]),
             TextInput::make('caption')->label(self::t('caption'))->maxLength(300),

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Settings\LoginSettings;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
@@ -95,7 +96,7 @@ class ManageLoginSettings extends SettingsPage
                                 ->imageEditor()
                                 ->disk('public')
                                 ->directory('settings/login')
-                                ->maxSize(10240)
+                                ->maxSize(Uploads::kb(10240))
                                 ->visible($is('image'))
                                 ->live()
                                 ->columnSpanFull(),
@@ -105,7 +106,7 @@ class ManageLoginSettings extends SettingsPage
                                 ->acceptedFileTypes(['video/mp4', 'video/webm'])
                                 ->disk('public')
                                 ->directory('settings/login')
-                                ->maxSize(51200)
+                                ->maxSize(Uploads::kb(51200))
                                 ->visible($is('video'))
                                 ->live()
                                 ->columnSpanFull(),
@@ -156,7 +157,7 @@ class ManageLoginSettings extends SettingsPage
                                 ->image()
                                 ->disk('public')
                                 ->directory('settings/login')
-                                ->maxSize(2048)
+                                ->maxSize(Uploads::kb(2048))
                                 ->live(),
                             Tabs::make('texts')->tabs(
                                 collect(['ar' => 'العربية', 'en' => 'English'])->map(fn ($label, $locale) => Tab::make($label)->schema([

@@ -13,6 +13,7 @@ use App\Filament\Support\Lang;
 use App\Models\Project;
 use App\Models\Testimonial;
 use App\Support\Front;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\Builder;
 use Filament\Forms\Components\Builder\Block;
@@ -32,6 +33,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -123,7 +125,14 @@ class ProjectResource extends ContentResource
             ], ['title']),
             Grid::make(2)->schema([
                 ContentForm::slug('projects'),
-                Select::make('type')->label(self::t('type'))->options(self::types())->required()->native(false)->live(),
+                Select::make('type')->label(self::t('type'))->options(self::types())->required()->native(false)->live()
+                    // the cover follows the type while it is still the old type's default (a chosen cover is kept)
+                    ->afterStateUpdated(function (Get $get, Set $set, ?string $state, ?string $old) {
+                        $mode = $get('cover_mode');
+                        if (blank($mode) || $mode === Project::defaultCoverMode($old)) {
+                            $set('cover_mode', Project::defaultCoverMode($state));
+                        }
+                    }),
                 Select::make('services')->label(self::t('services'))->relationship('services', 'name')
                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)->multiple()->preload(),
                 TextInput::make('year')->label(self::t('year'))->numeric()->minValue(2000)->maxValue(2100),
@@ -147,19 +156,19 @@ class ProjectResource extends ContentResource
                 }),
 
             SpatieMediaLibraryFileUpload::make('cover_screenshot')->label(self::t('cover_screenshot'))->helperText(self::t('cover_screenshot_help'))
-                ->collection('cover_screenshot')->acceptedFileTypes(self::IMAGE)->maxSize(10240)->live()
+                ->collection('cover_screenshot')->acceptedFileTypes(self::IMAGE)->maxSize(Uploads::kb(10240))->live()
                 ->visible($is('website')),
 
             SpatieMediaLibraryFileUpload::make('cover_video')->label(self::t('cover_video'))->helperText(self::t('cover_video_help'))
-                ->collection('cover_video')->acceptedFileTypes(self::VIDEO)->maxSize(51200)->live()
+                ->collection('cover_video')->acceptedFileTypes(self::VIDEO)->maxSize(Uploads::kb(51200))->live()
                 ->visible($is('video_crop', 'video_blur')),
             SpatieMediaLibraryFileUpload::make('cover_poster')->label(self::t('cover_poster'))->helperText(self::t('cover_poster_help'))
-                ->collection('cover_poster')->acceptedFileTypes(self::IMAGE)->maxSize(10240)->live()
+                ->collection('cover_poster')->acceptedFileTypes(self::IMAGE)->maxSize(Uploads::kb(10240))->live()
                 ->required(fn (Get $get) => filled($get('cover_video')) && $is('video_crop', 'video_blur')($get))
                 ->visible($is('video_crop', 'video_blur')),
 
             SpatieMediaLibraryFileUpload::make('cover_image')->label(self::t('cover_image'))->helperText(self::t('cover_image_help'))
-                ->collection('cover_image')->acceptedFileTypes(self::IMAGE)->maxSize(10240)->live()
+                ->collection('cover_image')->acceptedFileTypes(self::IMAGE)->maxSize(Uploads::kb(10240))->live()
                 ->imageEditor()->imageEditorAspectRatioOptions(['3:4'])
                 ->visible($is('image')),
 
@@ -169,7 +178,7 @@ class ProjectResource extends ContentResource
 
             Grid::make(2)->visible(fn (Get $get) => $is('brand_logo')($get) || $get('type') === 'branding')->schema([
                 SpatieMediaLibraryFileUpload::make('client_logo')->label(self::t('client_logo'))->helperText(self::t('client_logo_help'))
-                    ->collection('client_logo')->acceptedFileTypes(['image/png', 'image/svg+xml', 'image/webp'])->maxSize(4096)->live()
+                    ->collection('client_logo')->acceptedFileTypes(['image/png', 'image/svg+xml', 'image/webp'])->maxSize(Uploads::kb(4096))->live()
                     ->required(fn (Get $get) => $is('brand_logo')($get)),
                 ColorPicker::make('brand_color')->label(self::t('brand_color'))->live(onBlur: true)
                     ->required(fn (Get $get) => $is('brand_logo')($get)),
@@ -201,7 +210,7 @@ class ProjectResource extends ContentResource
                 fn (Media $m) => $m->getCustomProperty('item') === $get('uid') && $m->getCustomProperty('field', 'file') === $field
             ))
             ->acceptedFileTypes($types)
-            ->maxSize($maxKb)
+            ->maxSize(Uploads::kb($maxKb))
             ->required($required);
     }
 

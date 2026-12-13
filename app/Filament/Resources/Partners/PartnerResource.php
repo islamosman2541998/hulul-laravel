@@ -10,6 +10,7 @@ use App\Filament\Support\ContentForm;
 use App\Filament\Support\ContentResource;
 use App\Filament\Support\ContentTable;
 use App\Models\Partner;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\TextInput;
@@ -45,7 +46,7 @@ class PartnerResource extends ContentResource
         ], [
             ContentForm::publishing(status: false),
             Section::make(__('admin.common.media'))->schema([
-                SpatieMediaLibraryFileUpload::make('logo')->label(__('admin.partners.logo'))->collection('logo')->image()->maxSize(4096)->required(),
+                SpatieMediaLibraryFileUpload::make('logo')->label(__('admin.partners.logo'))->collection('logo')->image()->maxSize(Uploads::kb(4096))->required(),
                 Toggle::make('keep_color')->label(__('admin.partners.keep_color')),
             ]),
         ]);

@@ -6,6 +6,7 @@ use App\Filament\Support\Lang;
 use App\Filament\Support\SettingsBase;
 use App\Settings\SeoSettings;
 use App\Support\Sitemap;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
@@ -53,7 +54,7 @@ class ManageSeo extends SettingsBase
                     TextInput::make("org_name.{$l}")->label($t('org_name'))->required()->maxLength(100),
                 ], ['org_name'], key: 'seo-org')->columnSpanFull(),
                 FileUpload::make('org_logo')->label($t('org_logo'))->helperText($t('org_logo_help'))->image()
-                    ->disk('public')->directory('branding')->maxSize(4096)->columnSpanFull(),
+                    ->disk('public')->directory('branding')->maxSize(Uploads::kb(4096))->columnSpanFull(),
                 TextInput::make('org_email')->label($t('org_email'))->helperText($t('org_contact_help'))->email(),
                 TextInput::make('org_phone')->label($t('org_phone'))->tel(),
             ]),

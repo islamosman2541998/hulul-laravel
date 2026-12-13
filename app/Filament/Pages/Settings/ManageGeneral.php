@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\Lang;
 use App\Filament\Support\SettingsBase;
 use App\Settings\GeneralSettings;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
@@ -41,7 +42,7 @@ class ManageGeneral extends SettingsBase
             ]),
             Section::make($t('company_profile'))->schema([
                 FileUpload::make('company_profile')->label($t('company_profile'))->helperText($t('company_profile_help'))
-                    ->disk('public')->directory('files')->preserveFilenames()->acceptedFileTypes(['application/pdf'])->maxSize(30720)
+                    ->disk('public')->directory('files')->preserveFilenames()->acceptedFileTypes(['application/pdf'])->maxSize(Uploads::kb(30720))
                     ->downloadable()->openable(),
             ]),
         ]);

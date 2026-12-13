@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Posts;
 
+use App\Enums\ContentStatus;
 use App\Filament\Resources\Posts\Pages\CreatePost;
 use App\Filament\Resources\Posts\Pages\EditPost;
 use App\Filament\Resources\Posts\Pages\ListPosts;
@@ -11,8 +12,8 @@ use App\Filament\Support\ContentResource;
 use App\Filament\Support\ContentTable;
 use App\Filament\Support\Editor\PostEditor;
 use App\Filament\Support\Lang;
-use App\Enums\ContentStatus;
 use App\Models\Post;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -79,7 +80,7 @@ class PostResource extends ContentResource
             ]),
             Section::make(__('admin.common.media'))->schema([
                 SpatieMediaLibraryFileUpload::make('cover')->label(__('admin.posts.cover'))->collection('cover')
-                    ->image()->imageEditor()->maxSize(10240),
+                    ->image()->imageEditor()->maxSize(Uploads::kb(10240)),
             ]),
         ]);
     }

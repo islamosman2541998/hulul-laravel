@@ -11,6 +11,7 @@ use App\Filament\Support\ContentResource;
 use App\Filament\Support\ContentTable;
 use App\Filament\Support\Lang;
 use App\Models\Testimonial;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -52,7 +53,7 @@ class TestimonialResource extends ContentResource
         ], [
             ContentForm::publishing(),
             Section::make(__('admin.common.media'))->schema([
-                SpatieMediaLibraryFileUpload::make('logo')->label(__('admin.testimonials.logo'))->collection('logo')->image()->maxSize(4096),
+                SpatieMediaLibraryFileUpload::make('logo')->label(__('admin.testimonials.logo'))->collection('logo')->image()->maxSize(Uploads::kb(4096)),
                 Toggle::make('keep_color')->label(__('admin.testimonials.keep_color')),
             ]),
         ]);

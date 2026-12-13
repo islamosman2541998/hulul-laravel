@@ -10,6 +10,7 @@ use App\Filament\Support\ContentResource;
 use App\Filament\Support\ContentTable;
 use App\Filament\Support\Lang;
 use App\Models\Page;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
@@ -124,7 +125,7 @@ class PageResource extends ContentResource
         ], [
             ContentForm::publishing(featured: false),
             Section::make(__('admin.common.media'))->schema([
-                SpatieMediaLibraryFileUpload::make('hero')->label(__('admin.pages.hero'))->collection('hero')->image()->imageEditor()->maxSize(10240),
+                SpatieMediaLibraryFileUpload::make('hero')->label(__('admin.pages.hero'))->collection('hero')->image()->imageEditor()->maxSize(Uploads::kb(10240)),
             ])->visible(fn (Get $get) => ! self::is($get, 'privacy', 'terms')),
         ]);
     }

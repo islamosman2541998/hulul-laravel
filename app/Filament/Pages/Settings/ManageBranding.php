@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\SettingsBase;
 use App\Settings\BrandingSettings;
 use App\Support\Favicons;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
@@ -34,7 +35,7 @@ class ManageBranding extends SettingsBase
         return $schema->components([
             Section::make($t('icons'))->description($t('icons_help'))->columns(2)->schema([
                 FileUpload::make('favicon')->label($t('favicon'))->helperText($t('favicon_help'))->image()
-                    ->imageEditor()->imageCropAspectRatio('1:1')->disk('public')->directory('branding')->maxSize(4096),
+                    ->imageEditor()->imageCropAspectRatio('1:1')->disk('public')->directory('branding')->maxSize(Uploads::kb(4096)),
                 ColorPicker::make('theme_color')->label($t('theme_color'))->helperText($t('theme_color_help'))->required()
                     ->regex('/^#[0-9a-fA-F]{6}$/'),
             ]),
@@ -42,7 +43,7 @@ class ManageBranding extends SettingsBase
                 FileUpload::make('default_og')->label($t('default_og'))->helperText($t('default_og_help'))->image()
                     ->imageEditor()->imageCropAspectRatio('1.91:1')->imageResizeMode('cover')
                     ->imageResizeTargetWidth('1200')->imageResizeTargetHeight('630')
-                    ->disk('public')->directory('branding')->maxSize(10240),
+                    ->disk('public')->directory('branding')->maxSize(Uploads::kb(10240)),
             ]),
         ]);
     }

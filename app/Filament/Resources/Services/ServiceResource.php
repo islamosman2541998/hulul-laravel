@@ -12,6 +12,7 @@ use App\Filament\Support\ContentTable;
 use App\Filament\Support\Lang;
 use App\Models\Service;
 use App\Support\Front;
+use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -70,10 +71,10 @@ class ServiceResource extends ContentResource
             ]),
             Section::make(__('admin.common.media'))->schema([
                 SpatieMediaLibraryFileUpload::make('mascot')->label(__('admin.services.mascot'))->collection('mascot')
-                    ->image()->maxSize(4096)->imagePreviewHeight('120')
+                    ->image()->maxSize(Uploads::kb(4096))->imagePreviewHeight('120')
                     ->getUploadedFileUsing(fn (SpatieMediaLibraryFileUpload $component, string $file): ?array => self::mediaPreview($component, $file)),
                 SpatieMediaLibraryFileUpload::make('hero')->label(__('admin.services.hero'))->collection('hero')
-                    ->image()->imageEditor()->maxSize(10240)
+                    ->image()->imageEditor()->maxSize(Uploads::kb(10240))
                     ->getUploadedFileUsing(fn (SpatieMediaLibraryFileUpload $component, string $file): ?array => self::mediaPreview($component, $file)),
             ]),
         ]);

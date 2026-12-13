@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Support\Uploads;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
@@ -42,7 +43,7 @@ abstract class SettingsBase extends SettingsPage
     {
         return Group::make([
             FileUpload::make($name)->label($label)->disk('public')->directory($directory)
-                ->acceptedFileTypes($types)->maxSize(51200)->live(),
+                ->acceptedFileTypes($types)->maxSize(Uploads::kb(51200))->live(),
             TextInput::make($name.'__url')->label(__('admin.common.or_link'))->url()
                 ->hidden(fn (Get $get) => filled($get($name))),
         ]);

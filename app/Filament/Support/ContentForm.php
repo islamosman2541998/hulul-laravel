@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Settings\SeoSettings;
 use App\Support\Front;
 use App\Support\Seo;
+use App\Support\Uploads;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
@@ -97,7 +98,7 @@ class ContentForm
                     View::make('filament.seo-preview')->viewData(fn (Get $get, $record) => self::preview($get, $record, $l, $titleField, $descField)),
                 ], key: 'seo-tabs'),
                 SpatieMediaLibraryFileUpload::make('og')->label($t('og_image'))->helperText($t('og_image_help'))
-                    ->collection('og')->image()->imageEditor()->imageEditorAspectRatioOptions(['1.91:1'])->maxSize(10240),
+                    ->collection('og')->image()->imageEditor()->imageEditorAspectRatioOptions(['1.91:1'])->maxSize(Uploads::kb(10240)),
                 Grid::make(['default' => 1, 'md' => 2])->schema([
                     TextInput::make('seo_canonical')->label($t('canonical'))->helperText($t('canonical_help'))->url()->maxLength(255),
                     Toggle::make('noindex')->label($t('noindex'))->helperText($t('noindex_help'))->inline(false)->live(),
@@ -165,20 +166,33 @@ class ContentForm
             ->dehydrateStateUsing(fn (?string $state) => Str::slug((string) $state));
     }
 
-    /** The main text field of a language: required in Arabic; the English one fills the slug while it is empty. */
+    /**
+     * The main text field of a language, required in Arabic. Both fill the slug while it is empty:
+     * the English title wins; the Arabic one (transliterated) is used until there is an English title.
+     */
     public static function title(string $field, string $locale, string $label, bool $slug = true, int $max = 160): TextInput
     {
         $input = TextInput::make("{$field}.{$locale}")->label($label)->required($locale === 'ar')->maxLength($max);
 
-        return $slug && $locale === 'en' ? self::fillsSlug($input) : $input;
+        return $slug ? self::fillsSlug($input, $locale === 'ar' ? null : "{$field}.ar") : $input;
     }
 
-    /** Use on the English title field: fills the slug while it is still empty. */
-    public static function fillsSlug(TextInput $field): TextInput
+    /**
+     * Fills the slug from this field while the slug is empty. On the English field pass the Arabic field path,
+     * so a slug that only came from the Arabic title is replaced by the English one.
+     */
+    public static function fillsSlug(TextInput $field, ?string $arabicField = null): TextInput
     {
-        return $field->live(onBlur: true)->afterStateUpdated(function (Get $get, Set $set, ?string $state) {
-            if (blank($get('slug')) && filled($state)) {
-                $set('slug', Str::slug($state));
+        $isArabic = $arabicField === null && str_ends_with($field->getName(), '.ar');
+
+        return $field->live(onBlur: true)->afterStateUpdated(function (Get $get, Set $set, ?string $state) use ($isArabic, $arabicField) {
+            if (blank($state)) {
+                return;
+            }
+            $slug = (string) $get('slug');
+            $fromArabic = $arabicField && filled($get($arabicField)) && $slug === Str::slug((string) $get($arabicField), '-', 'ar');
+            if (blank($slug) || $fromArabic) {
+                $set('slug', Str::slug($state, '-', $isArabic ? 'ar' : 'en'));
             }
         });
     }
