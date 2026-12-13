@@ -4,7 +4,6 @@ namespace App\Http\Middleware;
 
 use App\Models\Branch;
 use App\Settings\GeneralSettings;
-use App\Settings\HeroSettings;
 use App\Settings\HomeSettings;
 use App\Settings\MascotSettings;
 use App\Settings\SocialSettings;
@@ -71,13 +70,6 @@ class SetFrontLocale
 
         $general = app(GeneralSettings::class);
         $T['footerTag'] = $tr($general->footer_tag);
-
-        $hero = app(HeroSettings::class);
-        $V['heroEyebrow'] = $tr($hero->eyebrow);
-        $T['hero'] = array_merge($T['hero'], [
-            'l1' => $tr($hero->line1), 'l2' => $tr($hero->line2), 'sub' => $tr($hero->sub), 'body' => $tr($hero->body),
-            'cta2' => $tr($hero->primary_text), 'cta1' => $tr($hero->secondary_text),
-        ]);
 
         // section headings (home settings) -> where the views read them
         $map = [

@@ -1,22 +1,47 @@
 @extends('front.layout')
 @section('body')
 @php
-  $H = $T['hero'];
-  $hero = app(\App\Settings\HeroSettings::class);
-  $primary = preg_match('#^https?://#', $hero->primary_url) ? $hero->primary_url : Front::url($hero->primary_url);
+  $slides = \App\Support\HeroSlides::all($site['company_profile']);
+  $many = count($slides) > 1;
+  $interval = max(3, (int) app(\App\Settings\HeroSettings::class)->interval);
 @endphp
-<section class="hero" aria-labelledby="hero-h">
-  <video class="hero__video" muted loop playsinline preload="none" poster="{{ Front::fileUrl($hero->poster) }}" data-hero-video data-src-desktop="{{ Front::fileUrl($hero->video_desktop) }}" data-src-mobile="{{ Front::fileUrl($hero->video_mobile ?: $hero->video_desktop) }}"></video>
-  <div class="hero__shade" aria-hidden="true"></div>
-  <div class="wrap hero__in">
-    <p class="eyebrow">{{ $V['heroEyebrow'] }}</p>
-    <h1 class="hero__h" id="hero-h"><span>{{ $H['l1'] }}</span> <span>{{ $H['l2'] }}</span></h1>
-    <p class="hero__sub">{{ $H['sub'] }} {{ $H['body'] }}</p>
-    <div class="hero__cta">
-      <a class="pill" href="{{ $primary }}" data-track-consultation>{{ $H['cta2'] }}</a>
-      <a class="tlink tlink--light" href="{{ $site['company_profile'] }}" target="_blank" rel="noopener" data-track-profile>{{ $H['cta1'] }}</a>
+<section class="hero{{ $many ? ' hero--slider' : '' }}" aria-labelledby="hero-h" @if ($many) aria-roledescription="carousel" data-hero-slider style="--hero-interval: {{ $interval }}s" @endif>
+  @foreach ($slides as $i => $s)
+  <div class="hero__slide{{ $i === 0 ? ' is-active' : '' }}{{ $s['grayscale'] ? '' : ' hero__slide--color' }}" data-slide @if ($many) role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ count($slides) }}" @if ($i > 0) aria-hidden="true" inert @endif @endif>
+    @if ($s['video'])
+    <video class="hero__video" muted loop playsinline preload="none" @if ($s['image']) poster="{{ $s['image'] }}" @endif data-hero-video data-src-desktop="{{ $s['video'] }}" data-src-mobile="{{ $s['video_mobile'] }}"></video>
+    @elseif ($s['image'])
+    <img class="hero__video" src="{{ $s['image'] }}" alt="" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
+    @endif
+    <div class="hero__shade" aria-hidden="true"></div>
+    <div class="wrap hero__in">
+      @if ($s['eyebrow'])<p class="eyebrow">{{ $s['eyebrow'] }}</p>@endif
+      @if ($i === 0)
+      <h1 class="hero__h" id="hero-h"><span>{{ $s['line1'] }}</span> <span>{{ $s['line2'] }}</span></h1>
+      @else
+      <h2 class="hero__h"><span>{{ $s['line1'] }}</span> <span>{{ $s['line2'] }}</span></h2>
+      @endif
+      @if ($s['text'])<p class="hero__sub">{{ $s['text'] }}</p>@endif
+      @if (($s['primary_text'] && $s['primary_url']) || $s['secondary_text'])
+      <div class="hero__cta">
+        @if ($s['primary_text'] && $s['primary_url'])<a class="pill" href="{{ $s['primary_url'] }}" data-track-consultation>{{ $s['primary_text'] }}</a>@endif
+        @if ($s['secondary_text'])<a class="tlink tlink--light" href="{{ $s['secondary_url'] }}" @if ($s['secondary_external']) target="_blank" rel="noopener" @endif @if ($s['secondary_url'] === $site['company_profile']) data-track-profile @endif>{{ $s['secondary_text'] }}</a>@endif
+      </div>
+      @endif
     </div>
   </div>
+  @endforeach
+  @if ($many)
+  <div class="hero__nav">
+    <button class="hero__arrow" type="button" data-slide-prev aria-label="{{ Front::locale() === 'ar' ? 'الشريحة السابقة' : 'Previous slide' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+    <div class="hero__dots">
+      @foreach ($slides as $i => $s)
+      <button class="hero__dot{{ $i === 0 ? ' is-active' : '' }}" type="button" data-slide-to="{{ $i }}" aria-label="{{ (Front::locale() === 'ar' ? 'الشريحة ' : 'Slide ').($i + 1) }}" @if ($i === 0) aria-current="true" @endif><i></i></button>
+      @endforeach
+    </div>
+    <button class="hero__arrow" type="button" data-slide-next aria-label="{{ Front::locale() === 'ar' ? 'الشريحة التالية' : 'Next slide' }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+  @endif
 </section>
 {{-- sections in the order and visibility set in the dashboard (home settings) --}}
 @foreach ($home->sections as $section)

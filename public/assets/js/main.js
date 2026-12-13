@@ -50,14 +50,82 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) close(); });
   }
 
-  /* hero video: always playing */
-  const hv = $('[data-hero-video]');
-  if (hv) {
-    hv.src = window.matchMedia('(max-width: 768px)').matches ? hv.dataset.srcMobile : hv.dataset.srcDesktop;
-    const play = () => hv.play().catch(() => {});
-    play();
-    document.addEventListener('touchstart', play, { once: true, passive: true });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) play(); });
+  /* hero: the active slide's video always plays (loaded only when its slide is shown) */
+  const heroSec = $('.hero');
+  const heroVideo = () => heroSec && $('.hero__slide.is-active [data-hero-video]', heroSec);
+  const playHero = () => {
+    const v = heroVideo();
+    if (!v) return;
+    if (!v.getAttribute('src')) v.src = window.matchMedia('(max-width: 768px)').matches ? v.dataset.srcMobile : v.dataset.srcDesktop;
+    v.play().catch(() => {});
+  };
+  if (heroSec) {
+    playHero();
+    document.addEventListener('touchstart', playHero, { once: true, passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) playHero(); });
+  }
+
+  /* hero slider: changes by itself (when the progress bar fills), with the arrows, the bars, swipe/drag and the keyboard */
+  const hs = $('[data-hero-slider]');
+  if (hs) {
+    const slides = $$('[data-slide]', hs);
+    const dots = $$('[data-slide-to]', hs);
+    const rtl = document.documentElement.dir === 'rtl';
+    let cur = 0;
+    const go = (n) => {
+      n = (n + slides.length) % slides.length;
+      if (n === cur) return;
+      const old = $('[data-hero-video]', slides[cur]);
+      if (old) old.pause();
+      slides.forEach((s, i) => {
+        const on = i === n;
+        s.classList.toggle('is-active', on);
+        s.toggleAttribute('inert', !on);
+        s.setAttribute('aria-hidden', on ? 'false' : 'true');
+      });
+      dots.forEach((d, i) => { d.classList.toggle('is-active', i === n); if (i === n) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      cur = n;
+      playHero();
+    };
+    $('[data-slide-next]', hs).addEventListener('click', () => go(cur + 1));
+    $('[data-slide-prev]', hs).addEventListener('click', () => go(cur - 1));
+    dots.forEach((d, i) => d.addEventListener('click', () => go(i)));
+    $('.hero__dots', hs).addEventListener('animationend', (e) => { if (e.animationName === 'hero-progress') go(cur + 1); });
+
+    // pause while the visitor points at it or works inside it
+    const pause = (on) => hs.classList.toggle('is-paused', on);
+    hs.addEventListener('mouseenter', () => pause(true));
+    hs.addEventListener('mouseleave', () => pause(false));
+    hs.addEventListener('focusin', () => pause(true));
+    hs.addEventListener('focusout', (e) => { if (!hs.contains(e.relatedTarget)) pause(false); });
+
+    hs.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const forward = (e.key === 'ArrowRight') !== rtl;
+      go(cur + (forward ? 1 : -1));
+    });
+
+    // swipe (touch) and drag (mouse); links and buttons keep their clicks
+    let x0 = null; let y0 = 0; let moved = false;
+    hs.addEventListener('dragstart', (e) => e.preventDefault());
+    hs.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || e.target.closest('a, button')) return;
+      x0 = e.clientX; y0 = e.clientY; moved = false;
+    });
+    hs.addEventListener('pointermove', (e) => {
+      if (x0 === null) return;
+      if (!moved && Math.abs(e.clientX - x0) > 8 && Math.abs(e.clientX - x0) > Math.abs(e.clientY - y0)) { moved = true; hs.classList.add('is-dragging'); }
+    });
+    const end = (e) => {
+      if (x0 === null) return;
+      const dx = e.clientX - x0; const dy = e.clientY - y0;
+      x0 = null; hs.classList.remove('is-dragging');
+      if (!moved || Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      go(cur + ((dx < 0) !== rtl ? 1 : -1));
+    };
+    hs.addEventListener('pointerup', end);
+    hs.addEventListener('pointercancel', () => { x0 = null; hs.classList.remove('is-dragging'); });
+    hs.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   }
 
   /* counters */
