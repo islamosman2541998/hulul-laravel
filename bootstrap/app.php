@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Middleware\CanonicalUrl;
+use App\Support\NotFound;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,12 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // http://, www. and /index.php/ go to the APP_URL address (one indexed copy of every page)
+        $middleware->prepend(CanonicalUrl::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
         // Front 404 (spec 6.5): a saved redirect first, then the log, then the 404 page in the visitor's language.
-        $exceptions->render(fn (Symfony\Component\HttpKernel\Exception\NotFoundHttpException $e, Request $request) => App\Support\NotFound::handle($request));
+        $exceptions->render(fn (NotFoundHttpException $e, Request $request) => NotFound::handle($request));
     })->create();
