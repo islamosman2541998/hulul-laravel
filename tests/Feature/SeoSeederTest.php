@@ -2,17 +2,27 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\Page;
 use App\Models\Service;
+use App\Settings\BrandingSettings;
 use App\Settings\SeoSettings;
 use App\Settings\TrackingSettings;
+use App\Support\Favicons;
 use Database\Seeders\SeoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class SeoSeederTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Storage::fake('public');
+    }
 
     public function test_every_text_fits_google_and_is_written_in_both_languages(): void
     {
@@ -79,5 +89,53 @@ class SeoSeederTest extends TestCase
         $this->assertSame('LeadX', $t->google_ads_lead_label);
         $this->assertFalse($t->cookie_banner_enabled);
         $this->assertSame('gsc-code', app(SeoSettings::class)->refresh()->google_verification);
+    }
+
+    public function test_brand_files_are_installed_once_and_replaced_only_when_forced(): void
+    {
+        foreach (array_merge(['icon.png', 'og-default.jpg'], array_map(fn ($k) => "og-{$k}.jpg", Page::KEYS),
+            array_map(fn ($k) => "og-cat-{$k}.jpg", array_keys(SeoSeeder::categories()))) as $file) {
+            $this->assertFileExists(database_path("data/branding/{$file}"));
+            [$w, $h] = getimagesize(database_path("data/branding/{$file}"));
+            $this->assertSame($file === 'icon.png' ? [1024, 1024] : [1200, 630], [$w, $h], $file);
+        }
+
+        $about = Page::query()->create(['key' => 'about', 'title' => ['ar' => 'من نحن', 'en' => 'About'], 'is_active' => true]);
+        $cat = Category::query()->create(['name' => ['ar' => 'الهوية', 'en' => 'Branding'], 'slug' => 'branding']);
+
+        $this->seed(SeoSeeder::class);
+
+        $b = app(BrandingSettings::class)->refresh();
+        $this->assertSame('branding/icon.png', $b->favicon);
+        $this->assertSame('branding/og-default.jpg', $b->default_og);
+        Storage::disk('public')->assertExists(['branding/icon.png', 'branding/og-default.jpg']);
+        foreach ([...array_map(fn ($s) => "icon-{$s}.png", Favicons::PNG_SIZES), 'apple-touch-icon.png', 'favicon.ico'] as $icon) {
+            Storage::disk('public')->assertExists(Favicons::DIR.'/'.$icon);
+        }
+        $this->assertSame([512, 512], array_slice(getimagesize(Storage::disk('public')->path(Favicons::DIR.'/icon-512.png')), 0, 2));
+        $this->assertSame('og-about.jpg', $about->getFirstMedia('og')?->file_name);
+        $this->assertSame('og-cat-branding.jpg', $cat->getFirstMedia('og')?->file_name);
+
+        $version = $b->favicon_version;
+        $this->seed(SeoSeeder::class);
+        $this->assertSame($version, app(BrandingSettings::class)->refresh()->favicon_version, 'a second run changes nothing');
+        $this->assertCount(1, $about->refresh()->getMedia('og'));
+
+        $home = $this->get('/')->assertOk();
+        $home->assertSee(Storage::disk('public')->url('branding/og-default.jpg'), false);
+        $home->assertSee(Favicons::DIR.'/icon-96.png', false);
+        $this->get('/about')->assertOk()->assertSee('og-about', false);
+
+        $about->getFirstMedia('og')->delete();
+        $b->default_og = 'branding/mine.jpg';
+        $b->save();
+        Storage::disk('public')->put('branding/mine.jpg', 'x');
+        $this->seed(SeoSeeder::class);
+        $this->assertSame('branding/mine.jpg', app(BrandingSettings::class)->refresh()->default_og, 'an image chosen in the dashboard is kept');
+        $this->assertNotNull($about->refresh()->getFirstMedia('og'), 'a missing page image is added again');
+
+        config(['seo_seed.force' => true]);
+        $this->seed(SeoSeeder::class);
+        $this->assertSame('branding/og-default.jpg', app(BrandingSettings::class)->refresh()->default_og, 'force replaces');
     }
 }

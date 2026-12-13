@@ -7,11 +7,14 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Settings\BrandingSettings;
 use App\Settings\SeoSettings;
 use App\Settings\TrackingSettings;
+use App\Support\Favicons;
 use App\Support\Front;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * SEO data for the whole site, plus the ad platform IDs from .env.
@@ -24,6 +27,9 @@ use Illuminate\Database\Seeder;
  *   SEO_SEED_FORCE=true in .env replaces them with the texts below.
  * - Ad platforms, verification codes and the cookie banner come from .env through config/seo_seed.php
  *   (see .env.example); a platform whose ID is missing is left as it is, an invalid ID is skipped with a warning.
+ * - Brand files from database/data/branding: the app icon (every favicon size is made from it), the default
+ *   share image, and a share image for every fixed page and blog category (only where none is set yet,
+ *   unless SEO_SEED_FORCE=true).
  */
 class SeoSeeder extends Seeder
 {
@@ -42,6 +48,7 @@ class SeoSeeder extends Seeder
         $this->items(Category::class, 'slug', self::categories());
         $this->settings();
         $this->tracking();
+        $this->branding();
 
         $this->command?->info("SEO: {$this->filled} fields filled".($this->force ? ' (SEO_SEED_FORCE: existing texts replaced)' : ' (empty fields only)').'.');
     }
@@ -83,12 +90,12 @@ class SeoSeeder extends Seeder
         };
 
         $fill('home_title', [
-            'ar' => 'حلول | وكالة تسويق وإبداع وتقنية في السعودية والخليج',
-            'en' => 'Hulul | Marketing, Creative & Tech Agency in Saudi & Gulf',
+            'ar' => 'حلول | شركة تسويق إلكتروني وتصميم مواقع في مصر والسعودية',
+            'en' => 'Hulul | Digital Marketing & Web Design Agency, Egypt & KSA',
         ]);
         $fill('home_description', [
-            'ar' => 'حلول وكالة تسويق وإبداع وتقنية بخبرة تتجاوز 10 سنوات في السوق السعودي والخليجي: استراتيجية، هوية تجارية، تسويق رقمي، محتوى، مواقع وتطبيقات.',
-            'en' => 'Hulul is a marketing, creative and tech agency with 10+ years in the Saudi and Gulf markets: strategy, branding, digital marketing, content, websites and apps.',
+            'ar' => 'حلول شركة تسويق إلكتروني وبرمجة في مصر والسعودية: إدارة السوشيال ميديا والإعلانات الممولة، تصميم المواقع والتطبيقات، الهوية البصرية وإنتاج المحتوى.',
+            'en' => 'Hulul is a digital marketing and software agency in Egypt and Saudi Arabia: social media, paid ads, websites and apps, brand identity and content production.',
         ]);
         $fill('default_description', [
             'ar' => 'حلول وكالة تسويق وإبداع وتقنية في السوق السعودي والخليجي: استراتيجية، هوية تجارية، تسويق رقمي، محتوى، مواقع وتطبيقات.',
@@ -139,6 +146,42 @@ class SeoSeeder extends Seeder
             $t->cookie_banner_enabled = filter_var($banner, FILTER_VALIDATE_BOOL);
         }
         $t->save();
+    }
+
+    /** App icon, default share image and the share images of the fixed pages and blog categories. */
+    private function branding(): void
+    {
+        $dir = database_path('data/branding');
+        $disk = Storage::disk('public');
+        $b = app(BrandingSettings::class);
+        $iconChanged = false;
+        foreach (['favicon' => 'icon.png', 'default_og' => 'og-default.jpg'] as $field => $file) {
+            $missing = blank($b->{$field}) || ! (str_starts_with($b->{$field}, 'http') || $disk->exists($b->{$field}));
+            if (($this->force || $missing) && is_file("{$dir}/{$file}")) {
+                $disk->put("branding/{$file}", file_get_contents("{$dir}/{$file}"));
+                $b->{$field} = "branding/{$file}";
+                $this->filled++;
+                $iconChanged = $iconChanged || $field === 'favicon';
+            }
+        }
+        $b->save();
+        if ($iconChanged || ! Favicons::exists()) {
+            Favicons::generate();
+        }
+
+        $images = [
+            Page::class => ['key', Page::KEYS, 'og-%s.jpg'],
+            Category::class => ['slug', array_keys(self::categories()), 'og-cat-%s.jpg'],
+        ];
+        foreach ($images as $model => [$key, $ids, $pattern]) {
+            foreach ($model::query()->whereIn($key, $ids)->get() as $item) {
+                $file = $dir.'/'.sprintf($pattern, $item->{$key});
+                if (is_file($file) && ($this->force || ! $item->getFirstMedia('og'))) {
+                    $item->addMedia($file)->preservingOriginal()->usingFileName(basename($file))->toMediaCollection('og');
+                    $this->filled++;
+                }
+            }
+        }
     }
 
     /** /llms.txt: a short guide to the site for AI assistants, with links to the main pages. */

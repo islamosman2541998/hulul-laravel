@@ -3,7 +3,7 @@
     $look = \App\Support\LoginAppearance::make($s ?? []);
     $locale = app()->getLocale();
     $pick = fn ($field) => filled($s[$field][$locale] ?? null) ? $s[$field][$locale] : ($s[$field][$locale === 'ar' ? 'en' : 'ar'] ?? '');
-    $logo = $look['logo'] ?? asset('images/logo-navy.png');
+    $logo = $look['logo'] ?? asset('assets/img/brand/logo-navy.svg');
 @endphp
 <div class="hl-prev" style="{{ $look['vars'] }}">
     <div class="hl-prev__bg">

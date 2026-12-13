@@ -46,6 +46,7 @@
 @if ($icons)
 <link rel="icon" href="{{ \App\Support\Favicons::url('favicon.ico') }}" sizes="48x48">
 <link rel="icon" type="image/png" sizes="32x32" href="{{ \App\Support\Favicons::url('icon-32.png') }}">
+<link rel="icon" type="image/png" sizes="96x96" href="{{ \App\Support\Favicons::url('icon-96.png') }}">
 <link rel="icon" type="image/png" sizes="192x192" href="{{ \App\Support\Favicons::url('icon-192.png') }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ \App\Support\Favicons::url('apple-touch-icon.png') }}">
 <link rel="manifest" href="{{ url('site.webmanifest') }}">

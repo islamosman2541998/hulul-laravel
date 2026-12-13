@@ -16,7 +16,7 @@ class Favicons
 {
     public const DIR = 'branding/icons';
 
-    public const PNG_SIZES = [16, 32, 48, 192, 512];
+    public const PNG_SIZES = [16, 32, 48, 96, 192, 512];
 
     /** Builds every icon from the uploaded source (or the bundled mark when there is none). */
     public static function generate(): void
@@ -34,9 +34,13 @@ class Favicons
                 $ico[$size] = $png;
             }
         }
-        $disk->put(self::DIR.'/apple-touch-icon.png', self::png(self::resize($src, 180, $branding->theme_color, 18)));
+        // a logo on a transparent square gets a margin; an image that is already a full app icon is used as it is
+        $pad = self::fillsSquare($src) ? 0 : 18;
+        $disk->put(self::DIR.'/apple-touch-icon.png', self::png(self::resize($src, 180, $branding->theme_color, $pad)));
         $disk->put(self::DIR.'/favicon.ico', self::ico($ico));
-        @copy($disk->path(self::DIR.'/favicon.ico'), public_path('favicon.ico'));
+        if (! app()->runningUnitTests()) {
+            @copy($disk->path(self::DIR.'/favicon.ico'), public_path('favicon.ico'));
+        }
         imagedestroy($src);
 
         $branding->favicon_version = Str::lower(Str::random(8));
@@ -75,6 +79,20 @@ class Favicons
         imagedestroy($mark);
 
         return $img;
+    }
+
+    /** True when the middle of every edge is opaque: the image is a full icon (maybe with rounded corners), not a logo on a transparent background. */
+    private static function fillsSquare(\GdImage $img): bool
+    {
+        $w = imagesx($img);
+        $h = imagesy($img);
+        foreach ([[intdiv($w, 2), 1], [intdiv($w, 2), $h - 2], [1, intdiv($h, 2)], [$w - 2, intdiv($h, 2)]] as [$x, $y]) {
+            if ((imagecolorat($img, $x, $y) >> 24 & 0x7F) > 20) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /** Square copy at $size; a non-square source is centered. Optional background and padding. */

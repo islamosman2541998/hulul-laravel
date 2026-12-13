@@ -150,7 +150,7 @@ class Schema
                     'contentUrl' => $it['files']['file']->getUrl(),
                 ]);
             }
-            if ($it['type'] === 'embed' && ($e = \App\Models\Project::embed($it['data']['url'] ?? ''))) {
+            if ($it['type'] === 'embed' && ($e = Project::embed($it['data']['url'] ?? ''))) {
                 return array_filter([
                     '@type' => 'VideoObject',
                     'name' => $p->title,
@@ -207,5 +207,14 @@ class Schema
     public static function json(array $items): string
     {
         return json_encode(['@context' => 'https://schema.org', '@graph' => array_values(array_filter($items))], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
+    }
+
+    /**
+     * One item as JSON-LD with its @context. Views call this instead of writing the key themselves:
+     * Blade reads "@context" in a template as its own directive and prints PHP code in its place.
+     */
+    public static function item(array $item): string
+    {
+        return json_encode(['@context' => 'https://schema.org'] + $item, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
     }
 }

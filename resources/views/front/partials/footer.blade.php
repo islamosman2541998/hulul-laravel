@@ -1,7 +1,7 @@
 <footer class="ftr">
   <div class="wrap ftr__grid">
     <div class="ftr__brand">
-      <img src="{{ asset('assets/img/logo-white.png') }}" alt="{{ $T['logoAlt'] }}" width="150" height="50" loading="lazy">
+      <img src="{{ asset('assets/img/brand/logo-white.svg') }}" alt="{{ $T['logoAlt'] }}" width="150" height="50" loading="lazy">
       <p>{{ $T['footerTag'] }}</p>
       <ul class="social">@include('front.partials.socials')</ul>
     </div>

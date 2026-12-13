@@ -50,8 +50,8 @@ class AdminPanelProvider extends PanelProvider
             ->databaseNotifications(livewireComponent: DatabaseNotifications::class)
             ->databaseNotificationsPollingInterval('30s')
             ->brandName('Hulul')
-            ->brandLogo(fn () => $this->loginLogo() ?? asset('images/logo-navy.png'))
-            ->darkModeBrandLogo(fn () => $this->loginLogo() ?? asset('images/logo-white.png'))
+            ->brandLogo(fn () => $this->loginLogo() ?? asset('assets/img/brand/logo-navy.svg'))
+            ->darkModeBrandLogo(fn () => $this->loginLogo() ?? asset('assets/img/brand/logo-white.svg'))
             ->brandLogoHeight('2.1rem')
             ->favicon(asset('images/favicon.png'))
             ->colors([

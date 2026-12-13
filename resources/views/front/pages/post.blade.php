@@ -39,7 +39,7 @@
       </aside>
     </div>
   </div>
-  <script type="application/ld+json">{!! json_encode(['@context' => 'https://schema.org'] + \App\Support\Schema::breadcrumb(array_values(array_filter([['label' => $B['eyebrow'], 'href' => 'blog'], $cat ? ['label' => $cat->name, 'href' => 'blog/category/'.$cat->slug] : null, ['label' => $p->title]]))), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+  <script type="application/ld+json">{!! \App\Support\Schema::item(\App\Support\Schema::breadcrumb(array_values(array_filter([['label' => $B['eyebrow'], 'href' => 'blog'], $cat ? ['label' => $cat->name, 'href' => 'blog/category/'.$cat->slug] : null, ['label' => $p->title]])))) !!}</script>
   @if ($faqLd)<script type="application/ld+json">{!! json_encode($faqLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>@endif
 </article>
 @if ($related->isNotEmpty())
