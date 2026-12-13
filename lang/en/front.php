@@ -86,8 +86,8 @@ return array (
     ),
     'about' => 
     array (
-      'h2' => 'More than 10 years of experience… and a vision that always looks further.',
-      'p1' => 'For more than 10 years in the Saudi and Gulf markets, we\'ve been building expertise and learning what businesses need across different markets. Every project was a chance to learn, and every challenge helped us see the bigger picture.',
+      'h2' => 'Experience growing since 2018… and a vision that always looks further.',
+      'p1' => 'Since 2018, across Egypt and Saudi Arabia, we\'ve been building our experience with companies and brands in different markets. Every project is a chance to learn, and every challenge widens our view.',
       'p2' => 'Today, we bring marketing, creative and technical expertise together under one vision: to be a partner that helps your brand think differently, move with confidence and achieve real growth.',
       'cta' => 'Get to know Hulul',
       'imgAlt' => 'The Hulul team at the agency office',
@@ -178,8 +178,8 @@ return array (
     ),
     'contact' => 
     array (
-      'h2' => 'Ready to see your brand go further?',
-      'p' => 'Let\'s start from your idea and discover together the opportunities you can reach.',
+      'h2' => 'Let\'s turn your goal into a plan.',
+      'p' => 'Tell us about your project, and we\'ll come back with a clear plan and practical steps.',
       'phone' => 'Phone',
       'email' => 'Email',
       'wa' => 'WhatsApp',
@@ -274,14 +274,14 @@ return array (
       'home' => 
       array (
         'title' => 'Hulul | Solutions beyond expectations',
-        'desc' => 'Hulul is a marketing, creative and technology agency serving the Saudi and Gulf markets: strategy, branding, digital marketing, content, websites and apps.',
+        'desc' => 'Hulul is a marketing, creative and technology agency across Egypt and Saudi Arabia since 2018: strategy, branding, digital marketing, content, websites and apps.',
       ),
       'about' => 
       array (
         'title' => 'About | Hulul',
         'h1' => 'About us',
         'lead' => 'A partner that helps your brand think differently, move with confidence and achieve real growth.',
-        'desc' => 'More than 10 years in the Saudi and Gulf markets, bringing marketing, creative and technical expertise together under one vision.',
+        'desc' => 'Since 2018 across Egypt and Saudi Arabia, bringing marketing, creative and technical expertise together under one vision.',
       ),
       'services' => 
       array (
@@ -305,7 +305,7 @@ return array (
       array (
         'title' => 'Contact | Hulul',
         'h1' => 'Contact us',
-        'lead' => 'Let\'s start from your idea and discover together the opportunities you can reach.',
+        'lead' => 'Tell us about your project, and we\'ll come back with a clear plan and practical steps.',
         'desc' => 'Get in touch with Hulul and start your project: phone, email, WhatsApp and contact form.',
       ),
       'start' => 
@@ -365,7 +365,7 @@ return array (
     'close' => 'Close',
     'follow' => 'Follow us',
     'menuWord' => 'MENU',
-    'heroEyebrow' => '10+ years in the Saudi and Gulf markets',
+    'heroEyebrow' => 'Since 2018, across Egypt and Saudi Arabia',
     'weAre' => 'WE ARE',
     'brand' => 'HULUL',
     'eyebrows' => 
@@ -385,7 +385,7 @@ return array (
     'viewAll' => 'View all work',
     'startNow' => 'Start your project',
     'story' => 'Our story',
-    'storyH' => 'A journey that started more than 10 years ago… and still looks further.',
+    'storyH' => 'From 2018 to today… step by step.',
     'nav' => 'Navigation',
     'contactCol' => 'Contact',
     'addressCol' => 'Address',

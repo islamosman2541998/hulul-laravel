@@ -98,8 +98,8 @@ class SeoSeeder extends Seeder
             'en' => 'Hulul is a digital marketing and software agency in Egypt and Saudi Arabia: social media, paid ads, websites and apps, brand identity and content production.',
         ]);
         $fill('default_description', [
-            'ar' => 'حلول وكالة تسويق وإبداع وتقنية في السوق السعودي والخليجي: استراتيجية، هوية تجارية، تسويق رقمي، محتوى، مواقع وتطبيقات.',
-            'en' => 'Hulul is a marketing, creative and technology agency for Saudi Arabia, the Gulf and Egypt: strategy, branding, digital marketing, content, websites and apps.',
+            'ar' => 'حلول وكالة تسويق وإبداع وتقنية بين مصر والسعودية منذ 2018: استراتيجية، هوية تجارية، تسويق رقمي، محتوى، مواقع وتطبيقات.',
+            'en' => 'Hulul is a marketing, creative and technology agency across Egypt and Saudi Arabia since 2018: strategy, branding, digital marketing, content, websites and apps.',
         ]);
         $fill('site_name', ['ar' => 'حلول', 'en' => 'Hulul']);
         $fill('alternate_name', 'Hulul EG');
@@ -190,7 +190,7 @@ class SeoSeeder extends Seeder
         $lines = [
             '# Hulul (حلول)',
             '',
-            '> Hulul is a marketing, creative and technology agency with more than 10 years in the Saudi and Gulf markets, with offices in Egypt and Saudi Arabia. The site is in Arabic (/ar) and English (/).',
+            '> Hulul is a marketing, creative and technology agency working across Egypt and Saudi Arabia since 2018, with an office in each. The site is in Arabic (/ar) and English (/).',
             '',
             '## Main pages',
             '- [About Hulul]('.Front::url('about', 'en').')',
@@ -218,7 +218,7 @@ class SeoSeeder extends Seeder
         return [
             'about' => [
                 ['ar' => 'من نحن: وكالة تسويق وإبداع وتقنية | حلول', 'en' => 'About Us | Hulul Marketing & Creative Agency'],
-                ['ar' => 'أكثر من 10 سنوات في السوق السعودي والخليجي، نجمع فيها الخبرة التسويقية والإبداعية والتقنية تحت رؤية واحدة لنساعد علامتك على النمو.', 'en' => 'More than 10 years in the Saudi and Gulf markets, bringing marketing, creative and technical expertise together under one vision to help your brand grow.'],
+                ['ar' => 'منذ 2018 بين مصر والسعودية، نجمع الخبرة التسويقية والإبداعية والتقنية تحت رؤية واحدة لنساعد علامتك على النمو بثبات وثقة.', 'en' => 'Since 2018 across Egypt and Saudi Arabia, bringing marketing, creative and technical expertise together under one vision to help your brand grow.'],
             ],
             'services' => [
                 ['ar' => 'خدماتنا في التسويق والهوية والمواقع والتطبيقات | حلول', 'en' => 'Our Services: Marketing, Branding, Web & Apps | Hulul'],
