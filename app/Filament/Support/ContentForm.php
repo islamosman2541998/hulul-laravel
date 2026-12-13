@@ -166,34 +166,39 @@ class ContentForm
             ->dehydrateStateUsing(fn (?string $state) => Str::slug((string) $state));
     }
 
-    /**
-     * The main text field of a language, required in Arabic. Both fill the slug while it is empty:
-     * the English title wins; the Arabic one (transliterated) is used until there is an English title.
-     */
+    /** The main text field of a language, required in Arabic. With $slug it also fills the slug (see fillsSlug). */
     public static function title(string $field, string $locale, string $label, bool $slug = true, int $max = 160): TextInput
     {
         $input = TextInput::make("{$field}.{$locale}")->label($label)->required($locale === 'ar')->maxLength($max);
 
-        return $slug ? self::fillsSlug($input, $locale === 'ar' ? null : "{$field}.ar") : $input;
+        return $slug ? self::fillsSlug($input, $field) : $input;
     }
 
     /**
-     * Fills the slug from this field while the slug is empty. On the English field pass the Arabic field path,
-     * so a slug that only came from the Arabic title is replaced by the English one.
+     * The slug follows the name while typing: from the English name, or the Arabic one transliterated while there is
+     * no English name. On create it keeps following until the slug is edited by hand. On edit it is only filled when
+     * empty, so a live link never changes by itself.
      */
-    public static function fillsSlug(TextInput $field, ?string $arabicField = null): TextInput
+    public static function fillsSlug(TextInput $input, string $field): TextInput
     {
-        $isArabic = $arabicField === null && str_ends_with($field->getName(), '.ar');
+        $isArabic = str_ends_with($input->getName(), '.ar');
 
-        return $field->live(onBlur: true)->afterStateUpdated(function (Get $get, Set $set, ?string $state) use ($isArabic, $arabicField) {
-            if (blank($state)) {
+        return $input->live(debounce: 600)->afterStateUpdated(function (Get $get, Set $set, ?string $old, string $operation) use ($field, $isArabic) {
+            $slug = (string) $get('slug');
+            $en = trim((string) $get("{$field}.en"));
+            $ar = trim((string) $get("{$field}.ar"));
+
+            // what the slug was when it was still automatic, before this change
+            $auto = array_filter([
+                Str::slug($isArabic ? (string) $old : $ar, '-', 'ar'),
+                Str::slug($isArabic ? $en : (string) $old),
+            ]);
+            $isAuto = $slug === '' || in_array($slug, $auto, true);
+            if (! $isAuto || ($operation !== 'create' && $slug !== '')) {
                 return;
             }
-            $slug = (string) $get('slug');
-            $fromArabic = $arabicField && filled($get($arabicField)) && $slug === Str::slug((string) $get($arabicField), '-', 'ar');
-            if (blank($slug) || $fromArabic) {
-                $set('slug', Str::slug($state, '-', $isArabic ? 'ar' : 'en'));
-            }
+
+            $set('slug', $en !== '' ? Str::slug($en) : Str::slug($ar, '-', 'ar'));
         });
     }
 }

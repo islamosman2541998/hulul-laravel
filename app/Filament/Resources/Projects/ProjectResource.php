@@ -119,7 +119,7 @@ class ProjectResource extends ContentResource
     {
         return [
             Lang::tabs(fn (string $l) => [
-                ContentForm::title('title', $l, self::t('title'))->live(onBlur: true),
+                ContentForm::title('title', $l, self::t('title')),
                 TextInput::make("client_name.{$l}")->label(self::t('client_name'))->maxLength(120),
                 Textarea::make("summary.{$l}")->label(self::t('summary'))->rows(3)->maxLength(600),
             ], ['title']),

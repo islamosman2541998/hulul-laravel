@@ -65,7 +65,7 @@ class ManageLoginSettings extends SettingsPage
         $is = fn (string ...$types) => fn (Get $get) => in_array($get('bg_type'), $types, true);
 
         return $schema->components([
-            Grid::make(['default' => 1, 'xl' => 5])->schema([
+            Grid::make(['default' => 1, 'xl' => 5])->columnSpanFull()->schema([
                 Grid::make(1)->columnSpan(['xl' => 3])->schema([
                     Section::make($t('background'))
                         ->icon(Heroicon::OutlinedPhoto)

@@ -28,14 +28,15 @@ class ManageSocial extends SettingsBase
         $t = fn (string $k) => __('admin.social.'.$k);
 
         return $schema->components([
-            Section::make($t('title'))->description($t('help'))->schema([
+            Section::make($t('title'))->description($t('help'))->columnSpanFull()->schema([
                 Repeater::make('links')->hiddenLabel()
                     ->schema([
                         Select::make('icon')->label($t('icon'))->options(array_combine(SocialSettings::ICONS, array_map('ucfirst', SocialSettings::ICONS)))->required()->native(false),
                         TextInput::make('name')->label($t('name'))->required()->maxLength(40),
-                        TextInput::make('url')->label($t('url'))->url()->required(),
+                        TextInput::make('url')->label($t('url'))->url()->required()->columnSpan(['md' => 2])->extraInputAttributes(['dir' => 'ltr']),
                     ])
-                    ->columns(3)
+                    ->columns(['default' => 1, 'md' => 4])
+                    ->collapsible()
                     ->itemLabel(fn (array $state) => $state['name'] ?? null)
                     ->reorderableWithDragAndDrop()
                     ->addActionLabel($t('add')),

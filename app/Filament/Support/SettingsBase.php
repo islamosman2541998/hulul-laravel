@@ -8,6 +8,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Pages\SettingsPage;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
 use UnitEnum;
 
 /**
@@ -22,6 +23,12 @@ abstract class SettingsBase extends SettingsPage
 
     /** media settings: [setting => accepted types] */
     protected static array $media = [];
+
+    /** Sections stack at full width (Filament's two columns left half of a one-section page empty). */
+    public function defaultForm(Schema $schema): Schema
+    {
+        return parent::defaultForm($schema)->columns(1);
+    }
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
