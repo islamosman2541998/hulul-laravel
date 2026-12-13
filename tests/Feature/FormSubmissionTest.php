@@ -88,6 +88,71 @@ class FormSubmissionTest extends TestCase
         $this->assertSame('sent', $submission->fresh()->mail_status);
     }
 
+    public function test_default_recipients_are_both_site_emails(): void
+    {
+        $settings = app(MailSettings::class);
+
+        $this->assertSame(['info@hululeg.com', 'info@hololnet.com'], $settings->contact_recipients);
+        $this->assertSame(['info@hululeg.com', 'info@hololnet.com'], $settings->start_recipients);
+    }
+
+    public function test_each_recipient_gets_a_separate_copy(): void
+    {
+        Mail::fake();
+        Role::findOrCreate('super_admin', 'web');
+        Role::findOrCreate('editor', 'web');
+        $settings = app(MailSettings::class);
+        $settings->start_recipients = ['egypt@example.com', 'saudi@example.com'];
+        $settings->save();
+        $submission = FormSubmission::query()->create([
+            'form' => 'start_project', 'name' => 'Omar', 'email' => 'omar@example.com',
+            'phone' => '+966500000000', 'company' => 'Omar Co', 'sector' => 'Retail',
+            'services' => ['branding'], 'message' => 'New brand', 'locale' => 'ar', 'consent_at' => now(),
+        ]);
+
+        (new SendSubmissionMail($submission->id))->handle($settings);
+
+        Mail::assertSentCount(2);
+        Mail::assertSent(SubmissionReceived::class, fn ($mail) => $mail->hasTo('egypt@example.com') && ! $mail->hasTo('saudi@example.com'));
+        Mail::assertSent(SubmissionReceived::class, fn ($mail) => $mail->hasTo('saudi@example.com') && ! $mail->hasTo('egypt@example.com'));
+        $this->assertSame('sent', $submission->fresh()->mail_status);
+    }
+
+    public function test_one_bad_address_does_not_block_the_other(): void
+    {
+        Role::findOrCreate('super_admin', 'web');
+        Role::findOrCreate('editor', 'web');
+        $settings = app(MailSettings::class);
+        $settings->contact_recipients = ['good@example.com', 'bad@example.com'];
+        $settings->save();
+        $submission = FormSubmission::query()->create([
+            'form' => 'contact', 'name' => 'Mona', 'email' => 'mona@example.com',
+            'phone' => '+201012345678', 'services' => ['other'], 'message' => 'Hello',
+            'locale' => 'en', 'consent_at' => now(),
+        ]);
+        $delivered = [];
+        Mail::shouldReceive('to')->andReturnUsing(function ($email) use (&$delivered) {
+            return new class($email, $delivered)
+            {
+                public function __construct(private string $email, private array &$delivered) {}
+
+                public function send($mail): void
+                {
+                    if ($this->email === 'bad@example.com') {
+                        throw new \RuntimeException('550 mailbox unavailable');
+                    }
+                    $this->delivered[] = $this->email;
+                }
+            };
+        });
+
+        (new SendSubmissionMail($submission->id))->handle($settings);
+
+        $this->assertSame(['good@example.com'], $delivered);
+        $this->assertSame('sent', $submission->fresh()->mail_status);
+        $this->assertStringContainsString('bad@example.com', $submission->fresh()->mail_error);
+    }
+
     public function test_editor_can_open_submission_in_dashboard(): void
     {
         Role::findOrCreate('editor', 'web');

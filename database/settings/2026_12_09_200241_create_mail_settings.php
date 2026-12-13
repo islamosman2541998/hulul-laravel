@@ -7,8 +7,8 @@ return new class extends SettingsMigration
     public function up(): void
     {
         $this->migrator->add('mail.sender_name', 'Hulul');
-        $this->migrator->add('mail.contact_recipients', ['info@hululeg.com']);
-        $this->migrator->add('mail.start_recipients', ['info@hululeg.com']);
+        $this->migrator->add('mail.contact_recipients', ['info@hululeg.com', 'info@hololnet.com']);
+        $this->migrator->add('mail.start_recipients', ['info@hululeg.com', 'info@hololnet.com']);
         $this->migrator->add('mail.auto_reply_enabled', false);
         $this->migrator->add('mail.auto_reply_subject', [
             'ar' => 'شكرًا لتواصلك مع حلول',

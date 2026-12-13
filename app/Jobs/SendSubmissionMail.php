@@ -34,8 +34,23 @@ class SendSubmissionMail implements ShouldQueue
             throw new RuntimeException('No valid recipient addresses are configured for this form.');
         }
 
-        Mail::to($recipients)->send(new SubmissionReceived($submission));
-        $submission->update(['mail_status' => 'sent', 'mail_error' => null]);
+        // One message per address, so a rejected address never blocks the others.
+        $failed = [];
+        foreach ($recipients as $email) {
+            try {
+                Mail::to($email)->send(new SubmissionReceived($submission));
+            } catch (Throwable $e) {
+                report($e);
+                $failed[$email] = $e->getMessage();
+            }
+        }
+        if (count($failed) === count($recipients)) {
+            throw new RuntimeException(collect($failed)->map(fn ($error, $email) => "$email: $error")->implode("\n"));
+        }
+        $submission->update([
+            'mail_status' => 'sent',
+            'mail_error' => $failed ? collect($failed)->map(fn ($error, $email) => "$email: $error")->implode("\n") : null,
+        ]);
 
         User::query()->role(['super_admin', 'editor'])->where('notify_email', true)->get()
             ->each(function (User $user) use ($submission, $recipients): void {

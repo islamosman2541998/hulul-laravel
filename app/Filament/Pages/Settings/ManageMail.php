@@ -34,9 +34,9 @@ class ManageMail extends SettingsBase
         return $schema->components([
             Section::make($t('routing'))->schema([
                 TextInput::make('sender_name')->label($t('sender_name'))->required()->maxLength(100),
-                TagsInput::make('contact_recipients')->label($t('contact_recipients'))
+                TagsInput::make('contact_recipients')->label($t('contact_recipients'))->helperText($t('recipients_help'))->placeholder('name@hululeg.com')
                     ->nestedRecursiveRules(['email'])->required(),
-                TagsInput::make('start_recipients')->label($t('start_recipients'))
+                TagsInput::make('start_recipients')->label($t('start_recipients'))->helperText($t('recipients_help'))->placeholder('name@hululeg.com')
                     ->nestedRecursiveRules(['email'])->required(),
             ]),
             Section::make($t('reply'))->schema([
@@ -56,16 +56,40 @@ class ManageMail extends SettingsBase
     {
         return [
             Action::make('test_mail')->label(__('admin.mail_settings.test'))->icon(Heroicon::OutlinedPaperAirplane)
+                ->requiresConfirmation()
+                ->modalDescription(fn (): string => __('admin.mail_settings.test_to').' '.implode('، ', $this->testRecipients()))
                 ->action(function (): void {
-                    try {
-                        Mail::raw(__('admin.mail_settings.test_body'), fn ($message) => $message
-                            ->to(auth()->user()->email)->subject(__('admin.mail_settings.test_subject')));
-                        Notification::make()->success()->title(__('admin.mail_settings.test_sent'))->send();
-                    } catch (Throwable $e) {
-                        report($e);
-                        Notification::make()->danger()->title(__('admin.mail_settings.test_failed'))->body($e->getMessage())->send();
+                    $sent = [];
+                    $failed = [];
+                    foreach ($this->testRecipients() as $email) {
+                        try {
+                            Mail::raw(__('admin.mail_settings.test_body'), fn ($message) => $message
+                                ->to($email)->subject(__('admin.mail_settings.test_subject')));
+                            $sent[] = $email;
+                        } catch (Throwable $e) {
+                            report($e);
+                            $failed[] = $email.': '.$e->getMessage();
+                        }
+                    }
+                    if ($sent) {
+                        Notification::make()->success()->title(__('admin.mail_settings.test_sent'))->body(implode('<br>', $sent))->send();
+                    }
+                    if ($failed) {
+                        Notification::make()->danger()->title(__('admin.mail_settings.test_failed'))->body(implode('<br>', array_map('e', $failed)))->persistent()->send();
                     }
                 }),
         ];
+    }
+
+    /** Saved recipients of both forms; falls back to the signed-in user. */
+    private function testRecipients(): array
+    {
+        $settings = app(MailSettings::class);
+        $emails = array_values(array_unique(array_filter(
+            [...$settings->contact_recipients, ...$settings->start_recipients],
+            fn ($email) => is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL),
+        )));
+
+        return $emails ?: [auth()->user()->email];
     }
 }

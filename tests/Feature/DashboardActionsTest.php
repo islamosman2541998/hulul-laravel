@@ -44,6 +44,7 @@ use App\Models\Redirect;
 use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\User;
+use App\Settings\MailSettings;
 use App\Settings\TrackingSettings;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
@@ -199,6 +200,47 @@ class DashboardActionsTest extends TestCase
             ->callAction('test_mail')
             ->assertHasNoActionErrors();
         Event::assertDispatched(MessageSent::class);
+    }
+
+    public function test_recipients_set_from_dashboard_receive_test_and_form_mail(): void
+    {
+        $user = $this->admin();
+
+        Livewire::actingAs($user)->test(ManageMail::class)
+            ->assertFormSet(['contact_recipients' => ['info@hululeg.com', 'info@hololnet.com']])
+            ->fillForm([
+                'contact_recipients' => ['info@hululeg.com', 'sales@example.com'],
+                'start_recipients' => ['projects@example.com'],
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+        $this->assertSame(['info@hululeg.com', 'sales@example.com'], app(MailSettings::class)->contact_recipients);
+
+        Livewire::actingAs($user)->test(ManageMail::class)
+            ->fillForm(['contact_recipients' => ['not-an-email']])
+            ->call('save')
+            ->assertHasFormErrors();
+
+        $sentTo = [];
+        Event::listen(MessageSent::class, function (MessageSent $event) use (&$sentTo): void {
+            foreach ($event->message->getTo() as $address) {
+                $sentTo[] = $address->getAddress();
+            }
+        });
+        Livewire::actingAs($user)->test(ManageMail::class)
+            ->callAction('test_mail')
+            ->assertHasNoActionErrors();
+        $this->assertSame(['info@hululeg.com', 'sales@example.com', 'projects@example.com'], $sentTo);
+
+        Role::findOrCreate('editor', 'web');
+        $sentTo = [];
+        $submission = FormSubmission::query()->create([
+            'form' => 'start_project', 'name' => 'Omar', 'email' => 'omar@example.com', 'phone' => '+966500000000',
+            'company' => 'Omar Co', 'sector' => 'Retail', 'services' => ['branding'], 'message' => 'Brand',
+            'locale' => 'ar', 'consent_at' => now(),
+        ]);
+        (new SendSubmissionMail($submission->id))->handle(app(MailSettings::class));
+        $this->assertSame(['projects@example.com'], $sentTo);
     }
 
     public function test_every_settings_page_accepts_its_current_values_when_saved(): void

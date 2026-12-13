@@ -62,6 +62,8 @@ return [
         'test_subject' => 'Hulul mail test',
         'test_sent' => 'Test email sent',
         'test_failed' => 'Test email failed',
+        'test_to' => 'A test email will be sent to:',
+        'recipients_help' => 'Type an email and press Enter. Add as many as you need; each one gets its own copy.',
     ],
     'switch_language' => 'Switch language',
     'nav' => [
