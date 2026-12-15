@@ -412,18 +412,6 @@
     let docked = false;
     let raf = 0;
 
-    const land = () => {
-      fc.classList.remove('is-landed');
-      void fc.offsetWidth;
-      fc.classList.add('is-landed');
-      fc.animate([
-        { transform: 'scale(1.14, .84)' },
-        { transform: 'scale(.95, 1.06)', offset: 0.45 },
-        { transform: 'scale(1.02, .98)', offset: 0.75 },
-        { transform: 'none' },
-      ], { duration: 520, easing: 'ease-out' });
-    };
-
     /* home = true: from the dock back onto the hero button */
     const fly = (home) => {
       cancelAnimationFrame(raf);
@@ -452,7 +440,6 @@
       const t0 = performance.now();
       const dur = 1250;
       fc.classList.add('is-flying');
-      fc.classList.remove('is-landed');
       const frame = (now) => {
         const k = Math.min((now - t0) / dur, 1);
         const e = ease(k);
@@ -461,20 +448,23 @@
         const x = v * v * v * dx + 3 * v * v * u * ax + 3 * v * u * u * bx;
         const y = v * v * v * dy + 3 * v * v * u * ay + 3 * v * u * u * by;
         const vx = 3 * v * v * (ax - dx) + 6 * v * u * (bx - ax) - 3 * u * u * bx;
-        const tilt = Math.max(-12, Math.min(12, vx * 0.012)) * (home ? -1 : 1);
+        /* lean into the motion with the real speed, so it starts and ends level */
+        const speed = (k < 0.5 ? 12 * k * k : 3 * (2 - 2 * k) ** 2) / 3;
+        const tilt = Math.max(-12, Math.min(12, vx * 0.012)) * speed * (home ? -1 : 1);
         const lift = Math.sin(Math.PI * u);
         const sc = (1 + (s0 - 1) * v) * (1 + 0.1 * lift);
         fc.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${sc})`;
         if (k < 1) { raf = requestAnimationFrame(frame); return; }
         fc.style.transform = '';
         fc.classList.remove('is-flying');
+        /* the trip down is the trip home played backwards: no bounce on landing */
         if (home) {
           fc.hidden = true;
           doc.classList.remove('fcta-on');
-          b.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2, .7, .1, 1)' });
-        } else land();
+        }
       };
-      raf = requestAnimationFrame(frame);
+      /* place it on the start point now, so it never shows a frame at the dock before lifting off */
+      frame(t0);
     };
 
     /* copy the current hero button's link and label onto the floating one and show it */
@@ -492,12 +482,10 @@
       if (want === docked) return;
       docked = want;
       if (want) {
-        const b = dress();
-        if (rm) { doc.classList.add('fcta-on'); return; }
-        /* the hero button shrinks away while its copy lifts off from the same spot */
-        b.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 260, easing: 'ease-in' })
-          .onfinish = () => { if (docked) doc.classList.add('fcta-on'); };
-        fly(false);
+        dress();
+        /* the copy takes the hero button's place and lifts off from it */
+        doc.classList.add('fcta-on');
+        if (!rm) fly(false);
       } else if (rm) {
         fc.hidden = true;
         doc.classList.remove('fcta-on');

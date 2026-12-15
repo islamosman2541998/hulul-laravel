@@ -482,10 +482,7 @@ html.locked { overflow: hidden; }
 .fcta[hidden] { display: none; }
 .fcta--solo { position: fixed; z-index: 55; left: 24px; bottom: 24px; }
 [dir="ltr"] .fcta--solo { left: auto; right: 24px; }
-.fcta.is-flying { pointer-events: none; box-shadow: 0 20px 44px rgba(3, 0, 24, .5), 0 0 34px rgba(242, 191, 4, .55); }
-.fcta::after { content: ""; position: absolute; inset: -2px; border-radius: inherit; border: 2px solid var(--gold); opacity: 0; pointer-events: none; }
-.fcta.is-landed::after { animation: fctaRing 1.1s var(--ease) 2; }
-@keyframes fctaRing { 0% { opacity: .8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.35, 1.7); } }
+.fcta.is-flying { pointer-events: none; transition: none; box-shadow: 0 20px 44px rgba(3, 0, 24, .5), 0 0 34px rgba(242, 191, 4, .55); }
 html.fcta-on [data-fly] { visibility: hidden; }
 .wa__menu { background: var(--text); color: var(--bg); padding: 14px; min-width: 210px; border-radius: 12px; display: grid; gap: 6px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
 .wa__menu p { margin: 0 0 4px; font-size: .88rem; color: #57537C; font-weight: 400; }
