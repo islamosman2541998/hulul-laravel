@@ -24,7 +24,7 @@
       @if ($s['text'])<p class="hero__sub">{{ $s['text'] }}</p>@endif
       @if (($s['primary_text'] && $s['primary_url']) || $s['secondary_text'])
       <div class="hero__cta">
-        @if ($s['primary_text'] && $s['primary_url'])<a class="pill" href="{{ $s['primary_url'] }}" data-track-consultation>{{ $s['primary_text'] }}</a>@endif
+        @if ($s['primary_text'] && $s['primary_url'])<a class="pill" href="{{ $s['primary_url'] }}" data-track-consultation data-fly>{{ $s['primary_text'] }}</a>@endif
         @if ($s['secondary_text'])<a class="tlink tlink--light" href="{{ $s['secondary_url'] }}" @if ($s['secondary_external']) target="_blank" rel="noopener" @endif @if ($s['secondary_url'] === $site['company_profile']) data-track-profile @endif>{{ $s['secondary_text'] }}</a>@endif
       </div>
       @endif

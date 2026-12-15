@@ -396,14 +396,14 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
   }
 
-  /* hero "free consultation": on the first scroll it flies along an arc and docks above the
-     WhatsApp mascot; back at the top it flies home again */
-  const heroCta = () => $('.hero__slide.is-active .hero__cta [data-track-consultation]') || $('.hero__cta [data-track-consultation]');
+  /* the hero's main button ([data-fly]: "free consultation" on home, the round "start your project"
+     on inner pages): on the first scroll it flies along an arc and docks above the WhatsApp mascot;
+     back at the top it flies home again */
+  const heroCta = () => $('.hero__slide.is-active [data-fly]') || $('[data-fly]');
   if (heroCta()) {
     const fc = document.createElement('a');
     fc.className = 'pill fcta';
     fc.hidden = true;
-    fc.setAttribute('data-track-consultation', '');
     if (wa) wa.insertBefore(fc, $('.wa__row', wa));
     else { fc.classList.add('fcta--solo'); document.body.append(fc); }
 
@@ -455,9 +455,23 @@
         if (k < 1) { raf = requestAnimationFrame(frame); return; }
         fc.style.transform = '';
         fc.classList.remove('is-flying');
-        if (home) { fc.hidden = true; doc.classList.remove('fcta-on'); b.animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' }); } else land();
+        if (home) {
+          fc.hidden = true;
+          doc.classList.remove('fcta-on');
+          b.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2, .7, .1, 1)' });
+        } else land();
       };
       raf = requestAnimationFrame(frame);
+    };
+
+    /* copy the current hero button's link and label onto the floating one and show it */
+    const dress = () => {
+      const b = heroCta();
+      fc.href = b.href;
+      fc.textContent = b.textContent.trim();
+      fc.toggleAttribute('data-track-consultation', b.hasAttribute('data-track-consultation'));
+      fc.hidden = false;
+      return b;
     };
 
     const update = () => {
@@ -465,12 +479,12 @@
       if (want === docked) return;
       docked = want;
       if (want) {
-        const b = heroCta();
-        fc.href = b.href;
-        fc.textContent = b.textContent.trim();
-        fc.hidden = false;
-        doc.classList.add('fcta-on');
-        if (!rm) fly(false);
+        const b = dress();
+        if (rm) { doc.classList.add('fcta-on'); return; }
+        /* the hero button shrinks away while its copy lifts off from the same spot */
+        b.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.6)' }], { duration: 260, easing: 'ease-in' })
+          .onfinish = () => { if (docked) doc.classList.add('fcta-on'); };
+        fly(false);
       } else if (rm) {
         fc.hidden = true;
         doc.classList.remove('fcta-on');
@@ -481,10 +495,7 @@
 
     if (window.scrollY > AT) {
       /* opened mid-page (reload, anchor): dock it straight away */
-      const b = heroCta();
-      fc.href = b.href;
-      fc.textContent = b.textContent.trim();
-      fc.hidden = false;
+      dress();
       doc.classList.add('fcta-on');
       docked = true;
     }
