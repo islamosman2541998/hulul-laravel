@@ -435,23 +435,36 @@
       const dx = h.left + h.width / 2 - (d.left + d.width / 2);
       const dy = h.top + h.height / 2 - (d.top + d.height / 2);
       const s0 = h.width / d.width;
-      const cx = dx * 0.28;
-      const cy = dy * 1.08;
-      const tilt = (rtl ? -1 : 1) * 9;
+      /* the path first swings away from the WhatsApp side (towards the middle of the screen) and up,
+         then loops back down onto the mascot, so the trip reads even when the two start close */
+      const W = window.innerWidth;
+      const H = window.innerHeight;
+      const away = rtl ? 1 : -1;
+      const dcx = d.left + d.width / 2;
+      const dcy = d.top + d.height / 2;
+      const edge = d.width / 2 + 24;
+      const clampX = (v) => Math.min(Math.max(v, edge), W - edge);
+      const top = 110 - dcy;
+      const ax = clampX(dcx + dx + away * W * 0.3) - dcx;
+      const ay = Math.max(dy - H * 0.2, top);
+      const bx = clampX(dcx + away * W * 0.42) - dcx;
+      const by = Math.max(-H * 0.45, top);
       const t0 = performance.now();
-      const dur = 980;
+      const dur = 1250;
       fc.classList.add('is-flying');
       fc.classList.remove('is-landed');
       const frame = (now) => {
         const k = Math.min((now - t0) / dur, 1);
         const e = ease(k);
-        const p = home ? e : 1 - e;
-        const q = 1 - p;
-        const x = q * q * 0 + 2 * q * p * cx + p * p * dx;
-        const y = 2 * q * p * cy + p * p * dy;
-        const lift = Math.sin(Math.PI * p);
-        const sc = (1 + (s0 - 1) * p) * (1 + 0.1 * lift);
-        fc.style.transform = `translate(${x}px, ${y}px) rotate(${tilt * lift}deg) scale(${sc})`;
+        const u = home ? 1 - e : e; /* 0 = on the hero button, 1 = docked */
+        const v = 1 - u;
+        const x = v * v * v * dx + 3 * v * v * u * ax + 3 * v * u * u * bx;
+        const y = v * v * v * dy + 3 * v * v * u * ay + 3 * v * u * u * by;
+        const vx = 3 * v * v * (ax - dx) + 6 * v * u * (bx - ax) - 3 * u * u * bx;
+        const tilt = Math.max(-12, Math.min(12, vx * 0.012)) * (home ? -1 : 1);
+        const lift = Math.sin(Math.PI * u);
+        const sc = (1 + (s0 - 1) * v) * (1 + 0.1 * lift);
+        fc.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${sc})`;
         if (k < 1) { raf = requestAnimationFrame(frame); return; }
         fc.style.transform = '';
         fc.classList.remove('is-flying');
