@@ -64,20 +64,4 @@ class Icons
 
         return new HtmlString($svg);
     }
-
-    /** Icons of the "Why Hulul" band, in order. */
-    public static function why(int $i): HtmlString
-    {
-        $c = fn ($w) => '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="'.$w.'"/>';
-        $list = [
-            self::sv(self::ln('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z')),
-            self::sv($c('1.4').self::ln('M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z')),
-            self::sv(self::ln('M12 3 3 8l9 5 9-5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5')),
-            self::sv($c('1.4').self::ln('m15.5 8.5-2 5-5 2 2-5 5-2z')),
-            self::sv(self::ln('M13 3 5 14h6l-1 7 8-11h-6l1-7z')),
-            self::sv(self::ln('M8 12.5 11 15.5a1.5 1.5 0 0 0 2.1 0l4.4-4.4M3 9.5 7.5 5l3 1.5L14 5l3.5 1.5L21 9.5 13 17.5M3 9.5 9 15.5')),
-        ];
-
-        return new HtmlString($list[$i] ?? '');
-    }
 }

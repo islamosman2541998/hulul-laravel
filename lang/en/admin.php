@@ -476,10 +476,6 @@ return [
             'mission_text' => 'Mission',
             'vision' => 'Vision heading',
             'vision_text' => 'Vision',
-            'why_title' => '"Why Hulul" heading',
-            'why' => 'Strengths',
-            'why_t' => 'Strength',
-            'why_d' => 'Explanation',
         ],
     ],
     'general' => [

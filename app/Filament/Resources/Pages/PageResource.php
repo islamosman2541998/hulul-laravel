@@ -12,7 +12,6 @@ use App\Filament\Support\Lang;
 use App\Models\Page;
 use App\Support\Uploads;
 use BackedEnum;
-use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
@@ -101,12 +100,6 @@ class PageResource extends ContentResource
                         Textarea::make("sections.{$l}.mission_text")->label($a('mission_text'))->rows(2),
                         TextInput::make("sections.{$l}.vision")->label($a('vision')),
                         Textarea::make("sections.{$l}.vision_text")->label($a('vision_text'))->rows(2),
-                    ]),
-                    Fieldset::make($a('why_title'))->columns(1)->visible(fn (Get $get) => self::is($get, 'about'))->schema([
-                        TextInput::make("sections.{$l}.why_title")->label($a('why_title')),
-                        Repeater::make("sections.{$l}.why")->label($a('why'))
-                            ->schema([TextInput::make('t')->label($a('why_t'))->required(), Textarea::make('d')->label($a('why_d'))->rows(2)])
-                            ->itemLabel(fn (array $state) => $state['t'] ?? null)->collapsed()->reorderableWithDragAndDrop()->maxItems(6),
                     ]),
 
                     // careers page
