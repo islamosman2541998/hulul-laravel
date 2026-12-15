@@ -412,20 +412,22 @@ html.locked { overflow: hidden; }
 .branch > p { color: var(--muted); margin-bottom: 8px; }
 .branch ul { display: grid; gap: 2px; }
 .branch a:hover { color: var(--mint); }
-.form { display: grid; gap: 22px; }
+/* every site form sits in a bordered card, and every field is its own box */
+.form { display: grid; gap: 22px; align-content: start; min-width: 0; padding: clamp(24px, 3.6vw, 48px); border: 1px solid rgba(248, 250, 252, .16); background: var(--card); border-radius: var(--r); box-shadow: 0 24px 60px rgba(3, 0, 24, .35); }
 .form__row { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
 .field { display: grid; gap: 6px; }
-.field label { font-size: .92rem; color: var(--muted); font-weight: 400; }
-.field input, .field select, .field textarea { width: 100%; background: transparent; border: 0; border-bottom: 1px solid var(--line); padding: 12px 0; color: var(--text); font-weight: 400; border-radius: 0; transition: border-color .2s; }
-.field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23F8FAFC' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 18px; background-position: left 0 center; }
-[dir="ltr"] .field select { background-position: right 0 center; }
+.field label { font-size: .92rem; color: rgba(248, 250, 252, .82); font-weight: 400; }
+.field input, .field select, .field textarea { width: 100%; background: rgba(248, 250, 252, .04); border: 1px solid rgba(248, 250, 252, .2); padding: 13px 16px; color: var(--text); font-weight: 400; border-radius: 12px; transition: border-color .2s, background-color .2s, box-shadow .2s; }
+.field input:hover, .field select:hover, .field textarea:hover { border-color: rgba(248, 250, 252, .36); }
+.field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%23F8FAFC' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-size: 18px; background-position: left 14px center; padding-inline-end: 46px; }
+[dir="ltr"] .field select { background-position: right 14px center; }
 .field select option { background: var(--bg); color: var(--text); }
 .field textarea { resize: vertical; min-height: 110px; }
-.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--mint); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--mint); background-color: rgba(84, 224, 197, .05); box-shadow: 0 0 0 3px rgba(84, 224, 197, .16); }
 .field.is-bad input, .field.is-bad select, .field.is-bad textarea { border-color: #FF8A7A; }
 .err { color: #FF9C8F; font-size: .9rem; margin: 0; font-weight: 400; }
 .form .pill[type="submit"] { justify-self: start; margin-top: 8px; }
-.done { border: 1px solid var(--mint); background: rgba(84, 224, 197, .08); padding: 20px; }
+.done { border: 1px solid var(--mint); background: rgba(84, 224, 197, .08); padding: 20px; border-radius: 12px; }
 .done strong { display: block; font-weight: 700; font-size: 1.1rem; color: var(--mint); }
 .form.is-sent > :not(.done) { display: none; }
 
@@ -912,7 +914,7 @@ a.bcat:hover { color: var(--gold); }
 .jfacts__list dd { font-weight: 400; text-align: end; }
 .jdetail__body { display: grid; gap: clamp(40px, 4.5vw, 64px); min-width: 0; }
 .jdetail__part > .h3 { margin-bottom: 20px; }
-.japply__box { padding: clamp(24px, 4vw, 52px); border: 1px solid var(--line); background: var(--card); border-radius: var(--r); min-width: 0; }
+.japply__box { min-width: 0; }
 .field__label { font-size: .92rem; color: var(--muted); font-weight: 400; }
 .field label .opt { color: var(--dim); font-size: .85em; }
 .file { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 16px 18px; border: 1px dashed rgba(248, 250, 252, .3); border-radius: 12px; cursor: pointer; transition: border-color .2s, background-color .2s; }
@@ -936,5 +938,5 @@ a.bcat:hover { color: var(--gold); }
   .jcard__go { grid-column: 2; grid-row: 1; align-self: start; width: 44px; height: 44px; }
   .tag { font-size: .8rem; padding-inline: 10px; }
   .jfacts__list div { padding: 11px 0; }
-  .japply__box { padding: 22px 18px; border-radius: 14px; }
+  .form { padding: 22px 18px; border-radius: 14px; }
 }
