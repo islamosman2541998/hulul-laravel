@@ -29,7 +29,7 @@ class SeoSeederTest extends TestCase
         $all = SeoSeeder::pages() + SeoSeeder::services() + SeoSeeder::projects() + SeoSeeder::posts() + SeoSeeder::categories();
         $groups = [SeoSeeder::pages(), SeoSeeder::services(), SeoSeeder::projects(), SeoSeeder::posts(), SeoSeeder::categories()];
         $count = array_sum(array_map('count', $groups));
-        $this->assertSame(43, $count);
+        $this->assertSame(44, $count); // 9 pages (with careers) + services, works, posts, categories
 
         foreach ($groups as $group) {
             foreach ($group as $id => [$title, $description]) {
