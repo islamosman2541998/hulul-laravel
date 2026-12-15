@@ -137,8 +137,8 @@
       if (rm) { el.textContent = p + fmt(t) + s; return; }
       const start = performance.now();
       const tick = (now) => {
-        const k = Math.min((now - start) / 1600, 1);
-        el.textContent = p + fmt(Math.round(t * (1 - Math.pow(1 - k, 4)))) + s;
+        const k = Math.min((now - start) / 2800, 1);
+        el.textContent = p + fmt(Math.round(t * (1 - Math.pow(1 - k, 3)))) + s;
         if (k < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);

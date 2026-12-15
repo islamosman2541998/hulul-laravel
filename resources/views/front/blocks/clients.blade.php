@@ -7,10 +7,15 @@
   $rows = array_values(array_filter($rows));
 @endphp
 @if ($rows)
+@if ($heading ?? true)
 <section class="clients sec" aria-labelledby="clients-h">
   <div class="wrap">
     <div class="head head--center"><p class="eyebrow">{{ $V['eyebrows']['clients'] }}</p><h2 class="h2" id="clients-h">{{ $T['clients']['h2'] }}</h2><p>{{ $T['clients']['p'] }}</p></div>
   </div>
+@else
+{{-- home: the logo rows alone --}}
+<section class="clients clients--bare" aria-label="{{ $T['clients']['h2'] }}">
+@endif
   <div class="marquees" style="--speed: {{ max(5, (int) $home->clients_speed) }}s">
     {{-- a row = the logos twice (wide enough for large screens), then the same set again for the seamless loop --}}
     @foreach ($rows as $r => $row)

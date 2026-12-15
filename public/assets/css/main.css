@@ -223,6 +223,8 @@ html.locked { overflow: hidden; }
 .we__title { display: grid; font-size: clamp(3.6rem, 1.5rem + 7vw, 8.4rem); line-height: 1; margin-bottom: 30px; }
 .we__title .outline { -webkit-text-stroke-width: 2px; }
 .we__title .solid { color: var(--gold); }
+/* Arabic: "حلول" set to the width of "نحن" above it, so both words start and end together */
+[lang="ar"] .we__title .solid { font-size: .745em; line-height: 1.12; }
 .we__lead { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); font-weight: 400; line-height: 1.5; color: var(--text); }
 .we__text > p:not(.we__lead) { color: var(--muted); max-width: 58ch; }
 .we__text .tlink { margin-top: 12px; }
@@ -309,10 +311,10 @@ html.locked { overflow: hidden; }
 .marquee:hover .marquee__track, .marquee:focus-within .marquee__track { animation-play-state: paused; }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 .logos { display: flex; gap: clamp(12px, 1.6vw, 20px); padding-right: clamp(12px, 1.6vw, 20px); }
-.logos li { flex: none; width: clamp(150px, 17vw, 240px); aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; background: var(--card); display: grid; place-items: center; padding: clamp(16px, 2vw, 26px); transition: border-color .3s, background-color .3s; }
+.logos li { flex: none; width: clamp(118px, 12.5vw, 178px); aspect-ratio: 16 / 10; border: 1px solid var(--line); border-radius: 12px; background: var(--card); display: grid; place-items: center; padding: clamp(12px, 1.4vw, 18px); transition: border-color .3s, background-color .3s; }
 .logos li:hover { border-color: rgba(242, 191, 4, .5); background: rgba(248, 250, 252, .06); }
 .logos a { display: grid; place-items: center; width: 100%; height: 100%; }
-.logos img { max-height: 62px; max-width: 75%; object-fit: contain; filter: brightness(0) invert(1); opacity: .85; transition: opacity .25s; }
+.logos img { max-height: 44px; max-width: 72%; object-fit: contain; filter: brightness(0) invert(1); opacity: .85; transition: opacity .25s; }
 .logos li.is-color img { filter: none; opacity: 1; }
 .logos li:hover img { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
@@ -974,6 +976,10 @@ a.bcat:hover { color: var(--gold); }
 .svx__more { margin-top: 6px; font-weight: 700; text-decoration: underline; text-decoration-color: var(--mint); text-decoration-thickness: 3px; text-underline-offset: 9px; transition: text-decoration-color .25s, text-underline-offset .25s; }
 .svx__more:hover { text-decoration-color: var(--gold); text-underline-offset: 6px; }
 .svx__nav { display: none; }
+
+/* home: the logo rows alone, without the heading */
+.clients--bare { padding-block: clamp(36px, 5vw, 64px); }
+.sec + .clients--bare { padding-top: 0; }
 
 /* services page: plain cards (same card as the slider), 3 per row on laptops, 2 below */
 .svcards { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(40px, 4vw, 60px) clamp(22px, 2.4vw, 36px); }
