@@ -201,15 +201,17 @@ html.locked { overflow: hidden; }
 @keyframes hero-progress { from { width: 0; } to { width: 100%; } }
 
 /* ---------- page hero ---------- */
-.phero { position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--hdr) + clamp(64px, 9vw, 130px)); padding-bottom: clamp(72px, 9vw, 120px); background: radial-gradient(rgba(248, 250, 252, .09) 1px, transparent 1.2px) 0 0 / 22px 22px, var(--bg); }
+.phero { position: relative; overflow: hidden; isolation: isolate; padding-top: calc(var(--hdr) + clamp(36px, min(7vw, 8vh), 110px)); padding-bottom: clamp(56px, min(8vw, 10vh), 110px); background: radial-gradient(rgba(248, 250, 252, .09) 1px, transparent 1.2px) 0 0 / 22px 22px, var(--bg); }
 .phero__bg { position: absolute; inset: 0; z-index: -2; }
 .phero__bg img { width: 100%; height: 100%; object-fit: cover; opacity: .32; }
 .phero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--bg), rgba(11, 3, 64, .55) 60%, rgba(11, 3, 64, .75)); }
 .phero__in { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: 48px; align-items: end; }
 .phero__in > :not(.ring) { grid-column: 1; }
 .phero .ring { grid-column: 2; grid-row: 2 / span 3; align-self: end; }
-.phero__title { font-size: clamp(2.3rem, 1.1rem + 4.4vw, 5.4rem); line-height: 1.12; max-width: 20ch; }
-.phero__lead { margin-top: 24px; max-width: 62ch; color: var(--muted); }
+/* sized by width and height, so title, text and button fit the first screen even on short laptop screens */
+.phero__title { font-size: clamp(2rem, min(1.1rem + 3.8vw, 8.6vh), 4.8rem); line-height: 1.12; max-width: 22ch; }
+[lang="en"] .phero__title { font-size: clamp(1.9rem, min(.9rem + 3.2vw, 7vh), 4.2rem); max-width: 24ch; }
+.phero__lead { margin-top: clamp(14px, 2.4vh, 24px); max-width: 62ch; color: var(--muted); }
 .crumbs { margin-bottom: 30px; font-size: .9rem; color: var(--dim); }
 .crumbs ol { display: flex; flex-wrap: wrap; gap: 4px 10px; }
 .crumbs li + li::before { content: "/"; margin-inline-end: 10px; }
