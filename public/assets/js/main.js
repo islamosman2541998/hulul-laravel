@@ -396,6 +396,101 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
   }
 
+  /* hero "free consultation": on the first scroll it flies along an arc and docks above the
+     WhatsApp mascot; back at the top it flies home again */
+  const heroCta = () => $('.hero__slide.is-active .hero__cta [data-track-consultation]') || $('.hero__cta [data-track-consultation]');
+  if (heroCta()) {
+    const fc = document.createElement('a');
+    fc.className = 'pill fcta';
+    fc.hidden = true;
+    fc.setAttribute('data-track-consultation', '');
+    if (wa) wa.insertBefore(fc, $('.wa__row', wa));
+    else { fc.classList.add('fcta--solo'); document.body.append(fc); }
+
+    const AT = 40;
+    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    let docked = false;
+    let raf = 0;
+
+    const land = () => {
+      fc.classList.remove('is-landed');
+      void fc.offsetWidth;
+      fc.classList.add('is-landed');
+      fc.animate([
+        { transform: 'scale(1.14, .84)' },
+        { transform: 'scale(.95, 1.06)', offset: 0.45 },
+        { transform: 'scale(1.02, .98)', offset: 0.75 },
+        { transform: 'none' },
+      ], { duration: 520, easing: 'ease-out' });
+    };
+
+    /* home = true: from the dock back onto the hero button */
+    const fly = (home) => {
+      cancelAnimationFrame(raf);
+      fc.getAnimations().forEach((a) => a.cancel());
+      fc.style.transform = '';
+      const b = heroCta();
+      const d = fc.getBoundingClientRect();
+      const h = b.getBoundingClientRect();
+      const dx = h.left + h.width / 2 - (d.left + d.width / 2);
+      const dy = h.top + h.height / 2 - (d.top + d.height / 2);
+      const s0 = h.width / d.width;
+      const cx = dx * 0.28;
+      const cy = dy * 1.08;
+      const tilt = (rtl ? -1 : 1) * 9;
+      const t0 = performance.now();
+      const dur = 980;
+      fc.classList.add('is-flying');
+      fc.classList.remove('is-landed');
+      const frame = (now) => {
+        const k = Math.min((now - t0) / dur, 1);
+        const e = ease(k);
+        const p = home ? e : 1 - e;
+        const q = 1 - p;
+        const x = q * q * 0 + 2 * q * p * cx + p * p * dx;
+        const y = 2 * q * p * cy + p * p * dy;
+        const lift = Math.sin(Math.PI * p);
+        const sc = (1 + (s0 - 1) * p) * (1 + 0.1 * lift);
+        fc.style.transform = `translate(${x}px, ${y}px) rotate(${tilt * lift}deg) scale(${sc})`;
+        if (k < 1) { raf = requestAnimationFrame(frame); return; }
+        fc.style.transform = '';
+        fc.classList.remove('is-flying');
+        if (home) { fc.hidden = true; doc.classList.remove('fcta-on'); b.animate([{ transform: 'scale(.92)' }, { transform: 'none' }], { duration: 320, easing: 'ease-out' }); } else land();
+      };
+      raf = requestAnimationFrame(frame);
+    };
+
+    const update = () => {
+      const want = window.scrollY > AT;
+      if (want === docked) return;
+      docked = want;
+      if (want) {
+        const b = heroCta();
+        fc.href = b.href;
+        fc.textContent = b.textContent.trim();
+        fc.hidden = false;
+        doc.classList.add('fcta-on');
+        if (!rm) fly(false);
+      } else if (rm) {
+        fc.hidden = true;
+        doc.classList.remove('fcta-on');
+      } else {
+        fly(true);
+      }
+    };
+
+    if (window.scrollY > AT) {
+      /* opened mid-page (reload, anchor): dock it straight away */
+      const b = heroCta();
+      fc.href = b.href;
+      fc.textContent = b.textContent.trim();
+      fc.hidden = false;
+      doc.classList.add('fcta-on');
+      docked = true;
+    }
+    window.addEventListener('scroll', update, { passive: true });
+  }
+
   /* blog: category filter */
   $$('[data-blog]').forEach((sec) => {
     const items = $$('.bfeat, .bcard', sec);
