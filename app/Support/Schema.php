@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Vacancy;
 use App\Settings\GeneralSettings;
 use App\Settings\SeoSettings;
 use App\Settings\SocialSettings;
@@ -183,6 +184,42 @@ class Schema
             'wordCount' => null,
             'author' => ['@id' => self::orgId()],
             'publisher' => ['@id' => self::orgId()],
+        ]);
+    }
+
+    /**
+     * JobPosting (Google job search). Only what the position page shows: title, text, dates, place, type.
+     * Remote positions name the country the applicant must live in instead of an office.
+     */
+    public static function jobPosting(Vacancy $v, Seo $seo): array
+    {
+        $html = collect([
+            (string) $v->description,
+            ...collect(['responsibilities', 'requirements', 'benefits'])->filter(fn ($f) => $v->lines($f))
+                ->map(fn ($f) => '<h3>'.e(__('jobs.front.'.$f)).'</h3><ul>'.collect($v->lines($f))->map(fn ($l) => '<li>'.e($l).'</li>')->implode('').'</ul>')->all(),
+        ])->filter()->implode('');
+        $org = Front::tr(app(SeoSettings::class)->org_name);
+        $remote = $v->work_mode === 'remote';
+
+        return array_filter([
+            '@type' => 'JobPosting',
+            'title' => $v->title,
+            'description' => $html ?: e($seo->description),
+            'url' => $seo->canonical,
+            'datePosted' => ($v->published_at ?? $v->created_at)?->toDateString(),
+            'validThrough' => $v->closes_at?->copy()->endOfDay()->toAtomString(),
+            'employmentType' => Vacancy::EMPLOYMENT_TYPES[$v->employment_type] ?? null,
+            'hiringOrganization' => ['@type' => 'Organization', '@id' => self::orgId(), 'name' => $org, 'sameAs' => self::home(), 'logo' => self::organization()['logo']['url'] ?? null],
+            'jobLocationType' => $remote ? 'TELECOMMUTE' : null,
+            'applicantLocationRequirements' => $remote && $v->country ? ['@type' => 'Country', 'name' => $v->country] : null,
+            'jobLocation' => $remote ? null : ['@type' => 'Place', 'address' => array_filter([
+                '@type' => 'PostalAddress',
+                'addressLocality' => (string) $v->location ?: null,
+                'addressCountry' => $v->country ?: null,
+            ])],
+            'experienceRequirements' => $v->experience_years ? ['@type' => 'OccupationalExperienceRequirements', 'monthsOfExperience' => $v->experience_years * 12] : null,
+            'directApply' => true,
+            'identifier' => ['@type' => 'PropertyValue', 'name' => $org, 'value' => 'job-'.$v->id],
         ]);
     }
 

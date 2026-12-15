@@ -73,13 +73,14 @@ class PageResource extends ContentResource
     {
         $a = fn (string $k) => __('admin.pages.about.'.$k);
         $n = fn (string $k) => __('admin.pages.innov.'.$k);
+        $j = fn (string $k) => __('admin.pages.jobs.'.$k);
 
         return ContentForm::layout($schema, [
             Section::make(__('admin.common.texts'))->schema([
                 Lang::tabs(fn (string $l) => [
                     ContentForm::title('title', $l, __('admin.pages.title'), slug: false),
                     TextInput::make("sections.{$l}.heading")->label(__('admin.pages.heading'))
-                        ->visible(fn (Get $get) => self::is($get, 'services', 'work', 'blog', 'contact', 'start')),
+                        ->visible(fn (Get $get) => self::is($get, 'services', 'work', 'blog', 'contact', 'start', 'jobs')),
                     Textarea::make("intro.{$l}")->label(__('admin.pages.intro'))->rows(3)
                         ->visible(fn (Get $get) => ! self::is($get, 'privacy', 'terms')),
                     RichEditor::make("body.{$l}")->label(__('admin.pages.body'))
@@ -107,6 +108,18 @@ class PageResource extends ContentResource
                         Repeater::make("sections.{$l}.why")->label($a('why'))
                             ->schema([TextInput::make('t')->label($a('why_t'))->required(), Textarea::make('d')->label($a('why_d'))->rows(2)])
                             ->itemLabel(fn (array $state) => $state['t'] ?? null)->collapsed()->reorderableWithDragAndDrop()->maxItems(6),
+                    ]),
+
+                    // careers page
+                    Fieldset::make(__('admin.pages.keys.jobs'))->columns(1)->visible(fn (Get $get) => self::is($get, 'jobs'))->schema([
+                        TextInput::make("sections.{$l}.list_title")->label($j('list_title')),
+                        Textarea::make("sections.{$l}.empty")->label($j('empty'))->rows(2),
+                        TextInput::make("sections.{$l}.why_title")->label($j('why_title')),
+                        Repeater::make("sections.{$l}.why")->label($j('why'))
+                            ->schema([TextInput::make('t')->label($a('why_t'))->required(), Textarea::make('d')->label($a('why_d'))->rows(2)])
+                            ->itemLabel(fn (array $state) => $state['t'] ?? null)->collapsed()->reorderableWithDragAndDrop()->maxItems(6),
+                        TextInput::make("sections.{$l}.apply_title")->label($j('apply_title')),
+                        Textarea::make("sections.{$l}.apply_text")->label($j('apply_text'))->rows(2),
                     ]),
 
                     // services page: the innovation section

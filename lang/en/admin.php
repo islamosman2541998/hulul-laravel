@@ -49,6 +49,7 @@ return [
         'sender_name' => 'Sender name',
         'contact_recipients' => 'Contact recipients',
         'start_recipients' => 'Project inquiry recipients',
+        'jobs_recipients' => 'Job application recipients',
         'reply' => 'Auto reply',
         'auto_reply_enabled' => 'Enable auto reply',
         'subject_ar' => 'Arabic subject',
@@ -68,6 +69,7 @@ return [
     'switch_language' => 'Switch language',
     'nav' => [
         'messages' => 'Messages',
+        'jobs' => 'Recruitment',
         'content' => 'Content',
         'blog' => 'Blog',
         'seo' => 'SEO',
@@ -454,6 +456,15 @@ return [
             'start' => 'Start a project',
             'privacy' => 'Privacy',
             'terms' => 'Terms',
+            'jobs' => 'Careers',
+        ],
+        'jobs' => [
+            'list_title' => 'Positions list title',
+            'empty' => 'Text when there are no open positions',
+            'why_title' => '"Why work with us" title',
+            'why' => 'Reasons to work at Hulul',
+            'apply_title' => 'Open application title',
+            'apply_text' => 'Open application text',
         ],
         'about' => [
             'lead' => 'Main sentence (about)',

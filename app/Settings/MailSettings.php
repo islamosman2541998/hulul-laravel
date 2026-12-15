@@ -12,6 +12,8 @@ class MailSettings extends Settings
 
     public array $start_recipients;
 
+    public array $jobs_recipients;
+
     public bool $auto_reply_enabled;
 
     public array $auto_reply_subject;

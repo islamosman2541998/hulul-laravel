@@ -1,4 +1,5 @@
-@php($about = Content::page('about'))
+{{-- the about page's "why" list; another page can pass its own as $whyPage (careers) --}}
+@php($about = $whyPage ?? Content::page('about'))
 <section class="why" aria-labelledby="why-h">
   <div class="wrap">
     <h2 class="why__h" id="why-h">{{ $about?->section('why_title') ?: $T['why']['h2'] }}</h2>

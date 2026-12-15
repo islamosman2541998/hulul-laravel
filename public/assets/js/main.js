@@ -303,6 +303,7 @@
     let ok = input.checkValidity();
     if (ok && input.type === 'email' && input.value) ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value);
     if (ok && input.type === 'tel' && input.value) ok = input.value.replace(/\D/g, '').length >= 8;
+    if (ok && input.type === 'file' && input.files[0]) ok = input.files[0].size <= Number(input.dataset.max || Infinity) && /\.(pdf|docx?)$/i.test(input.files[0].name);
     field.classList.toggle('is-bad', !ok);
     const err = $('.err', field);
     if (err) err.hidden = ok;
@@ -310,7 +311,7 @@
     return ok;
   };
   const checkGroup = (scope) => {
-    const fields = $$('.field', scope).filter((f) => $('[required]', f));
+    const fields = $$('.field', scope).filter((f) => $('[required], [data-check]', f));
     const res = fields.map(check);
     const bad = fields[res.indexOf(false)];
     if (bad) $('input, select, textarea', bad).focus();
@@ -347,7 +348,9 @@
         return false;
       }
       sent(form);
-      window.hululTrack?.('Lead', { form: form.hasAttribute('data-stepper') ? 'start_project' : 'contact' });
+      // a job application is not a sales lead: it never reaches the ad platforms
+      if (form.dataset.formName === 'job_application') { if (window.hululTrackingConfig?.active) window.dataLayer?.push({ event: 'hulul_job_application' }); }
+      else window.hululTrack?.('Lead', { form: form.hasAttribute('data-stepper') ? 'start_project' : 'contact' });
       notyf?.success(result.message);
       return true;
     } catch {
@@ -362,6 +365,18 @@
     const i = $('input, select, textarea', f);
     i?.addEventListener('blur', () => { if (f.classList.contains('is-bad') || i.value) check(f); });
     i?.addEventListener('input', () => { if (f.classList.contains('is-bad')) check(f); });
+  });
+  /* file field (CV): show the chosen file's name, check type and size at once */
+  $$('[data-file]').forEach((box) => {
+    const input = $('input', box);
+    const name = $('[data-file-name]', box);
+    const hint = name.textContent;
+    input.addEventListener('change', () => {
+      const file = input.files[0];
+      name.textContent = file ? file.name : hint;
+      box.classList.toggle('has-file', !!file);
+      check(box.closest('.field'));
+    });
   });
   $$('[data-form]').forEach((form) => form.addEventListener('submit', (e) => { e.preventDefault(); if (checkGroup(form) && consentOk(form)) send(form); }));
 
@@ -417,6 +432,16 @@
       let shown = 0;
       items.forEach((it) => { const on = cat === 'all' || it.dataset.cat === cat; it.classList.toggle('is-out', !on); if (on) shown += 1; });
       if (empty) empty.hidden = shown > 0;
+    }));
+  });
+
+  /* careers: department filter */
+  $$('[data-jobs]').forEach((sec) => {
+    const items = $$('[data-dept]', sec);
+    $$('[data-jfilter]', sec).forEach((b) => b.addEventListener('click', () => {
+      const dept = b.dataset.jfilter;
+      $$('[data-jfilter]', sec).forEach((o) => { o.classList.toggle('is-on', o === b); o.setAttribute('aria-pressed', String(o === b)); });
+      items.forEach((it) => { it.hidden = dept !== 'all' && it.dataset.dept !== dept; });
     }));
   });
 

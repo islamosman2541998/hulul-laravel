@@ -52,13 +52,19 @@ class SetFrontLocale
         View::share([
             'T' => $T,
             'V' => $V,
-            'C' => ['nav' => __('front.nav')],
+            'C' => ['nav' => self::nav()],
             'site' => self::site(),
             'lang' => $locale,
             'rtl' => $T['dir'] === 'rtl',
             'home' => app(HomeSettings::class),
             'mascots' => app(MascotSettings::class),
         ]);
+    }
+
+    /** Menu links; Careers only while its page is public (it can be hidden from the dashboard). */
+    private static function nav(): array
+    {
+        return array_values(array_filter((array) __('front.nav'), fn (array $n) => $n['key'] !== 'jobs' || (bool) Content::page('jobs')?->isPublic()));
     }
 
     /** Fixed texts with the dashboard values on top. */

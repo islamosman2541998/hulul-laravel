@@ -2,6 +2,7 @@
 
 use App\Enums\ContentStatus;
 use App\Models\FormSubmission;
+use App\Models\JobApplication;
 use App\Models\Post;
 use App\Models\Project;
 use App\Settings\MailSettings;
@@ -45,6 +46,9 @@ Schedule::command('seo:sitemap')->dailyAt('03:00');
 Artisan::command('submissions:anonymize-ip', function () {
     $days = app(MailSettings::class)->ip_retention_days;
     $count = FormSubmission::withTrashed()
+        ->whereNotNull('ip')->where('created_at', '<', now()->subDays($days))
+        ->update(['ip' => null]);
+    $count += JobApplication::withTrashed()
         ->whereNotNull('ip')->where('created_at', '<', now()->subDays($days))
         ->update(['ip' => null]);
     $this->info("Anonymized {$count} submission IP address(es).");

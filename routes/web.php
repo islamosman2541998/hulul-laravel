@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\FormSubmissionController;
 use App\Http\Controllers\FrontController;
+use App\Http\Controllers\JobController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\SeoController;
 use App\Http\Middleware\SetFrontLocale;
@@ -59,6 +60,9 @@ foreach (Front::LOCALES as $locale) {
             Route::post('contact', [FormSubmissionController::class, 'contact'])->middleware('throttle:5,1')->name('contact.submit');
             Route::get('start-project', 'startProject')->name('start');
             Route::post('start-project', [FormSubmissionController::class, 'start'])->middleware('throttle:5,1')->name('start.submit');
+            Route::get('jobs', [JobController::class, 'index'])->name('jobs');
+            Route::get('jobs/{slug}', [JobController::class, 'show'])->name('job');
+            Route::post('jobs/apply', [JobController::class, 'apply'])->middleware('throttle:5,1')->name('jobs.apply');
             Route::get('privacy', 'privacy')->name('privacy');
             Route::get('terms', 'terms')->name('terms');
         });

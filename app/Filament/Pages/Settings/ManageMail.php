@@ -38,6 +38,8 @@ class ManageMail extends SettingsBase
                     ->nestedRecursiveRules(['email'])->required(),
                 TagsInput::make('start_recipients')->label($t('start_recipients'))->helperText($t('recipients_help'))->placeholder('name@hululeg.com')
                     ->nestedRecursiveRules(['email'])->required(),
+                TagsInput::make('jobs_recipients')->label($t('jobs_recipients'))->helperText($t('recipients_help'))->placeholder('hr@hululeg.com')
+                    ->nestedRecursiveRules(['email'])->required(),
             ]),
             Section::make($t('reply'))->schema([
                 Toggle::make('auto_reply_enabled')->label($t('auto_reply_enabled')),

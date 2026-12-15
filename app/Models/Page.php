@@ -7,12 +7,12 @@ use App\Models\Concerns\IsContent;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 
-/** Fixed pages (about, services, work, blog, contact, start, privacy, terms) and their texts. */
+/** Fixed pages (about, services, work, blog, contact, start, privacy, terms, jobs) and their texts. */
 class Page extends Model implements HasMedia
 {
     use HasResponsiveImages, IsContent;
 
-    public const KEYS = ['about', 'services', 'work', 'blog', 'contact', 'start', 'privacy', 'terms'];
+    public const KEYS = ['about', 'services', 'work', 'blog', 'contact', 'start', 'privacy', 'terms', 'jobs'];
 
     protected $guarded = ['id'];
 

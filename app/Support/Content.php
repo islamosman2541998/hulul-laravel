@@ -11,6 +11,7 @@ use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\Testimonial;
+use App\Models\Vacancy;
 use App\Settings\HomeSettings;
 use Illuminate\Support\Collection;
 
@@ -185,6 +186,17 @@ class Content
     public static function branches(): Collection
     {
         return once(fn () => Branch::query()->where('is_active', true)->translatedIn()->ordered()->get());
+    }
+
+    /** Open positions on /jobs: visible in this language and not past their closing date. */
+    public static function vacancies(): Collection
+    {
+        return once(fn () => Vacancy::query()->visible()->open()->ordered()->get());
+    }
+
+    public static function vacancy(string $slug): ?Vacancy
+    {
+        return self::vacancies()->firstWhere('slug', $slug);
     }
 
     public static function page(string $key): ?Page

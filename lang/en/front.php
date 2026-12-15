@@ -35,6 +35,12 @@ return array (
       'label' => 'Blog',
       'path' => 'blog',
     ),
+    'jobs' => 
+    array (
+      'key' => 'jobs',
+      'label' => 'Careers',
+      'path' => 'jobs',
+    ),
     5 => 
     array (
       'key' => 'contact',

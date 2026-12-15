@@ -3,8 +3,17 @@
 namespace App\Models\Concerns;
 
 use App\Enums\ContentStatus;
+use App\Models\Category;
+use App\Models\Post;
+use App\Models\Project;
+use App\Models\Redirect;
+use App\Models\Service;
+use App\Models\Vacancy;
 use App\Support\Front;
+use App\Support\IndexNow;
+use App\Support\Sitemap;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Schema;
 use Spatie\Activitylog\LogOptions;
@@ -27,7 +36,7 @@ trait IsContent
     }
 
     /** Store both languages of translated fields in the history, not only the current one. */
-    public static function logChanges(\Illuminate\Database\Eloquent\Model $model): array
+    public static function logChanges(Model $model): array
     {
         $changes = static::baseLogChanges($model);
         foreach ($model->getTranslatableAttributes() as $attribute) {
@@ -43,10 +52,11 @@ trait IsContent
     public static function publicPrefix(): ?string
     {
         return match (static::class) {
-            \App\Models\Service::class => 'services/',
-            \App\Models\Project::class => 'work/',
-            \App\Models\Post::class => 'blog/',
-            \App\Models\Category::class => 'blog/category/',
+            Service::class => 'services/',
+            Project::class => 'work/',
+            Post::class => 'blog/',
+            Category::class => 'blog/category/',
+            Vacancy::class => 'jobs/',
             default => null,
         };
     }
@@ -66,18 +76,18 @@ trait IsContent
                 $lp = $l === Front::DEFAULT_LOCALE ? '' : $l.'/';
                 $from = $lp.$prefix.$old;
                 $to = $lp.$prefix.$model->slug;
-                \App\Models\Redirect::query()->where('from_path', $to)->delete();
-                \App\Models\Redirect::query()->where('to_path', $from)->update(['to_path' => $to]);
-                \App\Models\Redirect::query()->updateOrCreate(['from_path' => $from], ['to_path' => $to, 'status' => 301, 'is_active' => true, 'note' => 'auto: slug changed']);
+                Redirect::query()->where('from_path', $to)->delete();
+                Redirect::query()->where('to_path', $from)->update(['to_path' => $to]);
+                Redirect::query()->updateOrCreate(['from_path' => $from], ['to_path' => $to, 'status' => 301, 'is_active' => true, 'note' => 'auto: slug changed']);
             }
         });
 
         foreach (['saved', 'deleted', 'restored'] as $event) {
             static::$event(function ($model) {
-                \App\Support\Sitemap::flush();
+                Sitemap::flush();
                 $prefix = static::publicPrefix();
                 if ($prefix && $model->exists && ! $model->trashed()) {
-                    \App\Support\IndexNow::submit(collect(Front::LOCALES)->filter(fn ($l) => $model->isTranslatedIn($l))->map(fn ($l) => Front::url($prefix.$model->slug, $l))->values()->all());
+                    IndexNow::submit(collect(Front::LOCALES)->filter(fn ($l) => $model->isTranslatedIn($l))->map(fn ($l) => Front::url($prefix.$model->slug, $l))->values()->all());
                 }
             });
         }

@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Vacancy;
 use App\Support\Front;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -21,7 +22,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class PreviewController extends Controller
 {
-    public const TYPES = ['service' => Service::class, 'post' => Post::class, 'page' => Page::class, 'work' => Project::class, 'category' => Category::class];
+    public const TYPES = ['service' => Service::class, 'post' => Post::class, 'page' => Page::class, 'work' => Project::class, 'category' => Category::class, 'job' => Vacancy::class];
 
     public static function url(Model $model, ?string $locale = null): string
     {
@@ -43,7 +44,10 @@ class PreviewController extends Controller
             'post' => 'blog/'.$model->slug,
             'work' => 'work/'.$model->slug,
             'category' => 'blog/category/'.$model->slug,
-            'page' => match ($model->key) { 'start' => 'start-project', default => $model->key },
+            'job' => 'jobs/'.$model->slug,
+            'page' => match ($model->key) {
+                'start' => 'start-project', default => $model->key
+            },
         };
 
         // same language setup as the real pages
@@ -58,7 +62,8 @@ class PreviewController extends Controller
             'post' => $front->renderPost($model),
             'work' => $front->renderWork($model),
             'category' => $front->renderCategory($model),
-            'page' => $front->renderPage($model),
+            'job' => app(JobController::class)->renderJob($model),
+            'page' => $model->key === 'jobs' ? app(JobController::class)->renderIndex($model) : $front->renderPage($model),
         };
 
         return response($view->render())->header('X-Robots-Tag', 'noindex, nofollow');

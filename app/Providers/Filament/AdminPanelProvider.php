@@ -67,6 +67,7 @@ class AdminPanelProvider extends PanelProvider
             ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
             ->navigationGroups([
                 NavigationGroup::make(fn () => __('admin.nav.messages')),
+                NavigationGroup::make(fn () => __('admin.nav.jobs')),
                 NavigationGroup::make(fn () => __('admin.nav.content')),
                 NavigationGroup::make(fn () => __('admin.nav.blog')),
                 NavigationGroup::make(fn () => __('admin.nav.seo')),

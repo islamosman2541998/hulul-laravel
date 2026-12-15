@@ -199,6 +199,7 @@ class SeoSeeder extends Seeder
             '- [Blog]('.Front::url('blog', 'en').')',
             '- [Contact]('.Front::url('contact', 'en').')',
             '- [Start a project]('.Front::url('start-project', 'en').')',
+            '- [Careers]('.Front::url('jobs', 'en').')',
             '',
             '## Services',
         ];
@@ -243,6 +244,10 @@ class SeoSeeder extends Seeder
             'privacy' => [
                 ['ar' => 'سياسة الخصوصية | حلول', 'en' => 'Privacy Policy | Hulul'],
                 ['ar' => 'تعرّف على كيفية جمع حلول لبياناتك الشخصية واستخدامها وحمايتها عند استخدامك للموقع أو تواصلك معنا، وكيف يمكنك التواصل معنا بشأنها.', 'en' => 'Learn how Hulul collects, uses and protects your personal data when you use the website or contact us, and how to reach us about it.'],
+            ],
+            'jobs' => [
+                ['ar' => 'الوظائف في حلول | انضم إلى فريقنا في مصر والسعودية', 'en' => 'Careers at Hulul | Join Our Team in Egypt & Saudi Arabia'],
+                ['ar' => 'تصفح الوظائف المتاحة في حلول في التسويق والإبداع والتقنية، وقدّم طلبك أو أرسل سيرتك الذاتية للانضمام إلى فريقنا في مصر والسعودية.', 'en' => 'Browse open positions at Hulul in marketing, creative and technology, and apply or send your CV to join our team in Egypt and Saudi Arabia.'],
             ],
             'terms' => [
                 ['ar' => 'الشروط والأحكام | حلول', 'en' => 'Terms & Conditions | Hulul'],

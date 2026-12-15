@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\VerifiesTurnstile;
 use App\Http\Requests\StoreSubmissionRequest;
 use App\Jobs\SendSubmissionMail;
 use App\Models\FormSubmission;
@@ -9,11 +10,12 @@ use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Http;
 use Throwable;
 
 class FormSubmissionController extends Controller
 {
+    use VerifiesTurnstile;
+
     public function contact(StoreSubmissionRequest $request): JsonResponse
     {
         return $this->store($request, 'contact');
@@ -78,25 +80,5 @@ class FormSubmissionController extends Controller
         }
 
         return response()->json(['message' => __('front_forms.success')], 201);
-    }
-
-    private function validChallenge(StoreSubmissionRequest $request): bool
-    {
-        $secret = config('services.turnstile.secret');
-        if (! $secret) {
-            return ! app()->isProduction();
-        }
-
-        try {
-            return Http::asForm()->timeout(5)->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
-                'secret' => $secret,
-                'response' => $request->input('cf-turnstile-response'),
-                'remoteip' => $request->ip(),
-            ])->json('success') === true;
-        } catch (Throwable $e) {
-            report($e);
-
-            return false;
-        }
     }
 }

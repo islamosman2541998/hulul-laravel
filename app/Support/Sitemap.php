@@ -7,20 +7,21 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\Vacancy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
- * XML sitemaps (spec 6.3): an index plus pages, services, work and blog. Each URL lists its other
+ * XML sitemaps (spec 6.3): an index plus pages, services, work, blog and jobs. Each URL lists its other
  * language (hreflang), its last change and its images. Left out: drafts, scheduled, hidden, deleted,
  * noindex, and languages the item is not translated in. Cached; cleared when content is saved.
  */
 class Sitemap
 {
-    public const PARTS = ['pages', 'services', 'work', 'blog'];
+    public const PARTS = ['pages', 'services', 'work', 'blog', 'jobs'];
 
-    private const PAGE_PATHS = ['about' => 'about', 'services' => 'services', 'work' => 'work', 'blog' => 'blog', 'contact' => 'contact', 'start' => 'start-project', 'privacy' => 'privacy', 'terms' => 'terms'];
+    private const PAGE_PATHS = ['about' => 'about', 'services' => 'services', 'work' => 'work', 'blog' => 'blog', 'contact' => 'contact', 'start' => 'start-project', 'privacy' => 'privacy', 'terms' => 'terms', 'jobs' => 'jobs'];
 
     public static function index(): string
     {
@@ -89,6 +90,7 @@ class Sitemap
                 self::items(Category::query(), 'blog/category/', [], fn (Category $c, string $l) => Post::query()->visible($l)->where('category_id', $c->id)->where('noindex', false)->exists()),
                 self::items(Post::query()->with('media'), 'blog/', ['cover']),
             ),
+            'jobs' => self::items(Vacancy::query()->open(), 'jobs/', [], fn () => Page::query()->where('key', 'jobs')->where('is_active', true)->published()->exists()),
             default => [],
         };
     }
