@@ -62,8 +62,8 @@ class HomeFeaturedContentTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk()
-            ->assertSee('<h3>Featured service</h3>', false)
-            ->assertDontSee('<h3>Regular service</h3>', false)
+            ->assertSee('<span class="svx__name">Featured service</span>', false)
+            ->assertDontSee('<span class="svx__name">Regular service</span>', false)
             ->assertSee('Featured project')
             ->assertDontSee('Regular project');
     }

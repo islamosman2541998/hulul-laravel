@@ -515,6 +515,106 @@
     window.addEventListener('scroll', update, { passive: true });
   }
 
+  /* services: laptops show a list + the preview of the service under the pointer;
+     below 1024px the previews are a two-card slider (autoplay, drag/swipe, arrows, dots) */
+  $$('[data-svx]').forEach((root) => {
+    const items = $$('.svx__item', root);
+    const panels = $$('.svx__panel', root);
+    const track = $('[data-svx-track]', root);
+    const dotsBox = $('[data-svx-dots]', root);
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const ar = doc.lang === 'ar';
+
+    /* laptop: list + preview */
+    const show = (i) => {
+      items.forEach((it, j) => { it.classList.toggle('is-active', j === i); $('button', it).setAttribute('aria-expanded', String(j === i)); });
+      panels.forEach((p, j) => p.classList.toggle('is-active', j === i));
+    };
+    items.forEach((it, i) => {
+      const b = $('button', it);
+      b.addEventListener('mouseenter', () => { if (wide.matches) show(i); });
+      b.addEventListener('focus', () => { if (wide.matches) show(i); });
+      b.addEventListener('click', () => show(i));
+    });
+
+    /* smaller screens: slider */
+    let page = 0;
+    let timer = 0;
+    let inView = false;
+    let hold = false;
+    const per = () => (wide.matches ? 1 : 2);
+    const pages = () => Math.max(1, panels.length - per() + 1);
+    const offset = (i) => panels[0].offsetLeft - panels[i].offsetLeft;
+    const place = (x) => { track.style.transform = wide.matches ? '' : `translate3d(${x}px, 0, 0)`; };
+    const dots = () => {
+      dotsBox.replaceChildren(...Array.from({ length: pages() }, (_, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', (ar ? 'الانتقال إلى الخدمة ' : 'Go to service ') + (i + 1));
+        d.addEventListener('click', () => { go(i); restart(); });
+        return d;
+      }));
+    };
+    const go = (i) => {
+      const n = pages();
+      page = ((i % n) + n) % n;
+      place(offset(page));
+      $$('button', dotsBox).forEach((d, j) => d.setAttribute('aria-current', String(j === page)));
+    };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    const restart = () => {
+      stop();
+      if (!rm && !wide.matches && inView && !hold && !document.hidden) timer = setInterval(() => go(page + 1), 4500);
+    };
+    const prevBtn = $('[data-svx-prev]', root);
+    const nextBtn = $('[data-svx-next]', root);
+    prevBtn.addEventListener('click', () => { go(page - 1); restart(); });
+    nextBtn.addEventListener('click', () => { go(page + 1); restart(); });
+
+    /* drag / swipe: follows the finger, then snaps to the nearest card */
+    let sx = 0; let sy = 0; let base = 0; let dx = 0; let dragging = false; let moved = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (wide.matches || (e.pointerType === 'mouse' && e.button !== 0)) return;
+      dragging = true; moved = false; sx = e.clientX; sy = e.clientY; dx = 0; base = offset(page);
+      stop();
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dx = e.clientX - sx;
+      if (!moved && Math.abs(dx) > 8 && Math.abs(dx) > Math.abs(e.clientY - sy)) { moved = true; track.classList.add('is-dragging'); }
+      if (moved) place(base + dx);
+    });
+    const end = () => {
+      if (!dragging) return;
+      dragging = false;
+      track.classList.remove('is-dragging');
+      if (moved) {
+        const step = panels.length > 1 ? Math.abs(offset(1)) : 1;
+        const n = Math.round(Math.abs(dx) / step) || (Math.abs(dx) > 50 ? 1 : 0);
+        /* RTL: dragging to the right shows the next cards */
+        const dir = (dx > 0) === rtl ? 1 : -1;
+        go(Math.min(Math.max(page + dir * n, 0), pages() - 1));
+      }
+      restart();
+    };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    track.addEventListener('dragstart', (e) => e.preventDefault());
+
+    root.addEventListener('mouseenter', () => { hold = true; stop(); });
+    root.addEventListener('mouseleave', () => { hold = false; restart(); });
+    root.addEventListener('focusin', () => { hold = true; stop(); });
+    root.addEventListener('focusout', () => { hold = false; restart(); });
+    document.addEventListener('visibilitychange', restart);
+    new IntersectionObserver(([en]) => { inView = en.isIntersecting; restart(); }, { threshold: 0.3 }).observe(root);
+
+    const mode = () => { dots(); go(wide.matches ? 0 : Math.min(page, pages() - 1)); restart(); };
+    wide.addEventListener('change', mode);
+    window.addEventListener('resize', () => { if (!wide.matches) go(page); }, { passive: true });
+    mode();
+  });
+
   /* blog: category filter */
   $$('[data-blog]').forEach((sec) => {
     const items = $$('.bfeat, .bcard', sec);

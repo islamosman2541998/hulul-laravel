@@ -26,6 +26,8 @@ class Service extends Model implements HasMedia
     {
         $this->addMediaCollection('mascot')->singleFile();
         $this->addMediaCollection('hero')->singleFile();
+        // photo of the service in the services section (home + /services); falls back to the hero photo
+        $this->addMediaCollection('cover')->singleFile();
         $this->addMediaCollection('og')->singleFile();
     }
 

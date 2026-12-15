@@ -73,6 +73,10 @@ class ServiceResource extends ContentResource
                 SpatieMediaLibraryFileUpload::make('mascot')->label(__('admin.services.mascot'))->collection('mascot')
                     ->image()->maxSize(Uploads::kb(4096))->imagePreviewHeight('120')
                     ->getUploadedFileUsing(fn (SpatieMediaLibraryFileUpload $component, string $file): ?array => self::mediaPreview($component, $file)),
+                SpatieMediaLibraryFileUpload::make('cover')->label(__('admin.services.cover'))->collection('cover')
+                    ->helperText(__('admin.services.cover_help'))
+                    ->image()->imageEditor()->imageEditorAspectRatios(['5:4'])->maxSize(Uploads::kb(10240))
+                    ->getUploadedFileUsing(fn (SpatieMediaLibraryFileUpload $component, string $file): ?array => self::mediaPreview($component, $file)),
                 SpatieMediaLibraryFileUpload::make('hero')->label(__('admin.services.hero'))->collection('hero')
                     ->image()->imageEditor()->maxSize(Uploads::kb(10240))
                     ->getUploadedFileUsing(fn (SpatieMediaLibraryFileUpload $component, string $file): ?array => self::mediaPreview($component, $file)),
