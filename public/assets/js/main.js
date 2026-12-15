@@ -404,7 +404,11 @@
     const fc = document.createElement('a');
     fc.className = 'pill fcta';
     fc.hidden = true;
-    if (wa) wa.insertBefore(fc, $('.wa__row', wa));
+    /* inner pages: the ring sits right by the WhatsApp mascot, so it docks across from it,
+       on the other side of the screen (above the back-to-top button) */
+    const far = heroCta().classList.contains('ring');
+    if (far) { fc.classList.add('fcta--far'); document.body.append(fc); }
+    else if (wa) wa.insertBefore(fc, $('.wa__row', wa));
     else { fc.classList.add('fcta--solo'); document.body.append(fc); }
 
     const AT = 40;
@@ -433,10 +437,17 @@
       const edge = d.width / 2 + 24;
       const clampX = (v) => Math.min(Math.max(v, edge), W - edge);
       const top = 110 - dcy;
-      const ax = clampX(dcx + dx + away * W * 0.3) - dcx;
-      const ay = Math.max(dy - H * 0.2, top);
-      const bx = clampX(dcx + away * W * 0.42) - dcx;
-      const by = Math.max(-H * 0.45, top);
+      let ax = clampX(dcx + dx + away * W * 0.3) - dcx;
+      let ay = Math.max(dy - H * 0.2, top);
+      let bx = clampX(dcx + away * W * 0.42) - dcx;
+      let by = Math.max(-H * 0.45, top);
+      if (far) {
+        /* across the screen: one wide arc rising above both ends */
+        ax = dx * 0.7;
+        ay = Math.max(Math.min(dy, 0) - H * 0.24, top);
+        bx = dx * 0.25;
+        by = Math.max(Math.min(dy, 0) - H * 0.3, top);
+      }
       const t0 = performance.now();
       const dur = 1250;
       fc.classList.add('is-flying');

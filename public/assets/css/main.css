@@ -482,6 +482,9 @@ html.locked { overflow: hidden; }
 .fcta[hidden] { display: none; }
 .fcta--solo { position: fixed; z-index: 55; left: 24px; bottom: 24px; }
 [dir="ltr"] .fcta--solo { left: auto; right: 24px; }
+/* inner pages: across from the WhatsApp mascot, at the same height, above back-to-top */
+.fcta--far { position: fixed; z-index: 55; right: 24px; bottom: 134px; }
+[dir="ltr"] .fcta--far { right: auto; left: 24px; }
 .fcta.is-flying { pointer-events: none; transition: none; box-shadow: 0 20px 44px rgba(3, 0, 24, .5), 0 0 34px rgba(242, 191, 4, .55); }
 html.fcta-on [data-fly] { visibility: hidden; }
 .wa__menu { background: var(--text); color: var(--bg); padding: 14px; min-width: 210px; border-radius: 12px; display: grid; gap: 6px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
@@ -666,6 +669,8 @@ a.bcat:hover { color: var(--gold); }
   .fcta { font-size: .86rem; padding: .75em 1.25em; }
   .fcta--solo { left: 18px; bottom: 18px; }
   [dir="ltr"] .fcta--solo { right: 18px; }
+  .fcta--far { right: 18px; bottom: 114px; }
+  [dir="ltr"] .fcta--far { right: auto; left: 18px; }
   .hdr__menu span { display: none; }
   .we__b { outline-width: 6px; }
 }
