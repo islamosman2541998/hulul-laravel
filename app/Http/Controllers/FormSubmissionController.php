@@ -33,8 +33,7 @@ class FormSubmissionController extends Controller
         }
 
         $data = $request->safe()->only([
-            'name', 'email', 'phone', 'company', 'sector', 'message', 'details',
-            'service', 'services', 'page_url', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign',
+            'name', 'email', 'phone', 'company', 'message', 'service', 'page_url', 'referrer', 'utm_source', 'utm_medium', 'utm_campaign',
         ]);
         $submission = FormSubmission::create([
             'form' => $form,
@@ -42,9 +41,8 @@ class FormSubmissionController extends Controller
             'email' => $data['email'],
             'phone' => $data['phone'],
             'company' => $data['company'] ?? null,
-            'sector' => $data['sector'] ?? null,
-            'services' => $form === 'contact' ? [$data['service']] : $data['services'],
-            'message' => $data['message'] ?? $data['details'],
+            'services' => [$data['service']],
+            'message' => $data['message'],
             'locale' => app()->getLocale(),
             'page_url' => $data['page_url'] ?? null,
             'referrer' => $data['referrer'] ?? null,

@@ -461,8 +461,6 @@ return [
         'jobs' => [
             'list_title' => 'Positions list title',
             'empty' => 'Text when there are no open positions',
-            'why_title' => '"Why work with us" title',
-            'why' => 'Reasons to work at Hulul',
             'apply_title' => 'Open application title',
             'apply_text' => 'Open application text',
         ],
@@ -482,16 +480,6 @@ return [
             'why' => 'Strengths',
             'why_t' => 'Strength',
             'why_d' => 'Explanation',
-        ],
-        'innov' => [
-            'title' => 'Innovation section',
-            'parts' => 'The equation (3 words)',
-            'part' => 'Word',
-            'lead' => 'Paragraph',
-            'pillars' => 'Pillars',
-            'pillar_t' => 'Pillar',
-            'pillar_d' => 'Explanation',
-            'cta' => 'Link text',
         ],
     ],
     'general' => [

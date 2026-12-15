@@ -1,6 +1,7 @@
 @php($K = $T['contact'])
 @php($F = $T['form'])
-@php($id = 'cf')
+{{-- the start-project page reuses this exact form, posting to its own route --}}
+@php($id = $formId ?? 'cf')
 <section class="contact sec" id="contact" aria-labelledby="contact-h">
   <div class="wrap split">
     <div class="split__aside">
@@ -12,7 +13,7 @@
           <ul><li>@foreach ($b['phones'] as $p)@if (! $loop->first)<span aria-hidden="true"> / </span>@endif<a href="{{ $p['href'] }}" dir="ltr">{{ $p['label'] }}</a>@endforeach</li><li><a href="mailto:{{ $b['email'] }}">{{ $b['email'] }}</a></li><li><a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $K['wa'] }}</a></li></ul></div>@endforeach
       </div>
     </div>
-    <form class="form" action="{{ route($lang.'.contact.submit') }}" method="post" novalidate data-form data-error="{{ __('front_forms.send_error') }}">
+    <form class="form" action="{{ $formAction ?? route($lang.'.contact.submit') }}" method="post" novalidate data-form data-form-name="{{ $formName ?? 'contact' }}" data-error="{{ __('front_forms.send_error') }}">
       @csrf
       <div class="form__trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="form__row">

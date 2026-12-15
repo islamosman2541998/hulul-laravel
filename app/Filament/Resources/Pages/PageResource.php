@@ -72,7 +72,6 @@ class PageResource extends ContentResource
     public static function form(Schema $schema): Schema
     {
         $a = fn (string $k) => __('admin.pages.about.'.$k);
-        $n = fn (string $k) => __('admin.pages.innov.'.$k);
         $j = fn (string $k) => __('admin.pages.jobs.'.$k);
 
         return ContentForm::layout($schema, [
@@ -114,23 +113,8 @@ class PageResource extends ContentResource
                     Fieldset::make(__('admin.pages.keys.jobs'))->columns(1)->visible(fn (Get $get) => self::is($get, 'jobs'))->schema([
                         TextInput::make("sections.{$l}.list_title")->label($j('list_title')),
                         Textarea::make("sections.{$l}.empty")->label($j('empty'))->rows(2),
-                        TextInput::make("sections.{$l}.why_title")->label($j('why_title')),
-                        Repeater::make("sections.{$l}.why")->label($j('why'))
-                            ->schema([TextInput::make('t')->label($a('why_t'))->required(), Textarea::make('d')->label($a('why_d'))->rows(2)])
-                            ->itemLabel(fn (array $state) => $state['t'] ?? null)->collapsed()->reorderableWithDragAndDrop()->maxItems(6),
                         TextInput::make("sections.{$l}.apply_title")->label($j('apply_title')),
                         Textarea::make("sections.{$l}.apply_text")->label($j('apply_text'))->rows(2),
-                    ]),
-
-                    // services page: the innovation section
-                    Fieldset::make($n('title'))->columns(1)->visible(fn (Get $get) => self::is($get, 'services'))->schema([
-                        Repeater::make("sections.{$l}.innov.parts")->label($n('parts'))
-                            ->simple(TextInput::make('part')->label($n('part'))->required())->minItems(3)->maxItems(3)->reorderable(false),
-                        Textarea::make("sections.{$l}.innov.lead")->label($n('lead'))->rows(3),
-                        Repeater::make("sections.{$l}.innov.pillars")->label($n('pillars'))
-                            ->schema([TextInput::make('t')->label($n('pillar_t'))->required(), TextInput::make('d')->label($n('pillar_d'))])
-                            ->itemLabel(fn (array $state) => $state['t'] ?? null)->collapsed()->reorderableWithDragAndDrop(),
-                        TextInput::make("sections.{$l}.innov.cta")->label($n('cta')),
                     ]),
                 ], ['title']),
             ]),

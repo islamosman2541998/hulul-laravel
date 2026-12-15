@@ -350,7 +350,7 @@
       sent(form);
       // a job application is not a sales lead: it never reaches the ad platforms
       if (form.dataset.formName === 'job_application') { if (window.hululTrackingConfig?.active) window.dataLayer?.push({ event: 'hulul_job_application' }); }
-      else window.hululTrack?.('Lead', { form: form.hasAttribute('data-stepper') ? 'start_project' : 'contact' });
+      else window.hululTrack?.('Lead', { form: form.dataset.formName || 'contact' });
       notyf?.success(result.message);
       return true;
     } catch {
@@ -383,32 +383,6 @@
   const wanted = new URLSearchParams(location.search).get('service');
   if (wanted) {
     $$('select[name="service"]').forEach((s) => { if ($(`option[value="${wanted}"]`, s)) s.value = wanted; });
-    $$(`input[name="services[]"][value="${wanted}"]`).forEach((c) => { c.checked = true; });
-  }
-
-  const stepper = $('[data-stepper]');
-  if (stepper) {
-    const steps = $$('[data-step]', stepper);
-    const nav = $$('[data-stepper-nav] li');
-    let cur = 0;
-    const go = (i) => {
-      cur = i;
-      steps.forEach((s, j) => { s.hidden = j !== i; });
-      nav.forEach((li, j) => { li.classList.toggle('is-current', j === i); li.classList.toggle('is-done', j < i); if (j === i) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
-      $('legend', steps[i]).scrollIntoView({ block: 'center', behavior: rm ? 'auto' : 'smooth' });
-      $('input, textarea', steps[i])?.focus({ preventScroll: true });
-    };
-    const svcOk = () => { const ok = $$('input[name="services[]"]:checked', stepper).length > 0; $('[data-services-err]', stepper).hidden = ok; return ok; };
-    stepper.addEventListener('click', (e) => {
-      if (e.target.closest('[data-next-step]') && (cur === 1 ? svcOk() : checkGroup(steps[cur]))) go(cur + 1);
-      if (e.target.closest('[data-prev-step]')) go(cur - 1);
-    });
-    stepper.addEventListener('change', (e) => { if (e.target.name === 'services[]') svcOk(); });
-    stepper.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      if (!checkGroup(steps[cur]) || !consentOk(stepper)) return;
-      if (await send(stepper)) nav.forEach((li) => { li.classList.remove('is-current'); li.classList.add('is-done'); });
-    });
   }
 
   /* WhatsApp chooser */

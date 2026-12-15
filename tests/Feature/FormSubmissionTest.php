@@ -6,6 +6,7 @@ use App\Filament\Widgets\SubmissionServicesChart;
 use App\Jobs\SendSubmissionMail;
 use App\Mail\SubmissionReceived;
 use App\Models\FormSubmission;
+use App\Models\Page;
 use App\Models\Service;
 use App\Models\User;
 use App\Settings\MailSettings;
@@ -36,20 +37,34 @@ class FormSubmissionTest extends TestCase
         Queue::assertPushed(SendSubmissionMail::class, fn ($job) => $job->submissionId === $submission->id);
     }
 
-    public function test_start_project_submission_saves_selected_services(): void
+    public function test_start_project_uses_the_contact_form_and_is_saved_as_its_own_form(): void
     {
         Queue::fake();
         Service::query()->create(['slug' => 'branding', 'name' => ['ar' => 'هوية', 'en' => 'Branding']]);
 
+        Page::query()->create(['key' => 'start', 'title' => ['ar' => 'ابدأ مشروعك', 'en' => 'Start a project'], 'status' => 'published', 'published_at' => now(), 'is_active' => true]);
+
+        $page = $this->get('/ar/start-project')->assertOk()->getContent();
+        $this->assertStringContainsString('action="'.route('ar.start.submit').'"', $page);
+        $this->assertStringContainsString('data-form-name="start_project"', $page);
+        foreach (['name="name"', 'name="company"', 'name="email"', 'name="phone"', 'name="service"', 'name="message"'] as $input) {
+            $this->assertStringContainsString($input, $page);
+        }
+        $this->assertStringNotContainsString('name="sector"', $page);
+        $this->assertStringNotContainsString('data-stepper', $page);
+
         $this->postJson(route('ar.start.submit'), [
             'name' => 'منى', 'email' => 'mona@example.com', 'phone' => '+201012345678',
-            'company' => 'شركة', 'sector' => 'تجارة', 'services' => ['branding'],
-            'details' => 'نحتاج هوية جديدة.', 'consent' => '1',
+            'company' => 'شركة', 'service' => 'branding', 'message' => 'نحتاج هوية جديدة.', 'consent' => '1',
         ])->assertCreated();
+        $this->postJson(route('ar.start.submit'), [
+            'name' => 'منى', 'email' => 'mona@example.com', 'phone' => '+201012345678', 'consent' => '1',
+        ])->assertStatus(422)->assertJsonValidationErrors(['service', 'message']);
 
         $submission = FormSubmission::sole();
         $this->assertSame('start_project', $submission->form);
         $this->assertSame(['branding'], $submission->services);
+        $this->assertSame('نحتاج هوية جديدة.', $submission->message);
         $this->assertSame('ar', $submission->locale);
     }
 

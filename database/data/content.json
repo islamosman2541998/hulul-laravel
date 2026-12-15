@@ -350,7 +350,7 @@
       },
       "start": {
         "title": "ابدأ مشروعك",
-        "lead": "ثلاث خطوات قصيرة، وسنعود إليك خلال يوم عمل.",
+        "lead": "أخبرنا عن مشروعك، وسنعود إليك خلال يوم عمل.",
         "steps": [
           "بيانات الشركة والنشاط",
           "الخدمات المطلوبة",
@@ -1392,7 +1392,7 @@
       },
       "start": {
         "title": "Start your project",
-        "lead": "Three short steps, and we'll get back to you within one business day.",
+        "lead": "Tell us about your project, and we'll get back to you within one business day.",
         "steps": [
           "Company & business",
           "Services needed",

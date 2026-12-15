@@ -126,7 +126,7 @@ class ContentSeeder extends Seeder
             'services' => [
                 'title' => $t('T.pages.services.h1'), 'intro' => $t('T.svc.p'),
                 'seo_title' => $t('T.pages.services.title'), 'seo_description' => $t('T.pages.services.desc'),
-                'sections' => $this->both(fn ($c) => ['heading' => $c['T']['svc']['h2'], 'innov' => $c['T']['innov']]),
+                'sections' => $this->both(fn ($c) => ['heading' => $c['T']['svc']['h2']]),
                 'img' => $img['services'],
             ],
             'work' => [

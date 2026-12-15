@@ -13,6 +13,7 @@ class StoreSubmissionRequest extends FormRequest
         return true;
     }
 
+    /** Contact and start-a-project use the same form. */
     public function rules(): array
     {
         $shared = [
@@ -29,16 +30,6 @@ class StoreSubmissionRequest extends FormRequest
             'cf-turnstile-response' => [Rule::requiredIf((bool) config('services.turnstile.secret')), 'nullable', 'string', 'max:2048'],
         ];
 
-        if ($this->routeIs('*.start.submit')) {
-            return $shared + [
-                'company' => ['required', 'string', 'max:150'],
-                'sector' => ['required', 'string', 'max:150'],
-                'services' => ['required', 'array', 'min:1'],
-                'services.*' => ['required', 'string', 'max:100', Rule::exists('services', 'slug')],
-                'details' => ['required', 'string', 'max:10000'],
-            ];
-        }
-
         return $shared + [
             'company' => ['nullable', 'string', 'max:150'],
             'service' => ['required', 'string', 'max:100', Rule::in(array_merge(Service::query()->pluck('slug')->all(), ['other']))],
@@ -50,7 +41,6 @@ class StoreSubmissionRequest extends FormRequest
     {
         return [
             'consent.accepted' => __('front_forms.consent_required'),
-            'services.required' => __('front_forms.services_required'),
             'website.max' => __('front_forms.invalid'),
             'cf-turnstile-response.required' => __('front_forms.challenge_required'),
         ];

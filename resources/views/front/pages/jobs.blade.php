@@ -22,9 +22,6 @@
     @endif
   </div>
 </section>
-@if (count((array) $page->section('why', [])))
-@include('front.blocks.why', ['whyPage' => $page])
-@endif
 <section class="sec japply" id="apply" aria-labelledby="apply-h">
   <div class="wrap split">
     <div class="split__aside">

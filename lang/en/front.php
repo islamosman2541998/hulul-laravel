@@ -114,35 +114,6 @@ return array (
       'next' => 'Next service',
       'otherAria' => 'Other services',
     ),
-    'innov' => 
-    array (
-      'parts' => 
-      array (
-        0 => 'AI',
-        1 => 'human creativity',
-        2 => 'limitless possibilities.',
-      ),
-      'lead' => 'We blend expertise and creativity with the latest AI technologies to deliver content, experiences and technical solutions that open new opportunities for your brand.',
-      'pillars' => 
-      array (
-        0 => 
-        array (
-          't' => 'Creativity',
-          'd' => 'Ideas beyond the ordinary.',
-        ),
-        1 => 
-        array (
-          't' => 'Technology',
-          'd' => 'Smarter tools.',
-        ),
-        2 => 
-        array (
-          't' => 'Experience',
-          'd' => 'A vision that leads execution.',
-        ),
-      ),
-      'cta' => 'Discover our AI solutions',
-    ),
     'work' => 
     array (
       'h2' => 'Every brand has a story… and we help you tell it differently.',
@@ -213,29 +184,7 @@ return array (
     'start' => 
     array (
       'title' => 'Start your project',
-      'lead' => 'Three short steps, and we\'ll get back to you within one business day.',
-      'steps' => 
-      array (
-        0 => 'Company & business',
-        1 => 'Services needed',
-        2 => 'Project details',
-      ),
-      'company' => 'Company or brand name',
-      'companyErr' => 'Enter your company or brand name.',
-      'sector' => 'Business sector',
-      'sectorPh' => 'e.g. restaurants, real estate, retail',
-      'sectorErr' => 'Enter your business sector.',
-      'name' => 'Your name',
-      'nameErr' => 'Enter your name.',
-      'next1' => 'Next: Services needed',
-      'hint' => 'Choose one or more services.',
-      'servicesErr' => 'Choose at least one service.',
-      'back' => 'Back',
-      'next2' => 'Next: Project details',
-      'details' => 'Tell us about your project and goals',
-      'detailsErr' => 'Add a short description of your project so we can prepare the right reply.',
-      'send' => 'Send request',
-      'doneP' => 'We\'ll review your project details and get back to you within one business day.',
+      'lead' => 'Tell us about your project, and we\'ll get back to you within one business day.',
     ),
     'caseStudy' => 
     array (
