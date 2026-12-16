@@ -16,11 +16,7 @@
       <figure class="we__b"><img src="{{ asset('assets/img/about/hulul-studio.png') }}" alt="{{ $T['why']['imgAlt'] }}" width="382" height="382" loading="lazy" decoding="async"></figure>
     </div>
   </div>
-  {{-- client testimonials as a looping reel; the services banner until there are testimonials --}}
-  @php($reel = Content::testimonials()->filter(fn ($t) => filled($t->quote))->values())
-  @if ($reel->isNotEmpty())
-  @include('front.blocks.reel', ['reel' => $reel])
-  @else
-  <figure class="wrap we__wide"><img src="{{ asset('assets/img/about/hulul-services-banner.webp') }}" alt="{{ $lang === 'ar' ? 'خدمات حلول: التسويق الرقمي، التصميم والهوية، المواقع والتطبيقات، الإنتاج الإعلامي، التسويق بالمؤثرين، التغطية الإعلامية، الإعلانات الخارجية، الطباعة، الإنتاج الصوتي، والدورات التدريبية' : 'Hulul services: digital marketing, graphic design and branding, websites and apps, media production, influencer marketing, media coverage, outdoor and indoor advertising, printing, audio production, and training courses' }}" width="2000" height="688" loading="lazy" decoding="async"></figure>
-  @endif
+  {{-- the about video, set from the dashboard (Home page > Content); the default one until a video is uploaded --}}
+  @php($aboutPoster = Front::fileUrl($home->about_poster))
+  <figure class="wrap we__wide"><video src="{{ Front::fileUrl($home->about_video) ?? Front::asset('assets/video/hulul-about.mp4') }}"@if ($aboutPoster) poster="{{ $aboutPoster }}"@endif muted playsinline loop preload="metadata" width="1920" height="660" aria-label="{{ $lang === 'ar' ? 'آراء عملاء حلول' : 'What our clients say about Hulul' }}" data-card-video></video></figure>
 </section>

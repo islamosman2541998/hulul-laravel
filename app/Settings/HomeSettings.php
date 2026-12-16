@@ -42,6 +42,12 @@ class HomeSettings extends Settings
     /** [['value' => 1256, 'prefix' => '+', 'suffix' => '', 'label' => [ar, en]], ...] */
     public array $numbers;
 
+    /** video under the about section (path on the public disk, or a full link); empty = the default video in public/assets/video */
+    public ?string $about_video;
+
+    /** image shown before the about video plays (optional) */
+    public ?string $about_poster;
+
     public static function group(): string
     {
         return 'home';

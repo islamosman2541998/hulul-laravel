@@ -33,6 +33,8 @@ class ManageHome extends SettingsBase
 
     protected static ?int $navigationSort = 2;
 
+    protected static array $media = ['about_video' => ['video/mp4', 'video/webm'], 'about_poster' => ['image/jpeg', 'image/png', 'image/webp']];
+
     /** sections that have their own heading texts */
     private const HEADED = ['services', 'work', 'clients', 'faq', 'testi', 'cta'];
 
@@ -69,6 +71,12 @@ class ManageHome extends SettingsBase
                     Section::make($s('work'))->columns(2)->schema([
                         TextInput::make('work_count')->label($t('count'))->helperText($t('featured_help'))->numeric()->minValue(1)->maxValue(30)->required(),
                     ]),
+                    Section::make($t('about_video'))->description($t('about_video_help'))->schema([
+                        Grid::make(['default' => 1, 'md' => 2])->schema([
+                            static::mediaField('about_video', $t('about_video_file'), self::$media['about_video'], 'settings/about'),
+                            static::mediaField('about_poster', $t('about_poster'), self::$media['about_poster'], 'settings/about'),
+                        ]),
+                    ]),
                     Grid::make(['default' => 1, 'md' => 2])->schema([
                         Section::make($s('faq'))->schema([
                             TextInput::make('faq_count')->label($t('count'))->numeric()->minValue(1)->maxValue(30)->required(),
@@ -103,6 +111,7 @@ class ManageHome extends SettingsBase
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
+        $data = parent::mutateFormDataBeforeSave($data);
         foreach (['sections', 'numbers'] as $k) {
             $data[$k] = array_values($data[$k] ?? []);
         }
