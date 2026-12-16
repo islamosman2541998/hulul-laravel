@@ -411,126 +411,32 @@
     else if (wa) wa.insertBefore(fc, $('.wa__row', wa));
     else { fc.classList.add('fcta--solo'); document.body.append(fc); }
 
-    /* rocket trail: while it flies a glowing gold streak, sparks and a little smoke stay behind it,
-       drawn on a screen-size canvas under the button, and fade out after it lands */
-    const trail = (() => {
-      const cv = document.createElement('canvas');
-      cv.className = 'fcta-trail';
-      cv.setAttribute('aria-hidden', 'true');
-      cv.hidden = true;
-      document.body.prepend(cv);
-      const g = cv.getContext('2d');
-      let parts = [];
-      let path = [];
-      let on = false;
-      let loop = 0;
-      let last = null;
-      let r0 = 20;
-      const TAIL = 380; /* ms of streak kept behind the button */
-      const MAX = 220;
-      const draw = (now) => {
-        g.setTransform(1, 0, 0, 1, 0, 0);
-        g.clearRect(0, 0, cv.width, cv.height);
-        const dpr = cv.width / window.innerWidth;
-        g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        path = path.filter((p) => now - p.t < TAIL);
-        parts = parts.filter((p) => now - p.t < p.life);
-        /* smoke first, under the glow */
-        g.globalCompositeOperation = 'source-over';
-        parts.forEach((p) => {
-          if (!p.smoke) return;
-          const k = (now - p.t) / p.life;
-          const dt = now - p.t;
-          const x = p.x + p.vx * dt;
-          const y = p.y + p.vy * dt;
-          const r = p.r * (1 + 1.8 * k);
-          const puff = g.createRadialGradient(x, y, 0, x, y, r);
-          puff.addColorStop(0, `rgba(196, 200, 232, ${0.2 * (1 - k)})`);
-          puff.addColorStop(1, 'rgba(196, 200, 232, 0)');
-          g.fillStyle = puff;
-          g.beginPath();
-          g.arc(x, y, r, 0, Math.PI * 2);
-          g.fill();
-        });
-        g.globalCompositeOperation = 'lighter';
-        /* the streak: wide soft glow, then a thin hot core, thinning out towards its end */
-        for (let pass = 0; pass < 2; pass += 1) {
-          for (let i = 1; i < path.length; i += 1) {
-            const a = path[i - 1];
-            const b = path[i];
-            const k = 1 - (now - b.t) / TAIL;
-            g.strokeStyle = pass ? `rgba(255, 236, 160, ${0.85 * k})` : `rgba(242, 191, 4, ${0.32 * k})`;
-            g.lineWidth = Math.max(0.5, (pass ? r0 * 0.32 : r0 * 1.1) * k);
-            g.lineCap = 'round';
-            g.beginPath();
-            g.moveTo(a.x, a.y);
-            g.lineTo(b.x, b.y);
-            g.stroke();
-          }
-        }
-        /* sparks: gold turning orange as they cool */
-        parts.forEach((p) => {
-          if (p.smoke) return;
-          const k = (now - p.t) / p.life;
-          const dt = now - p.t;
-          const r = p.r * (1 - k * 0.7);
-          const x = p.x + p.vx * dt;
-          const y = p.y + p.vy * dt;
-          const grd = g.createRadialGradient(x, y, 0, x, y, r);
-          grd.addColorStop(0, `hsla(${48 - 26 * k}, 100%, ${70 - 20 * k}%, ${1 - k})`);
-          grd.addColorStop(1, `hsla(${40 - 26 * k}, 100%, 50%, 0)`);
-          g.fillStyle = grd;
-          g.beginPath();
-          g.arc(x, y, r, 0, Math.PI * 2);
-          g.fill();
-        });
-        if (on || path.length || parts.length) { loop = requestAnimationFrame(draw); return; }
-        loop = 0;
-        cv.hidden = true;
-      };
-      return {
-        start(height) {
-          r0 = height / 2;
-          last = null;
-          path = [];
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          cv.width = Math.round(window.innerWidth * dpr);
-          cv.height = Math.round(window.innerHeight * dpr);
-          cv.hidden = false;
-          on = true;
-          if (!loop) loop = requestAnimationFrame(draw);
-        },
-        /* the button's centre this frame: sparks and smoke are left along the way it moved */
-        point(x, y, now) {
-          path.push({ x, y, t: now });
-          if (last) {
-            const mx = x - last.x;
-            const my = y - last.y;
-            const dist = Math.hypot(mx, my);
-            const n = Math.min(Math.round(dist / 5), 8);
-            const ux = dist ? mx / dist : 0;
-            const uy = dist ? my / dist : 0;
-            for (let i = 0; i < n && parts.length < MAX; i += 1) {
-              const f = Math.random();
-              const px = last.x + mx * f + (Math.random() - 0.5) * r0 * 0.6;
-              const py = last.y + my * f + (Math.random() - 0.5) * r0 * 0.6;
-              const kick = 0.04 + Math.random() * 0.08;
-              const side = (Math.random() - 0.5) * 0.08;
-              const smoke = Math.random() < 0.3;
-              parts.push({
-                x: px, y: py, t: now,
-                vx: -ux * kick - uy * side, vy: -uy * kick + ux * side + (smoke ? -0.015 : 0.02),
-                r: smoke ? r0 * (0.5 + Math.random() * 0.4) : r0 * (0.25 + Math.random() * 0.35),
-                life: smoke ? 700 + Math.random() * 400 : 380 + Math.random() * 320,
-                smoke,
-              });
-            }
-          }
-          last = { x, y };
-        },
-        stop() { on = false; last = null; },
-      };
-    })();
+    /* while it flies, a few faint copies follow a moment behind it on the same path (a light afterimage) */
+    const GAP = 55; /* ms between one copy and the next */
+    const ghosts = [0.3, 0.18, 0.1, 0.05].map((alpha) => {
+      const g = document.createElement('span');
+      g.className = 'pill fcta-ghost';
+      g.setAttribute('aria-hidden', 'true');
+      g.hidden = true;
+      g.dataset.alpha = alpha;
+      document.body.prepend(g);
+      return g;
+    });
+    let trace = [];
+    let ghostRaf = 0;
+    let flightEnd = Infinity;
+    const ghostTick = (now) => {
+      ghosts.forEach((g, i) => {
+        const at = now - (i + 1) * GAP;
+        let pos = null;
+        for (let j = trace.length - 1; j >= 0; j -= 1) { if (trace[j].t <= at) { pos = trace[j]; break; } }
+        g.style.opacity = pos ? g.dataset.alpha : '0';
+        if (pos) g.style.transform = pos.tr;
+      });
+      if (now - flightEnd < ghosts.length * GAP) { ghostRaf = requestAnimationFrame(ghostTick); return; }
+      ghostRaf = 0;
+      ghosts.forEach((g) => { g.hidden = true; });
+    };
 
     const AT = 40;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
@@ -570,9 +476,22 @@
         by = Math.max(Math.min(dy, 0) - H * 0.3, top);
       }
       const t0 = performance.now();
-      const dur = 1250;
+      const dur = 1700;
       fc.classList.add('is-flying');
-      trail.start(d.height);
+      /* the copies sit where the button is docked and take the same moves, a little later */
+      trace = [];
+      flightEnd = Infinity;
+      const ghostCss = getComputedStyle(fc);
+      ghosts.forEach((g) => {
+        g.textContent = fc.textContent;
+        Object.assign(g.style, {
+          left: `${d.left}px`, top: `${d.top}px`, width: `${d.width}px`, height: `${d.height}px`,
+          fontSize: ghostCss.fontSize, padding: ghostCss.padding, opacity: '0',
+        });
+        g.hidden = false;
+      });
+      cancelAnimationFrame(ghostRaf);
+      ghostRaf = requestAnimationFrame(ghostTick);
       const frame = (now) => {
         const k = Math.min((now - t0) / dur, 1);
         const e = ease(k);
@@ -587,11 +506,11 @@
         const lift = Math.sin(Math.PI * u);
         const sc = (1 + (s0 - 1) * v) * (1 + 0.1 * lift);
         fc.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${sc})`;
-        trail.point(dcx + x, dcy + y, now);
+        trace.push({ t: now, tr: fc.style.transform });
         if (k < 1) { raf = requestAnimationFrame(frame); return; }
+        flightEnd = now;
         fc.style.transform = '';
         fc.classList.remove('is-flying');
-        trail.stop();
         /* the trip down is the trip home played backwards: no bounce on landing */
         if (home) {
           fc.hidden = true;

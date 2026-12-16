@@ -491,11 +491,11 @@ html.locked { overflow: hidden; }
 /* inner pages: across from the WhatsApp mascot, at the same height, above back-to-top */
 .fcta--far { position: fixed; z-index: 55; right: 24px; bottom: 134px; }
 [dir="ltr"] .fcta--far { right: auto; left: 24px; }
-.fcta.is-flying { pointer-events: none; transition: none; box-shadow: 0 20px 44px rgba(3, 0, 24, .5), 0 0 34px rgba(242, 191, 4, .55); }
+.fcta.is-flying { pointer-events: none; transition: none; opacity: .82; box-shadow: 0 20px 44px rgba(3, 0, 24, .5), 0 0 34px rgba(242, 191, 4, .55); }
+/* faint copies that follow the flying button (main.js): same pill, see-through and a little soft */
+.fcta-ghost { position: fixed; z-index: 54; margin: 0; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; pointer-events: none; transition: none; filter: blur(1.5px); will-change: transform, opacity; }
+.fcta-ghost[hidden] { display: none; }
 html.fcta-on [data-fly] { visibility: hidden; }
-/* the rocket trail left behind the flying button (drawn by main.js), under the button and above the page */
-.fcta-trail { position: fixed; inset: 0; z-index: 54; width: 100%; height: 100%; pointer-events: none; }
-.fcta-trail[hidden] { display: none; }
 .wa__menu { background: var(--text); color: var(--bg); padding: 14px; min-width: 210px; border-radius: 12px; display: grid; gap: 6px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
 .wa__menu p { margin: 0 0 4px; font-size: .88rem; color: #57537C; font-weight: 400; }
 .wa__menu a { padding: 10px 12px; border-radius: 8px; background: #EEF0F6; font-weight: 700; transition: background-color .2s; }
