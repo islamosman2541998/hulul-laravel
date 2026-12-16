@@ -983,6 +983,56 @@ a.bcat:hover { color: var(--gold); }
 .clients--bare { padding-block: clamp(36px, 5vw, 64px); }
 .sec + .clients--bare { padding-top: 0; }
 
+/* testimonials reel (about section): cards come in, stay, and give way to the next ones; same size as the banner it replaces */
+.reel { --slots: 3; --dur: 5000ms; position: relative; display: grid; grid-template-columns: minmax(190px, .8fr) 3fr; gap: clamp(20px, 2.6vw, 40px); align-items: center; aspect-ratio: 2000 / 688; min-height: 340px; padding: clamp(22px, 2.6vw, 40px); overflow: hidden; isolation: isolate; border: 1px solid var(--line); border-radius: var(--r); background: radial-gradient(60% 90% at 8% 0%, rgba(84, 224, 197, .12), transparent 60%), radial-gradient(50% 80% at 100% 100%, rgba(242, 191, 4, .1), transparent 60%), linear-gradient(135deg, #140A63, #0A0340); }
+.reel::before { content: ""; position: absolute; inset: 0; z-index: -1; background-image: radial-gradient(rgba(248, 250, 252, .07) 1px, transparent 1px); background-size: 22px 22px; -webkit-mask-image: linear-gradient(to bottom, #000, transparent 85%); mask-image: linear-gradient(to bottom, #000, transparent 85%); }
+.reel__side { display: grid; gap: 10px; align-content: center; }
+.reel__mark { color: var(--gold); font-size: clamp(2.4rem, 3.4vw, 3.6rem); line-height: 1; }
+.reel__mark .i { width: 1em; height: 1em; }
+.reel__eyebrow { margin: 0; color: var(--mint); font-size: .85rem; font-weight: 700; }
+[lang="en"] .reel__eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; }
+.reel__title { margin: 0; font-size: clamp(1.2rem, .8rem + 1vw, 1.75rem); font-weight: 700; line-height: 1.35; }
+[lang="en"] .reel__title { text-transform: uppercase; font-size: clamp(1.05rem, .7rem + .9vw, 1.5rem); line-height: 1.2; }
+.reel__bar { display: block; width: 100%; max-width: 160px; height: 3px; margin-top: 8px; border-radius: 3px; background: rgba(248, 250, 252, .14); overflow: hidden; }
+.reel__bar span { display: block; width: 100%; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: right; }
+[dir="ltr"] .reel__bar span { transform-origin: left; }
+.reel.is-playing .reel__bar span { animation: reelBar var(--dur) linear; }
+@keyframes reelBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.reel__stage { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(var(--slots), minmax(0, 1fr)); gap: clamp(14px, 1.6vw, 22px); align-self: stretch; align-items: center; }
+.reel__card { grid-row: 1; grid-column: 1; position: relative; display: flex; flex-direction: column; gap: 12px; height: 100%; max-height: 100%; min-width: 0; padding: clamp(16px, 1.6vw, 24px); overflow: hidden; border: 1px solid rgba(248, 250, 252, .14); border-radius: 16px; background: linear-gradient(160deg, rgba(248, 250, 252, .09), rgba(248, 250, 252, .025)); box-shadow: 0 18px 40px rgba(3, 0, 24, .35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); opacity: 0; visibility: hidden; transform: translateY(34px) scale(.96); filter: blur(6px); transition: opacity .7s var(--ease), transform .9s var(--ease), filter .7s var(--ease), visibility 0s .9s; transition-delay: calc(var(--k, 0) * 140ms); }
+.reel__card::before { content: ""; position: absolute; inset-inline-start: 0; top: 0; width: 0; height: 3px; background: var(--gold); transition: width 1.4s var(--ease) .5s; }
+.reel__card.is-on { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity .7s var(--ease), transform .9s var(--ease), filter .7s var(--ease), visibility 0s; transition-delay: calc(var(--k, 0) * 140ms); }
+.reel__card.is-on::before { width: 56px; }
+.reel__card.is-off { opacity: 0; visibility: hidden; transform: translateY(-26px) scale(.98); filter: blur(4px); transition: opacity .5s ease-in, transform .6s ease-in, filter .5s ease-in, visibility 0s .6s; transition-delay: calc(var(--k, 0) * 90ms); }
+.reel__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
+.reel__logo { width: 76px; height: 42px; border-radius: 10px; border: 1px solid var(--line); background: rgba(248, 250, 252, .04); display: grid; place-items: center; padding: 6px 9px; }
+.reel__logo img { max-width: 100%; max-height: 100%; object-fit: contain; filter: brightness(0) invert(1); opacity: .9; }
+.reel__logo.is-color img { filter: none; opacity: 1; }
+.reel__q { margin-inline-start: auto; color: var(--gold); font-size: 1.7rem; line-height: 1; }
+.reel__q .i { width: 1em; height: 1em; }
+.reel__text { flex: 1; margin: 0; font-size: clamp(.9rem, .8rem + .25vw, 1.02rem); line-height: 1.75; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.reel__who { display: grid; gap: 2px; margin: 0; padding-top: 12px; border-top: 1px solid var(--line); line-height: 1.4; }
+.reel__who strong { font-weight: 700; font-size: .98rem; }
+.reel__who span { color: var(--dim); font-size: .8rem; }
+[lang="en"] .reel__who span { text-transform: uppercase; letter-spacing: .1em; font-size: .66rem; }
+@media (max-width: 1199px) { .reel__text { -webkit-line-clamp: 3; } }
+@media (max-width: 999px) {
+  .reel { --slots: 2; grid-template-columns: minmax(0, 1fr); aspect-ratio: auto; min-height: 0; align-items: start; }
+  .reel__side { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 16px; row-gap: 4px; }
+  .reel__mark { grid-row: span 3; font-size: 2.6rem; }
+  .reel__stage { height: 270px; }
+  .reel__text { -webkit-line-clamp: 4; }
+}
+@media (max-width: 640px) {
+  .reel { --slots: 1; padding: 20px 18px; }
+  .reel__stage { height: 260px; }
+  .reel__mark { font-size: 2.1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel__card, .reel__card.is-on, .reel__card.is-off { transform: none; filter: none; transition: opacity .6s, visibility 0s; }
+  .reel.is-playing .reel__bar span { animation: none; transform: none; }
+}
+
 /* services page: plain cards (same card as the slider), 3 per row on laptops, 2 below */
 .svcards { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(40px, 4vw, 60px) clamp(22px, 2.4vw, 36px); }
 .svcard { min-width: 0; }

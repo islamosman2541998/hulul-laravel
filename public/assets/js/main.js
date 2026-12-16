@@ -514,6 +514,61 @@
     window.addEventListener('scroll', update, { passive: true });
   }
 
+  /* testimonials reel: groups of cards (3 / 2 / 1 by screen) come in one after another, stay,
+     then leave for the next group, on a loop; pauses on hover and off screen */
+  $$('[data-reel]').forEach((reel) => {
+    const cards = $$('.reel__card', reel);
+    if (!cards.length) return;
+    const DUR = 5000;
+    let g = -1;
+    let timer = 0;
+    let live = false;
+    let hover = false;
+    const slots = () => Math.max(1, parseInt(getComputedStyle(reel).getPropertyValue('--slots'), 10) || 1);
+    const groups = () => Math.ceil(cards.length / slots());
+    const play = () => { reel.classList.remove('is-playing'); void reel.offsetWidth; reel.classList.add('is-playing'); };
+    const show = (next) => {
+      const n = slots();
+      const leaving = cards.filter((c) => c.classList.contains('is-on'));
+      leaving.forEach((c) => { c.classList.remove('is-on'); c.classList.add('is-off'); });
+      const enter = () => {
+        leaving.forEach((c) => c.classList.remove('is-off'));
+        cards.forEach((c, i) => {
+          const on = Math.floor(i / n) === next;
+          /* every card keeps its own column, so the waiting ones never add extra columns */
+          c.style.setProperty('--k', i % n);
+          c.style.gridColumn = String((i % n) + 1);
+          if (on) c.classList.add('is-on');
+          c.setAttribute('aria-hidden', String(!on));
+        });
+        g = next;
+        play();
+      };
+      if (leaving.length && !rm) setTimeout(enter, 750); else enter();
+    };
+    const stop = () => { clearInterval(timer); timer = 0; reel.classList.remove('is-playing'); };
+    const start = () => {
+      stop();
+      if (!live || hover || document.hidden) return;
+      if (g < 0) show(0); else play();
+      timer = setInterval(() => show((g + 1) % groups()), DUR);
+    };
+    reel.style.setProperty('--dur', `${DUR}ms`);
+    reel.addEventListener('mouseenter', () => { hover = true; stop(); });
+    reel.addEventListener('mouseleave', () => { hover = false; start(); });
+    document.addEventListener('visibilitychange', start);
+    new IntersectionObserver(([e]) => { live = e.isIntersecting; start(); }, { threshold: 0.25 }).observe(reel);
+    /* the number of cards per group changes with the screen: start again from the first group */
+    let per = slots();
+    window.addEventListener('resize', () => {
+      if (slots() === per) return;
+      per = slots();
+      cards.forEach((c) => c.classList.remove('is-on', 'is-off'));
+      g = -1;
+      start();
+    }, { passive: true });
+  });
+
   /* services: laptops show a list + the preview of the service under the pointer;
      below 1024px the previews are a two-card slider (autoplay, drag/swipe, arrows, dots) */
   $$('[data-svx]').forEach((root) => {
