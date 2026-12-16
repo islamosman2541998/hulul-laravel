@@ -1,18 +1,10 @@
 @php($K = $T['contact'])
 @php($F = $T['form'])
-{{-- the start-project page reuses this exact form, posting to its own route --}}
+{{-- the start-project page reuses this exact form, posting to its own route.
+     The form comes first, so on phones it shows right under the hero; on laptops the text stays in the first column --}}
 @php($id = $formId ?? 'cf')
 <section class="contact sec" id="contact" aria-labelledby="contact-h">
-  <div class="wrap split">
-    <div class="split__aside">
-      <p class="eyebrow">{{ $V['eyebrows']['contact'] }}</p>
-      <h2 class="h2" id="contact-h">{{ $K['h2'] }}</h2>
-      <p>{{ $K['p'] }}</p>
-      <div class="branches">
-        @foreach ($site['branches'] as $b)<div class="branch"><h3>{{ $b['name'][$lang] }}</h3><p>{{ $b['address'][$lang] }}</p>
-          <ul><li>@foreach ($b['phones'] as $p)@if (! $loop->first)<span aria-hidden="true"> / </span>@endif<a href="{{ $p['href'] }}" dir="ltr">{{ $p['label'] }}</a>@endforeach</li><li><a href="mailto:{{ $b['email'] }}">{{ $b['email'] }}</a></li><li><a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $K['wa'] }}</a></li></ul></div>@endforeach
-      </div>
-    </div>
+  <div class="wrap split split--form">
     <form class="form" action="{{ $formAction ?? route($lang.'.contact.submit') }}" method="post" novalidate data-form data-form-name="{{ $formName ?? 'contact' }}" data-error="{{ __('front_forms.send_error') }}">
       @csrf
       <div class="form__trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -32,5 +24,14 @@
       <button class="pill pill--gold" type="submit">{{ $F['send'] }}</button>
       <div class="done" hidden tabindex="-1" data-done><strong>{{ $F['doneT'] }}</strong><p>{{ $F['doneP'] }}</p></div>
     </form>
+    <div class="split__aside">
+      <p class="eyebrow">{{ $V['eyebrows']['contact'] }}</p>
+      <h2 class="h2" id="contact-h">{{ $K['h2'] }}</h2>
+      <p>{{ $K['p'] }}</p>
+      <div class="branches">
+        @foreach ($site['branches'] as $b)<div class="branch"><h3>{{ $b['name'][$lang] }}</h3><p>{{ $b['address'][$lang] }}</p>
+          <ul><li>@foreach ($b['phones'] as $p)@if (! $loop->first)<span aria-hidden="true"> / </span>@endif<a href="{{ $p['href'] }}" dir="ltr">{{ $p['label'] }}</a>@endforeach</li><li><a href="mailto:{{ $b['email'] }}">{{ $b['email'] }}</a></li><li><a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $K['wa'] }}</a></li></ul></div>@endforeach
+      </div>
+    </div>
   </div>
 </section>
