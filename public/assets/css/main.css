@@ -223,8 +223,10 @@ html.locked { overflow: hidden; }
 .we__title { display: grid; font-size: clamp(3.6rem, 1.5rem + 7vw, 8.4rem); line-height: 1; margin-bottom: 30px; }
 .we__title .outline { -webkit-text-stroke-width: 2px; }
 .we__title .solid { color: var(--gold); }
-/* Arabic: "حلول" set to the width of "نحن" above it, so both words start and end together */
-[lang="ar"] .we__title .solid { font-size: .745em; line-height: 1.12; }
+/* Arabic: a step: "نحن" on the first line, "حلول" on the next starting where "نحن" ends */
+[lang="ar"] .we__title { grid-template-columns: auto auto; justify-content: start; font-size: clamp(3rem, 1.2rem + 6.4vw, 8rem); }
+[lang="ar"] .we__title .outline { grid-column: 1; grid-row: 1; }
+[lang="ar"] .we__title .solid { grid-column: 2; grid-row: 2; line-height: 1.12; }
 .we__lead { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); font-weight: 400; line-height: 1.5; color: var(--text); }
 .we__text > p:not(.we__lead) { color: var(--muted); max-width: 58ch; }
 .we__text .tlink { margin-top: 12px; }

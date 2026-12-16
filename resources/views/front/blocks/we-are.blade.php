@@ -1,7 +1,9 @@
 <section class="we sec" id="about">
   <div class="wrap we__grid">
     <div class="we__text">
-      <h2 class="we__title"><span class="outline">{{ $V['weAre'] }}</span><span class="solid">{{ $V['brand'] }}</span></h2>
+      {{-- Arabic: both words stretched with kashida, "حلول" stepping down from where "نحن" ends --}}
+      @php($kashida = fn (string $w) => $lang === 'ar' ? strtr($w, ['نحن' => 'نحــن', 'حلول' => 'حلــول']) : $w)
+      <h2 class="we__title"@if ($lang === 'ar') aria-label="{{ $V['weAre'] }} {{ $V['brand'] }}"@endif><span class="outline"@if ($lang === 'ar') aria-hidden="true"@endif>{{ $kashida($V['weAre']) }}</span><span class="solid"@if ($lang === 'ar') aria-hidden="true"@endif>{{ $kashida($V['brand']) }}</span></h2>
       <p class="we__lead">{{ $T['about']['h2'] }}</p>
       <p>{{ $T['about']['p1'] }}</p>
       @if ($withCta ?? true)<a class="tlink" href="{{ Front::url('about') }}">{{ $T['about']['cta'] }}</a>@endif
