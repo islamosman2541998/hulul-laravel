@@ -339,7 +339,7 @@ html.locked { overflow: hidden; }
 .lgrid li:hover img { opacity: 1; transform: scale(1.06); }
 /* entrance: each logo comes in from its own side (left, top, right, bottom, or a small zoom) in a 5-step cycle,
    so with 8 per row neighbours never come from the same side; one after another */
-.js .lgrid li { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(var(--fs, .92)); filter: blur(5px); transition: opacity .7s var(--ease), transform .9s cubic-bezier(.2, .9, .25, 1.12), filter .7s var(--ease); transition-delay: calc(min(var(--i), 40) * 38ms); }
+.js .lgrid li { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(var(--fs, .92)); filter: blur(5px); transition: opacity 1.1s var(--ease), transform 1.5s cubic-bezier(.2, .9, .25, 1.12), filter 1.1s var(--ease); transition-delay: calc(min(var(--i), 40) * 70ms); }
 .js .lgrid li:nth-child(5n+1) { --fx: -46px; }
 .js .lgrid li:nth-child(5n+2) { --fy: -40px; }
 .js .lgrid li:nth-child(5n+3) { --fx: 46px; }
