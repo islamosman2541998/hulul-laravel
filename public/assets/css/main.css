@@ -727,6 +727,8 @@ a.bcat:hover { color: var(--gold); }
 /* ---------- work cards: covers by type (spec 4.3) ---------- */
 .wcard { position: relative; }
 .wcard__media .wcard__fill { filter: blur(22px) brightness(.6) !important; transform: scale(1.25) !important; }
+/* video covers play in full colour all the time (no hover needed, phones have none); image covers keep the grey-until-hover look */
+.wcard__media video, .wcard__btn:hover .wcard__media video, .wcard--video_embed .wcard__media img, .wcard__media .wcard__embed { filter: none; }
 .wcard__media .wcard__fit { object-fit: contain; }
 .wcard__logo { position: absolute; inset: 0; display: grid; place-items: center; transition: filter .6s; }
 .wcard__logo img { position: static !important; width: 56% !important; height: auto !important; max-height: 45%; object-fit: contain !important; }
