@@ -578,7 +578,7 @@ return [
         'testi_interval' => 'Time between testimonials',
         'seconds' => 'seconds',
         'clients_speed' => 'Logo strip speed',
-        'clients_speed_help' => 'Seconds for one full loop. Lower = faster.',
+        'clients_speed_help' => 'Seconds for every 10 logos to pass, so the pace stays the same however many there are. Lower = faster.',
         'about_video' => 'About section video',
         'about_video_help' => 'Shown full width under the About section on the home page and the About page; plays by itself, muted, on a loop. Best size 1920×660 px (MP4). Leave empty to show the default video.',
         'about_video_file' => 'Video file',

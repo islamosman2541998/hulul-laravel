@@ -2,8 +2,12 @@
   $all = Content::partners();
   $rows = [$all->whereIn('marquee_row', ['both', '1'])->values()->all()];
   if ($home->clients_second_row) {
-      $rows[] = array_reverse($all->whereIn('marquee_row', ['both', '2'])->values()->all());
+      // the same logos as the first row run backwards; a row of its own keeps its order
+      $second = $all->whereIn('marquee_row', ['both', '2'])->values()->all();
+      $rows[] = $all->contains('marquee_row', '2') ? $second : array_reverse($second);
   }
+  // the speed setting is seconds per 10 logos, so the strip moves at the same pace however many there are
+  $pace = max(1, (int) $home->clients_speed) / 10;
   $rows = array_values(array_filter($rows));
 @endphp
 @if ($rows)
@@ -16,10 +20,10 @@
 {{-- home: the logo rows alone --}}
 <section class="clients clients--bare" aria-label="{{ $T['clients']['h2'] }}">
 @endif
-  <div class="marquees" style="--speed: {{ max(5, (int) $home->clients_speed) }}s">
+  <div class="marquees">
     {{-- a row = the logos twice (wide enough for large screens), then the same set again for the seamless loop --}}
     @foreach ($rows as $r => $row)
-    <div class="marquee{{ $r ? ' marquee--rev' : '' }}">
+    <div class="marquee{{ $r ? ' marquee--rev' : '' }}" style="--speed: {{ round(max(5, $pace * count($row)), 1) }}s">
       <div class="marquee__track">
         @foreach ([$r > 0, true] as $u => $hideAll)
         <ul class="logos"@if ($u === 1 || $r) aria-hidden="true"@endif>@foreach (array_merge($row, $row) as $k => $p)@php($hidden = $hideAll || $k >= count($row))<li{!! $p->keep_color ? ' class="is-color"' : '' !!}@if ($hidden) aria-hidden="true"@endif>@if ($p->url)<a href="{{ $p->url }}" target="_blank" rel="noopener"@if ($hidden) tabindex="-1"@endif>@endif@if ($logo = Front::partnerLogo($p->getFirstMedia('logo')))<img src="{{ $logo }}" alt="{{ $hidden ? '' : $p->name }}" loading="lazy" decoding="async">@endif@if ($p->url)</a>@endif</li>@endforeach</ul>
