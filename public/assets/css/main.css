@@ -331,16 +331,17 @@ html.locked { overflow: hidden; }
 .logos img { max-height: 44px; max-width: 72%; object-fit: contain; filter: brightness(0) invert(1); opacity: .85; transition: opacity .25s; }
 .logos li.is-color img { filter: none; opacity: 1; }
 /* partner logos as a fixed grid (dashboard option): large white logos, no cards; they fade in one after another */
-.lgrid { --lh: clamp(64px, 7.4vw, 112px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(30px, 4vw, 60px) clamp(22px, 3.4vw, 56px); margin: 0; padding: 0; list-style: none; }
+.lgrid { --lh: clamp(40px, 4.2vw, 62px); display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(24px, 2.8vw, 42px) clamp(18px, 2.2vw, 34px); margin: 0; padding: 0; list-style: none; }
 .lgrid li { display: grid; place-items: center; height: var(--lh); min-width: 0; }
 .lgrid a { display: grid; place-items: center; width: 100%; height: 100%; }
-.lgrid img { width: auto; height: auto; max-width: min(100%, 220px); max-height: var(--lh); object-fit: contain; filter: brightness(0) invert(1); opacity: .9; transition: opacity .3s, transform .4s var(--ease); }
+.lgrid img { width: auto; height: auto; max-width: min(100%, 130px); max-height: var(--lh); object-fit: contain; filter: brightness(0) invert(1); opacity: .9; transition: opacity .3s, transform .4s var(--ease); }
 .lgrid li.is-color img { filter: none; opacity: 1; }
 .lgrid li:hover img { opacity: 1; transform: scale(1.06); }
 .js .lgrid li { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(min(var(--i), 24) * 45ms); }
 .js .lgrid.is-in li { opacity: 1; transform: none; }
-@media (max-width: 999px) { .lgrid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .lgrid { --lh: 54px; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 18px; } }
+@media (max-width: 1199px) { .lgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+@media (max-width: 999px) { .lgrid { --lh: 46px; grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .lgrid { --lh: 40px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 14px; } }
 @media (prefers-reduced-motion: reduce) { .js .lgrid li { opacity: 1; transform: none; transition: none; } }
 .logos li:hover img { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
