@@ -37,15 +37,13 @@ class PartnersSeederTest extends TestCase
         $this->assertCount(count($names), $partners);
         $this->assertSame(array_map(fn ($n) => "Partner {$n}", $names), $partners->pluck('name')->all());
         $this->assertSame(['Partner 1', 'Partner 1-1'], $partners->take(2)->pluck('name')->all());
-        $this->assertTrue($partners->every(fn (Partner $p) => $p->is_active && $p->getFirstMedia('logo')));
-        // white, except the logos that would turn into a blank white shape
-        $this->assertSame(['Partner 1-3', 'Partner 10', 'Partner 40', 'Partner 67', 'Partner 69'], $partners->where('keep_color', true)->pluck('name')->values()->all());
+        $this->assertTrue($partners->every(fn (Partner $p) => ! $p->keep_color && $p->is_active && $p->getFirstMedia('logo')));
         $this->assertSame(['1', '2'], $partners->pluck('marquee_row')->unique()->sort()->values()->all());
         $this->assertTrue(app(HomeSettings::class)->clients_second_row);
 
         // the home page shows both rows, the logos white (no "is-color"), the first logo first
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertSame(5 * 4, substr_count($html, '<li class="is-color"'));
+        $this->assertStringNotContainsString('<li class="is-color"', $html);
         $this->assertSame(2, substr_count($html, 'class="marquee'.'"') + substr_count($html, 'class="marquee marquee--rev"'));
     }
 }
