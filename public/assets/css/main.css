@@ -337,12 +337,19 @@ html.locked { overflow: hidden; }
 .lgrid img { width: auto; height: auto; max-width: min(100%, 130px); max-height: var(--lh); object-fit: contain; filter: brightness(0) invert(1); opacity: .9; transition: opacity .3s, transform .4s var(--ease); }
 .lgrid li.is-color img { filter: none; opacity: 1; }
 .lgrid li:hover img { opacity: 1; transform: scale(1.06); }
-.js .lgrid li { opacity: 0; transform: translateY(16px); transition: opacity .6s var(--ease), transform .6s var(--ease); transition-delay: calc(min(var(--i), 24) * 45ms); }
-.js .lgrid.is-in li { opacity: 1; transform: none; }
+/* entrance: each logo comes in from its own side (left, top, right, bottom, or a small zoom) in a 5-step cycle,
+   so with 8 per row neighbours never come from the same side; one after another */
+.js .lgrid li { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(var(--fs, .92)); filter: blur(5px); transition: opacity .7s var(--ease), transform .9s cubic-bezier(.2, .9, .25, 1.12), filter .7s var(--ease); transition-delay: calc(min(var(--i), 40) * 38ms); }
+.js .lgrid li:nth-child(5n+1) { --fx: -46px; }
+.js .lgrid li:nth-child(5n+2) { --fy: -40px; }
+.js .lgrid li:nth-child(5n+3) { --fx: 46px; }
+.js .lgrid li:nth-child(5n+4) { --fy: 40px; }
+.js .lgrid li:nth-child(5n+5) { --fs: .55; }
+.js .lgrid.is-in li { opacity: 1; transform: none; filter: none; }
 @media (max-width: 1199px) { .lgrid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (max-width: 999px) { .lgrid { --lh: 46px; grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .lgrid { --lh: 40px; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 14px; } }
-@media (prefers-reduced-motion: reduce) { .js .lgrid li { opacity: 1; transform: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .js .lgrid li { opacity: 1; transform: none; filter: none; transition: none; } }
 .logos li:hover img { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .marquee { overflow-x: auto; scrollbar-width: none; }

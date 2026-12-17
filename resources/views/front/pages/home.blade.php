@@ -50,7 +50,7 @@
     @case('about') @include('front.blocks.we-are') @break
     @case('services') @include('front.blocks.services', ['services' => Content::homeServices()]) @break
     @case('work') @include('front.blocks.work') @break
-    @case('clients') @include('front.blocks.clients', ['heading' => false]) @break
+    @case('clients') @include('front.blocks.clients', ['withText' => false]) @break
     @case('faq') @if (Content::faqs()->isNotEmpty()) @include('front.blocks.faq') @endif @break
     @case('testi') @include('front.blocks.testi') @break
     @case('cta') @include('front.blocks.cta') @break

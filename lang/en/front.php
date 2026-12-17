@@ -126,7 +126,7 @@ return array (
     ),
     'clients' => 
     array (
-      'h2' => 'Brands that left their mark.',
+      'h2' => 'Partners in success.',
       'p' => 'We\'re proud of the trust of the brands that chose Hulul to be part of their journey.',
       'slot' => 'Client logo',
     ),

@@ -17,7 +17,7 @@
 @if ($heading ?? true)
 <section class="clients sec" aria-labelledby="clients-h">
   <div class="wrap">
-    <div class="head head--center"><p class="eyebrow">{{ $V['eyebrows']['clients'] }}</p><h2 class="h2" id="clients-h">{{ $T['clients']['h2'] }}</h2><p>{{ $T['clients']['p'] }}</p></div>
+    <div class="head head--center"><p class="eyebrow">{{ $V['eyebrows']['clients'] }}</p><h2 class="h2" id="clients-h">{{ $T['clients']['h2'] }}</h2>@if ($withText ?? true)<p>{{ $T['clients']['p'] }}</p>@endif</div>
   </div>
 @else
 {{-- home: the logo rows alone --}}
