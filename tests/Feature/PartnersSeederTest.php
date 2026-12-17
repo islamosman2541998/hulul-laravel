@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Partner;
 use App\Settings\HomeSettings;
 use Database\Seeders\PartnersSeeder;
+use Database\Seeders\RemoveBrokenPartnersSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -36,7 +37,8 @@ class PartnersSeederTest extends TestCase
         $partners = Partner::query()->ordered()->get();
         $this->assertCount(count($names), $partners);
         $this->assertSame(array_map(fn ($n) => "Partner {$n}", $names), $partners->pluck('name')->all());
-        $this->assertSame(['Partner 1', 'Partner 1-1'], $partners->take(2)->pluck('name')->all());
+        $this->assertSame(['Partner 1', 'Partner 1-1', 'Partner 1-2', 'Partner 1-4'], $partners->take(4)->pluck('name')->all());
+        $this->assertCount(84, $partners);
         $this->assertTrue($partners->every(fn (Partner $p) => ! $p->keep_color && $p->is_active && $p->getFirstMedia('logo')));
         $this->assertSame(['1', '2'], $partners->pluck('marquee_row')->unique()->sort()->values()->all());
         $this->assertTrue(app(HomeSettings::class)->clients_second_row);
@@ -45,5 +47,23 @@ class PartnersSeederTest extends TestCase
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringNotContainsString('<li class="is-color"', $html);
         $this->assertSame(2, substr_count($html, 'class="marquee'.'"') + substr_count($html, 'class="marquee marquee--rev"'));
+    }
+
+    public function test_the_broken_logos_are_removed_from_an_existing_set(): void
+    {
+        Storage::fake('public');
+        $keep = Partner::create(['name' => 'Partner 2', 'sort_order' => 1]);
+        $keep->addMedia(UploadedFile::fake()->image('2.webp'))->toMediaCollection('logo');
+        foreach (RemoveBrokenPartnersSeeder::FILES as $i => $file) {
+            // renamed in the dashboard: still found by its logo file
+            $p = Partner::create(['name' => "Renamed {$i}", 'url' => 'https://example.com', 'sort_order' => $i + 2]);
+            $p->addMedia(UploadedFile::fake()->image($file))->toMediaCollection('logo');
+        }
+
+        $this->seed(RemoveBrokenPartnersSeeder::class);
+        $this->seed(RemoveBrokenPartnersSeeder::class);
+
+        $this->assertSame(['Partner 2'], Partner::withTrashed()->pluck('name')->all());
+        $this->assertNotNull($keep->fresh()->getFirstMedia('logo'));
     }
 }
