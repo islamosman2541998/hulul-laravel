@@ -11,6 +11,7 @@ use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
@@ -86,8 +87,16 @@ class ManageHome extends SettingsBase
                             TextInput::make('testi_interval')->label($t('testi_interval'))->numeric()->minValue(2)->maxValue(20)->suffix($t('seconds'))->required(),
                         ]),
                         Section::make($s('clients'))->schema([
-                            TextInput::make('clients_speed')->label($t('clients_speed'))->helperText($t('clients_speed_help'))->numeric()->minValue(10)->maxValue(200)->suffix($t('seconds'))->required(),
-                            Toggle::make('clients_second_row')->label($t('clients_second_row')),
+                            ToggleButtons::make('clients_layout')->label($t('clients_layout'))->inline()->required()->live()
+                                ->options(['marquee' => $t('layout_marquee'), 'grid' => $t('layout_grid')])
+                                ->icons(['marquee' => Heroicon::OutlinedArrowsRightLeft, 'grid' => Heroicon::OutlinedSquares2x2]),
+                            TextInput::make('clients_grid_count')->label($t('clients_grid_count'))->helperText($t('clients_grid_count_help'))
+                                ->numeric()->integer()->minValue(1)->maxValue(500)->required()
+                                ->dehydratedWhenHidden()->visible(fn (Get $get) => $get('clients_layout') === 'grid'),
+                            TextInput::make('clients_speed')->label($t('clients_speed'))->helperText($t('clients_speed_help'))->numeric()->minValue(10)->maxValue(200)->suffix($t('seconds'))->required()
+                                ->dehydratedWhenHidden()->visible(fn (Get $get) => $get('clients_layout') !== 'grid'),
+                            Toggle::make('clients_second_row')->label($t('clients_second_row'))
+                                ->dehydratedWhenHidden()->visible(fn (Get $get) => $get('clients_layout') !== 'grid'),
                         ]),
                     ]),
                 ]),
@@ -115,7 +124,7 @@ class ManageHome extends SettingsBase
         foreach (['sections', 'numbers'] as $k) {
             $data[$k] = array_values($data[$k] ?? []);
         }
-        foreach (['services_count', 'work_count', 'faq_count', 'testi_count', 'testi_interval', 'clients_speed'] as $k) {
+        foreach (['services_count', 'work_count', 'faq_count', 'testi_count', 'testi_interval', 'clients_speed', 'clients_grid_count'] as $k) {
             $data[$k] = (int) $data[$k];
         }
         foreach ($data['numbers'] as &$n) {

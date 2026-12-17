@@ -39,6 +39,12 @@ class HomeSettings extends Settings
 
     public bool $clients_second_row;
 
+    /** how the partner logos show: 'marquee' (moving strip) or 'grid' (fixed grid) */
+    public string $clients_layout;
+
+    /** grid: how many logos, the first ones in the partners' order */
+    public int $clients_grid_count;
+
     /** [['value' => 1256, 'prefix' => '+', 'suffix' => '', 'label' => [ar, en]], ...] */
     public array $numbers;
 

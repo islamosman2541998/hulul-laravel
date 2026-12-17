@@ -179,6 +179,12 @@
     render();
   });
 
+  /* partner logos grid: the logos fade in one after another when it comes on screen */
+  $$('[data-lgrid]').forEach((grid) => {
+    const gio = new IntersectionObserver(([e]) => { if (e.isIntersecting) { grid.classList.add('is-in'); gio.disconnect(); } }, { threshold: 0.12 });
+    gio.observe(grid);
+  });
+
   /* card videos play while on screen */
   const vids = $$('[data-card-video], [data-card-embed]');
   if (vids.length) {
