@@ -254,6 +254,10 @@ html.locked { overflow: hidden; }
 .we__wide img { aspect-ratio: 2000 / 688; border-radius: 4px; }
 /* the about video (set from the dashboard): same size as the banner it replaced, a dark box until the first frame shows */
 .we__wide video { display: block; width: 100%; height: auto; aspect-ratio: 1920 / 660; object-fit: cover; border-radius: 4px; background: #0A0340; }
+/* the about banner as an image (one per language): its own proportions, in colour (the teal quotes), lifts a little on hover */
+.we__wide--img a { display: block; overflow: hidden; border-radius: 4px; }
+.we__wide.we__wide--img img, .we__wide.we__wide--img:hover img { display: block; width: 100%; height: auto; aspect-ratio: 2000 / 866; object-fit: cover; filter: none; }
+.we__wide--img a:hover img { transform: scale(1.015); }
 
 /* ---------- services (staggered cards) ---------- */
 .svcs__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }

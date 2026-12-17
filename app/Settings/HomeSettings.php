@@ -54,6 +54,14 @@ class HomeSettings extends Settings
     /** image shown before the about video plays (optional) */
     public ?string $about_poster;
 
+    /** what shows under the about section: 'image' (one per language) or 'video' */
+    public string $about_media;
+
+    /** the about banner image for each language (empty = the default one in public/assets/img/about) */
+    public ?string $about_image_ar;
+
+    public ?string $about_image_en;
+
     public static function group(): string
     {
         return 'home';

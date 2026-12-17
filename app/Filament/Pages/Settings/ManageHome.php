@@ -34,7 +34,12 @@ class ManageHome extends SettingsBase
 
     protected static ?int $navigationSort = 2;
 
-    protected static array $media = ['about_video' => ['video/mp4', 'video/webm'], 'about_poster' => ['image/jpeg', 'image/png', 'image/webp']];
+    protected static array $media = [
+        'about_video' => ['video/mp4', 'video/webm'],
+        'about_poster' => ['image/jpeg', 'image/png', 'image/webp'],
+        'about_image_ar' => ['image/jpeg', 'image/png', 'image/webp'],
+        'about_image_en' => ['image/jpeg', 'image/png', 'image/webp'],
+    ];
 
     /** sections that have their own heading texts */
     private const HEADED = ['services', 'work', 'clients', 'faq', 'testi', 'cta'];
@@ -72,10 +77,22 @@ class ManageHome extends SettingsBase
                     Section::make($s('work'))->columns(2)->schema([
                         TextInput::make('work_count')->label($t('count'))->helperText($t('featured_help'))->numeric()->minValue(1)->maxValue(30)->required(),
                     ]),
+                    // both sets of fields stay on the page (only the chosen one shows on the site), so switching keeps the other's files
                     Section::make($t('about_video'))->description($t('about_video_help'))->schema([
-                        Grid::make(['default' => 1, 'md' => 2])->schema([
-                            static::mediaField('about_video', $t('about_video_file'), self::$media['about_video'], 'settings/about'),
-                            static::mediaField('about_poster', $t('about_poster'), self::$media['about_poster'], 'settings/about'),
+                        ToggleButtons::make('about_media')->label($t('about_media'))->inline()->required()
+                            ->options(['image' => $t('about_media_image'), 'video' => $t('about_media_video')])
+                            ->icons(['image' => Heroicon::OutlinedPhoto, 'video' => Heroicon::OutlinedFilm]),
+                        Fieldset::make($t('about_media_image'))->columns(1)->schema([
+                            Grid::make(['default' => 1, 'md' => 2])->schema([
+                                static::mediaField('about_image_ar', $t('about_image_ar'), self::$media['about_image_ar'], 'settings/about'),
+                                static::mediaField('about_image_en', $t('about_image_en'), self::$media['about_image_en'], 'settings/about'),
+                            ]),
+                        ]),
+                        Fieldset::make($t('about_media_video'))->columns(1)->schema([
+                            Grid::make(['default' => 1, 'md' => 2])->schema([
+                                static::mediaField('about_video', $t('about_video_file'), self::$media['about_video'], 'settings/about'),
+                                static::mediaField('about_poster', $t('about_poster'), self::$media['about_poster'], 'settings/about'),
+                            ]),
                         ]),
                     ]),
                     Grid::make(['default' => 1, 'md' => 2])->schema([

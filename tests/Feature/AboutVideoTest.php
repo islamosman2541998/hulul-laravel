@@ -13,29 +13,44 @@ use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
-/** The video under the about section: the default one, or the one uploaded from the dashboard. */
+/** The banner under the about section: an image per language (default) or the video, set from the dashboard. */
 class AboutVideoTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_default_video_shows_until_one_is_uploaded(): void
+    public function test_the_banner_image_of_each_language_shows_by_default(): void
     {
-        foreach (['/', '/ar'] as $url) {
-            $this->get($url)->assertOk()
-                ->assertSee('assets/video/hulul-about.mp4', false)
-                ->assertDontSee('hulul-services-banner.webp', false);
-        }
+        $this->get('/')->assertOk()
+            ->assertSee('assets/img/about/hulul-work-banner-en.webp', false)
+            ->assertDontSee('hulul-work-banner-ar.webp', false)
+            ->assertDontSee('assets/video/hulul-about.mp4', false);
+        $this->get('/ar')->assertOk()
+            ->assertSee('assets/img/about/hulul-work-banner-ar.webp', false)
+            ->assertDontSee('hulul-work-banner-en.webp', false);
+    }
+
+    public function test_images_uploaded_from_the_dashboard_replace_the_defaults(): void
+    {
+        Storage::fake('public');
+        Livewire::actingAs($this->admin())->test(ManageHome::class)
+            ->set('data.about_image_ar', [UploadedFile::fake()->image('ar.webp', 2000, 866)])
+            ->set('data.about_image_en__url', 'https://cdn.example.com/en.webp')
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $home = app(HomeSettings::class);
+        $this->assertStringStartsWith('settings/about/', $home->about_image_ar);
+        $this->get('/ar')->assertOk()->assertSee(Storage::disk('public')->url($home->about_image_ar), false);
+        $this->get('/')->assertOk()->assertSee('src="https://cdn.example.com/en.webp"', false);
     }
 
     public function test_a_video_uploaded_from_the_dashboard_replaces_the_default(): void
     {
         Storage::fake('public');
-        Role::findOrCreate('super_admin', 'web');
-        $user = User::factory()->create();
-        $user->assignRole('super_admin');
-        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $user = $this->admin();
 
         Livewire::actingAs($user)->test(ManageHome::class)
+            ->set('data.about_media', 'video')
             ->set('data.about_video__url', 'https://cdn.example.com/about.mp4')
             ->call('save')
             ->assertHasNoFormErrors();
@@ -56,5 +71,15 @@ class AboutVideoTest extends TestCase
         $this->assertStringStartsWith('settings/about/', $stored);
         Storage::disk('public')->assertExists($stored);
         $this->get('/')->assertOk()->assertSee(Storage::disk('public')->url($stored), false);
+    }
+
+    private function admin(): User
+    {
+        Role::findOrCreate('super_admin', 'web');
+        $user = User::factory()->create();
+        $user->assignRole('super_admin');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        return $user;
     }
 }
