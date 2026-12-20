@@ -21,7 +21,7 @@
   @if ($home->about_media === 'video')
   @php($aboutPoster = Front::fileUrl($home->about_poster))
   <figure class="wrap we__wide"><video src="{{ Front::fileUrl($home->about_video) ?? Front::asset('assets/video/hulul-about.mp4') }}"@if ($aboutPoster) poster="{{ $aboutPoster }}"@endif muted playsinline loop preload="metadata" width="1920" height="660" aria-label="{{ $lang === 'ar' ? 'آراء عملاء حلول' : 'What our clients say about Hulul' }}" data-card-video></video></figure>
-  @else
+  @elseif ($home->about_media === 'image')
   @php($aboutImage = Front::fileUrl($lang === 'ar' ? $home->about_image_ar : $home->about_image_en) ?? Front::asset('assets/img/about/hulul-work-banner-'.($lang === 'ar' ? 'ar' : 'en').'.webp'))
   <figure class="wrap we__wide we__wide--img"><a href="{{ Front::url('work') }}"><img src="{{ $aboutImage }}" alt="{{ $lang === 'ar' ? 'أعمال تتحدث عنّا: من مشاريع حلول مع عملائها، وكل الأعمال' : 'Work that speaks for itself: Hulul projects with its clients, and all our work' }}" width="2000" height="866" loading="lazy" decoding="async"></a></figure>
   @endif

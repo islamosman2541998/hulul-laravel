@@ -402,165 +402,132 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !list.hidden) { set(false); btn.focus(); } });
   }
 
-  /* the hero's main button ([data-fly]: "free consultation" on home, the round "start your project"
-     on inner pages): on the first scroll it flies along an arc and docks above the WhatsApp mascot;
-     back at the top it flies home again */
-  const heroCta = () => $('.hero__slide.is-active [data-fly]') || $('[data-fly]');
-  if (heroCta()) {
-    const fc = document.createElement('a');
-    fc.className = 'pill fcta';
-    fc.hidden = true;
-    /* inner pages: the ring sits right by the WhatsApp mascot, so it docks across from it,
-       on the other side of the screen (above the back-to-top button) */
-    const far = heroCta().classList.contains('ring');
-    if (far) { fc.classList.add('fcta--far'); document.body.append(fc); }
-    else if (wa) wa.insertBefore(fc, $('.wa__row', wa));
-    else { fc.classList.add('fcta--solo'); document.body.append(fc); }
-
-    /* while it flies, a few faint copies follow a moment behind it on the same path (a light afterimage) */
-    const GAP = 55; /* ms between one copy and the next */
-    const ghosts = [0.3, 0.18, 0.1, 0.05].map((alpha) => {
-      const g = document.createElement('span');
-      g.className = 'pill fcta-ghost';
-      g.setAttribute('aria-hidden', 'true');
-      g.hidden = true;
-      g.dataset.alpha = alpha;
-      document.body.prepend(g);
-      return g;
-    });
-    let trace = [];
-    let ghostRaf = 0;
-    let flightEnd = Infinity;
-    const ghostTick = (now) => {
-      ghosts.forEach((g, i) => {
-        const at = now - (i + 1) * GAP;
-        let pos = null;
-        for (let j = trace.length - 1; j >= 0; j -= 1) { if (trace[j].t <= at) { pos = trace[j]; break; } }
-        g.style.opacity = pos ? g.dataset.alpha : '0';
-        if (pos) g.style.transform = pos.tr;
-      });
-      if (now - flightEnd < ghosts.length * GAP) { ghostRaf = requestAnimationFrame(ghostTick); return; }
-      ghostRaf = 0;
-      ghosts.forEach((g) => { g.hidden = true; });
-    };
-
+  /* the "free consultation" button docked above the WhatsApp mascot ([data-fcta], in the footer, on every page).
+     Home: on the first scroll the hero's button folds into a paper plane, flies a curve up and over,
+     lands above the mascot and opens back into the button, which then stays there while scrolling and
+     on every page (the flight plays once per visit). Inner pages: it is simply there. */
+  const fcta = $('[data-fcta]');
+  if (fcta) {
+    const heroBtn = () => $('.hero__slide.is-active .pill[data-fly]') || $('.pill[data-fly]');
+    const KEY = 'hulul-fcta-flown';
+    const flown = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch (e) { return false; } };
+    const remember = () => { try { sessionStorage.setItem(KEY, '1'); } catch (e) { /* private mode */ } };
     const AT = 40;
-    const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-    let docked = false;
-    let raf = 0;
+    const show = () => { fcta.hidden = false; fcta.classList.remove('is-waiting'); };
 
-    /* home = true: from the dock back onto the hero button */
-    const fly = (home) => {
-      cancelAnimationFrame(raf);
-      fc.getAnimations().forEach((a) => a.cancel());
-      fc.style.transform = '';
-      const b = heroCta();
-      const d = fc.getBoundingClientRect();
-      const h = b.getBoundingClientRect();
-      const dx = h.left + h.width / 2 - (d.left + d.width / 2);
-      const dy = h.top + h.height / 2 - (d.top + d.height / 2);
-      const s0 = h.width / d.width;
-      /* the path first swings away from the WhatsApp side (towards the middle of the screen) and up,
-         then loops back down onto the mascot, so the trip reads even when the two start close */
-      const W = window.innerWidth;
-      const H = window.innerHeight;
-      const away = rtl ? 1 : -1;
-      const dcx = d.left + d.width / 2;
-      const dcy = d.top + d.height / 2;
-      const edge = d.width / 2 + 24;
-      const clampX = (v) => Math.min(Math.max(v, edge), W - edge);
-      const top = 110 - dcy;
-      let ax = clampX(dcx + dx + away * W * 0.3) - dcx;
-      let ay = Math.max(dy - H * 0.2, top);
-      let bx = clampX(dcx + away * W * 0.42) - dcx;
-      let by = Math.max(-H * 0.45, top);
-      if (far) {
-        /* across the screen: one wide arc rising above both ends */
-        ax = dx * 0.7;
-        ay = Math.max(Math.min(dy, 0) - H * 0.24, top);
-        bx = dx * 0.25;
-        by = Math.max(Math.min(dy, 0) - H * 0.3, top);
-      }
-      const t0 = performance.now();
-      const dur = 1700;
-      fc.classList.add('is-flying');
-      /* the copies sit where the button is docked and take the same moves, a little later */
-      trace = [];
-      flightEnd = Infinity;
-      const ghostCss = getComputedStyle(fc);
-      ghosts.forEach((g) => {
-        g.textContent = fc.textContent;
-        Object.assign(g.style, {
-          left: `${d.left}px`, top: `${d.top}px`, width: `${d.width}px`, height: `${d.height}px`,
-          fontSize: ghostCss.fontSize, padding: ghostCss.padding, opacity: '0',
-        });
-        g.hidden = false;
-      });
-      cancelAnimationFrame(ghostRaf);
-      ghostRaf = requestAnimationFrame(ghostTick);
-      const frame = (now) => {
-        const k = Math.min((now - t0) / dur, 1);
-        const e = ease(k);
-        const u = home ? 1 - e : e; /* 0 = on the hero button, 1 = docked */
-        const v = 1 - u;
-        const x = v * v * v * dx + 3 * v * v * u * ax + 3 * v * u * u * bx;
-        const y = v * v * v * dy + 3 * v * v * u * ay + 3 * v * u * u * by;
-        const vx = 3 * v * v * (ax - dx) + 6 * v * u * (bx - ax) - 3 * u * u * bx;
-        /* lean into the motion with the real speed, so it starts and ends level */
-        const speed = (k < 0.5 ? 12 * k * k : 3 * (2 - 2 * k) ** 2) / 3;
-        const tilt = Math.max(-12, Math.min(12, vx * 0.012)) * speed * (home ? -1 : 1);
-        const lift = Math.sin(Math.PI * u);
-        const sc = (1 + (s0 - 1) * v) * (1 + 0.1 * lift);
-        fc.style.transform = `translate(${x}px, ${y}px) rotate(${tilt}deg) scale(${sc})`;
-        trace.push({ t: now, tr: fc.style.transform });
-        if (k < 1) { raf = requestAnimationFrame(frame); return; }
-        flightEnd = now;
-        fc.style.transform = '';
-        fc.classList.remove('is-flying');
-        /* the trip down is the trip home played backwards: no bounce on landing */
-        if (home) {
-          fc.hidden = true;
-          doc.classList.remove('fcta-on');
-        }
-      };
-      /* place it on the start point now, so it never shows a frame at the dock before lifting off */
-      frame(t0);
-    };
+    if (!heroBtn() || flown() || rm || window.scrollY > AT) {
+      show();
+      if (heroBtn()) remember();
+    } else {
+      fcta.hidden = true;
+      const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      let started = false;
 
-    /* copy the current hero button's link and label onto the floating one and show it */
-    const dress = () => {
-      const b = heroCta();
-      fc.href = b.href;
-      fc.textContent = b.textContent.trim();
-      fc.toggleAttribute('data-track-consultation', b.hasAttribute('data-track-consultation'));
-      fc.hidden = false;
-      return b;
-    };
+      const fly = () => {
+        const b = heroBtn();
+        const h = b.getBoundingClientRect();
+        /* measure the dock while it is still invisible */
+        fcta.hidden = false;
+        fcta.classList.add('is-waiting');
+        const d = fcta.getBoundingClientRect();
+        const sx = h.left + h.width / 2;
+        const sy = h.top + h.height / 2;
+        const ex = d.left + d.width / 2;
+        const ey = d.top + d.height / 2;
+        const W = window.innerWidth;
+        const H = window.innerHeight;
 
-    const update = () => {
-      const want = window.scrollY > AT;
-      if (want === docked) return;
-      docked = want;
-      if (want) {
-        dress();
-        /* the copy takes the hero button's place and lifts off from it */
+        /* a copy of the hero button folds away where it stands, the real one hides */
+        const fold = document.createElement('span');
+        fold.className = 'pill fcta-fold';
+        fold.setAttribute('aria-hidden', 'true');
+        fold.textContent = b.textContent.trim();
+        const bs = getComputedStyle(b);
+        Object.assign(fold.style, { left: `${h.left}px`, top: `${h.top}px`, width: `${h.width}px`, height: `${h.height}px`, fontSize: bs.fontSize, padding: bs.padding });
+        document.body.append(fold);
         doc.classList.add('fcta-on');
-        if (!rm) fly(false);
-      } else if (rm) {
-        fc.hidden = true;
-        doc.classList.remove('fcta-on');
-      } else {
-        fly(true);
-      }
-    };
 
-    if (window.scrollY > AT) {
-      /* opened mid-page (reload, anchor): dock it straight away */
-      dress();
-      doc.classList.add('fcta-on');
-      docked = true;
+        const plane = document.createElement('span');
+        plane.className = 'fplane';
+        plane.setAttribute('aria-hidden', 'true');
+        plane.innerHTML = '<svg viewBox="0 0 64 64"><path class="fplane__top" d="M4 30 60 6 26 38z"/><path class="fplane__wing" d="M26 38 60 6 44 58z"/><path class="fplane__keel" d="M26 38l4 18 6-11z"/></svg>';
+        document.body.append(plane);
+
+        /* the path: up and out towards the middle of the screen, then a wide swoop down onto the dock */
+        const p1x = sx + (W / 2 - sx) * 0.9;
+        const p1y = Math.max(70, sy - H * 0.55);
+        const p2x = ex + (W / 2 - ex) * 0.55;
+        const p2y = Math.max(70, Math.min(sy, ey) - H * 0.5);
+        const at = (u) => {
+          const v = 1 - u;
+          return [
+            v * v * v * sx + 3 * v * v * u * p1x + 3 * v * u * u * p2x + u * u * u * ex,
+            v * v * v * sy + 3 * v * v * u * p1y + 3 * v * u * u * p2y + u * u * u * ey,
+          ];
+        };
+        const angle = (u) => {
+          const [x1, y1] = at(Math.max(0, u - 0.01));
+          const [x2, y2] = at(Math.min(1, u + 0.01));
+          return Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+        };
+
+        const FOLD = 420;
+        const FLY = 1900;
+        const LAND = 460;
+        const place = (x, y, rot, sc, op) => {
+          plane.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot}deg) scale(${sc})`;
+          plane.style.opacity = op;
+        };
+        const t0 = performance.now();
+        const frame = (now) => {
+          const t = now - t0;
+          if (t < FOLD) {
+            /* 1. the button folds into the plane */
+            const k = t / FOLD;
+            fold.style.transform = `scale(${1 - 0.75 * k}, ${1 - 0.5 * k}) rotate(${-8 * k}deg)`;
+            fold.style.opacity = String(1 - k);
+            place(sx, sy, angle(0) * k, 0.35 + 0.65 * k, k);
+          } else if (t < FOLD + FLY) {
+            /* 2. it flies, nose along the path, banking a little in the turns */
+            fold.style.opacity = '0';
+            const k = (t - FOLD) / FLY;
+            const u = easeInOut(k);
+            const [x, y] = at(u);
+            const bank = Math.sin(k * Math.PI * 2) * 8;
+            place(x, y, angle(u) + bank, 1 + 0.15 * Math.sin(k * Math.PI), 1);
+          } else if (t < FOLD + FLY + LAND) {
+            /* 3. above the mascot it opens back into the button */
+            const k = (t - FOLD - FLY) / LAND;
+            place(ex, ey, angle(1) * (1 - k), 1 - 0.8 * k, 1 - k);
+            if (fcta.classList.contains('is-waiting')) {
+              fcta.classList.remove('is-waiting');
+              fcta.animate([
+                { transform: 'scale(.3)', opacity: 0 },
+                { transform: 'scale(1.08)', opacity: 1, offset: 0.7 },
+                { transform: 'scale(1)', opacity: 1 },
+              ], { duration: LAND + 120, easing: 'ease-out' });
+            }
+          } else {
+            plane.remove();
+            fold.remove();
+            show();
+            remember();
+            return;
+          }
+          requestAnimationFrame(frame);
+        };
+        frame(t0);
+      };
+
+      const onScroll = () => {
+        /* the hero's own button comes back when the page is at the top again; the docked one stays */
+        if (started) { doc.classList.toggle('fcta-on', window.scrollY > AT); return; }
+        if (window.scrollY <= AT) return;
+        started = true;
+        fly();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
     }
-    window.addEventListener('scroll', update, { passive: true });
   }
 
   /* services: laptops show a list + the preview of the service under the pointer;

@@ -80,8 +80,8 @@ class ManageHome extends SettingsBase
                     // both sets of fields stay on the page (only the chosen one shows on the site), so switching keeps the other's files
                     Section::make($t('about_video'))->description($t('about_video_help'))->schema([
                         ToggleButtons::make('about_media')->label($t('about_media'))->inline()->required()
-                            ->options(['image' => $t('about_media_image'), 'video' => $t('about_media_video')])
-                            ->icons(['image' => Heroicon::OutlinedPhoto, 'video' => Heroicon::OutlinedFilm]),
+                            ->options(['none' => $t('about_media_none'), 'image' => $t('about_media_image'), 'video' => $t('about_media_video')])
+                            ->icons(['none' => Heroicon::OutlinedNoSymbol, 'image' => Heroicon::OutlinedPhoto, 'video' => Heroicon::OutlinedFilm]),
                         Fieldset::make($t('about_media_image'))->columns(1)->schema([
                             Grid::make(['default' => 1, 'md' => 2])->schema([
                                 static::mediaField('about_image_ar', $t('about_image_ar'), self::$media['about_image_ar'], 'settings/about'),

@@ -29,6 +29,7 @@ class ViewFormSubmission extends ViewRecord
         return [
             EditAction::make(),
             Action::make('reply')->label(__('submissions.reply'))->icon(Heroicon::OutlinedEnvelope)
+                ->visible(fn (FormSubmission $record) => filled($record->email))
                 ->url(fn (FormSubmission $record) => 'mailto:'.$record->email.'?subject='.rawurlencode('Re: '.__('submissions.forms.'.$record->form))),
             Action::make('whatsapp')->label('WhatsApp')->icon(Heroicon::OutlinedChatBubbleLeftRight)
                 ->url(fn (FormSubmission $record) => 'https://wa.me/'.preg_replace('/\D+/', '', $record->phone))

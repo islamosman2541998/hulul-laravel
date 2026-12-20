@@ -13,11 +13,11 @@
         <div class="field"><label for="{{ $id }}-company">{{ $F['company'] }}</label><input id="{{ $id }}-company" name="company" autocomplete="organization"></div>
       </div>
       <div class="form__row">
-        <div class="field"><label for="{{ $id }}-email">{{ $F['email'] }}</label><input id="{{ $id }}-email" name="email" type="email" dir="ltr" autocomplete="email" required><p class="err" hidden>{{ $F['emailErr'] }}</p></div>
+        <div class="field"><label for="{{ $id }}-email">{{ $F['email'] }}</label><input id="{{ $id }}-email" name="email" type="email" dir="ltr" autocomplete="email" data-check><p class="err" hidden>{{ $F['emailErr'] }}</p></div>
         <div class="field"><label for="{{ $id }}-phone">{{ $F['phone'] }}</label><input id="{{ $id }}-phone" name="phone" type="tel" dir="ltr" autocomplete="tel" required><p class="err" hidden>{{ $F['phoneErr'] }}</p></div>
       </div>
-      <div class="field"><label for="{{ $id }}-svc">{{ $F['service'] }}</label><select id="{{ $id }}-svc" name="service" required><option value="">{{ $F['choose'] }}</option>@include('front.blocks.service-options')</select><p class="err" hidden>{{ $F['serviceErr'] }}</p></div>
-      <div class="field"><label for="{{ $id }}-msg">{{ $F['msg'] }}</label><textarea id="{{ $id }}-msg" name="message" rows="4" required></textarea><p class="err" hidden>{{ $F['msg'] }}</p></div>
+      <div class="field"><label for="{{ $id }}-svc">{{ $F['service'] }}</label><select id="{{ $id }}-svc" name="service"><option value="">{{ $F['choose'] }}</option>@include('front.blocks.service-options')</select><p class="err" hidden>{{ $F['serviceErr'] }}</p></div>
+      <div class="field"><label for="{{ $id }}-msg">{{ $F['msg'] }}</label><textarea id="{{ $id }}-msg" name="message" rows="4"></textarea><p class="err" hidden>{{ $F['msg'] }}</p></div>
       <label class="form__consent"><input type="checkbox" name="consent" value="1" required><span>{{ $lang === 'ar' ? 'أوافق على' : 'I agree to the' }} <a href="{{ Front::url('privacy') }}">{{ __('front_forms.privacy') }}</a></span></label>
       <p class="err" hidden data-consent-err>{{ __('front_forms.consent_required') }}</p>
       @if (config('services.turnstile.site_key'))<div class="cf-turnstile" data-sitekey="{{ config('services.turnstile.site_key') }}"></div>@endif

@@ -1,0 +1,46 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Testimonial;
+use Database\Seeders\TestimonialsSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/** Home: work, then the call to action, testimonials and FAQ; the consultation button docked on every page; no banner under about. */
+class HomeOrderAndDockTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_home_section_order(): void
+    {
+        $keys = collect(app(\App\Settings\HomeSettings::class)->sections)->pluck('key')->all();
+        $this->assertSame(['work', 'cta', 'testi', 'faq'], array_values(array_slice($keys, array_search('work', $keys, true))));
+    }
+
+    public function test_the_consultation_button_is_docked_on_every_page(): void
+    {
+        // pages are cached per run: create the inner page before the first request
+        \App\Models\Page::query()->create(['key' => 'start', 'title' => ['ar' => 'ابدأ مشروعك', 'en' => 'Start a project'], 'status' => 'published', 'published_at' => now(), 'is_active' => true]);
+        $home = $this->get('/ar')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<a class="pill fcta[^"]*"[^>]*data-fcta\s+hidden/', $home);
+        $this->assertStringNotContainsString('we__wide', $home);
+
+        $inner = $this->get('/ar/start-project')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<a class="pill fcta[^"]*"[^>]*data-fcta\s*>/', $inner);
+
+        // the round "start your project" button of inner pages stays in its hero (no flight)
+        $hero = file_get_contents(resource_path('views/front/blocks/page-hero.blade.php'));
+        $this->assertStringContainsString('<a class="ring" href=', $hero);
+        $this->assertStringNotContainsString('data-fly', $hero);
+    }
+
+    public function test_testimonials_seeder_waits_for_real_quotes(): void
+    {
+        Testimonial::query()->create(['client_name' => ['ar' => 'قديم'], 'quote' => ['ar' => 'نص قديم'], 'status' => 'published', 'published_at' => now()]);
+
+        // the shipped file has no quotes yet: nothing is deleted
+        $this->seed(TestimonialsSeeder::class);
+        $this->assertSame(1, Testimonial::query()->count());
+    }
+}

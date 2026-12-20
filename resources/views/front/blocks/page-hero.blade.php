@@ -10,7 +10,7 @@
     @if (! empty($eyebrowText))<p class="eyebrow">{{ $eyebrowText }}</p>@endif
     <h1 class="phero__title">{{ $heading }}</h1>
     @if (! empty($lead))<p class="phero__lead">{{ $lead }}</p>@endif
-    @if ($ring ?? true)<a class="ring" data-fly href="{{ $ringHref ?? Front::url('start-project') }}"><span>{{ $ringText ?? $V['startNow'] }}</span></a>@endif
+    @if ($ring ?? true)<a class="ring" href="{{ $ringHref ?? Front::url('start-project') }}"><span>{{ $ringText ?? $V['startNow'] }}</span></a>@endif
   </div>
   @if (empty($noSchema))<script type="application/ld+json">{!! \App\Support\Schema::item(\App\Support\Schema::breadcrumb($crumbs)) !!}</script>@endif
 </section>

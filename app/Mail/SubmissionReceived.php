@@ -21,7 +21,7 @@ class SubmissionReceived extends Mailable
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), app(MailSettings::class)->sender_name),
-            replyTo: [new Address($this->submission->email, $this->submission->name)],
+            replyTo: filled($this->submission->email) ? [new Address($this->submission->email, $this->submission->name)] : [],
             subject: trans('front_forms.mail_subject', ['name' => $this->submission->name], $this->submission->locale),
         );
     }

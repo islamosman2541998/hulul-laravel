@@ -57,9 +57,15 @@ class FormSubmissionTest extends TestCase
             'name' => 'منى', 'email' => 'mona@example.com', 'phone' => '+201012345678',
             'company' => 'شركة', 'service' => 'branding', 'message' => 'نحتاج هوية جديدة.', 'consent' => '1',
         ])->assertCreated();
-        $this->postJson(route('ar.start.submit'), [
-            'name' => 'منى', 'email' => 'mona@example.com', 'phone' => '+201012345678', 'consent' => '1',
-        ])->assertStatus(422)->assertJsonValidationErrors(['service', 'message']);
+        // only the name and the phone are required
+        $this->postJson(route('ar.start.submit'), ['email' => '', 'consent' => '1'])
+            ->assertStatus(422)->assertJsonValidationErrors(['name', 'phone'])->assertJsonMissingValidationErrors(['email', 'service', 'message']);
+        $this->postJson(route('ar.start.submit'), ['name' => 'سامي', 'phone' => '+201012345679', 'consent' => '1'])->assertCreated();
+        $bare = FormSubmission::query()->where('name', 'سامي')->sole();
+        $this->assertNull($bare->email);
+        $this->assertNull($bare->message);
+        $this->assertSame([], $bare->services);
+        $bare->forceDelete();
 
         $submission = FormSubmission::sole();
         $this->assertSame('start_project', $submission->form);

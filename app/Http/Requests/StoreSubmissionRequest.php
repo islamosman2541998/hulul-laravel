@@ -13,12 +13,12 @@ class StoreSubmissionRequest extends FormRequest
         return true;
     }
 
-    /** Contact and start-a-project use the same form. */
+    /** Contact and start-a-project use the same form. Only the name and the phone are required. */
     public function rules(): array
     {
         $shared = [
             'name' => ['required', 'string', 'max:150'],
-            'email' => ['required', 'email:rfc', 'max:255'],
+            'email' => ['nullable', 'email:rfc', 'max:255'],
             'phone' => ['required', 'string', 'regex:/^[+0-9 ()-]{8,40}$/'],
             'consent' => ['accepted'],
             'website' => ['nullable', 'string', 'max:0'],
@@ -32,8 +32,8 @@ class StoreSubmissionRequest extends FormRequest
 
         return $shared + [
             'company' => ['nullable', 'string', 'max:150'],
-            'service' => ['required', 'string', 'max:100', Rule::in(array_merge(Service::query()->pluck('slug')->all(), ['other']))],
-            'message' => ['required', 'string', 'max:5000'],
+            'service' => ['nullable', 'string', 'max:100', Rule::in(array_merge(Service::query()->pluck('slug')->all(), ['other']))],
+            'message' => ['nullable', 'string', 'max:5000'],
         ];
     }
 

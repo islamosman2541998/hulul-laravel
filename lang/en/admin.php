@@ -582,6 +582,7 @@ return [
         'about_video' => 'About section banner',
         'about_video_help' => 'Shown full width under the About section on the home page and the About page. Choose an image (one for Arabic and one for English, best size 2000×866) or a video (plays by itself, muted, on a loop; best size 1920×660 MP4). An empty field shows the default.',
         'about_media' => 'What the site shows',
+        'about_media_none' => 'None',
         'about_media_image' => 'Image',
         'about_media_video' => 'Video',
         'about_image_ar' => 'Image on the Arabic site',

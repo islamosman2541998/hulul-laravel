@@ -23,8 +23,13 @@
     <ul><li><a href="{{ Front::url('privacy') }}">{{ $T['privacy'] }}</a></li><li><a href="{{ Front::url('terms') }}">{{ $T['terms'] }}</a></li>@if (app(\App\Settings\TrackingSettings::class)->cookie_banner_enabled)<li><button type="button" class="ftr__consent" data-consent-open>{{ __('marketing.cookie_settings') }}</button></li>@endif<li>@include('front.partials.lang-switch')</li></ul>
   </div>
 </footer>
+{{-- the "free consultation" button (the home hero's first button) stays docked above the WhatsApp mascot on every page;
+     on the home page it flies there as a paper plane on the first scroll (main.js) --}}
+@php($dock = collect(\App\Support\HeroSlides::all($site['company_profile']))->first(fn ($s) => $s['primary_text'] && $s['primary_url']))
+@php($onHome = request()->routeIs('en.home', 'ar.home'))
 @if ($mascots->whatsapp && count($site['branches']))
 <div class="wa" data-wa>
+  @if ($dock)<a class="pill fcta" href="{{ $dock['primary_url'] }}" data-track-consultation data-fcta @if ($onHome) hidden @endif>{{ $dock['primary_text'] }}</a>@endif
   <div class="wa__menu" id="wa-menu" hidden>
     <p>{{ $T['waChoose'] }}</p>
     @foreach ($site['branches'] as $b)<a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $b['name'][$lang] }}</a>@endforeach
@@ -33,6 +38,8 @@
     <button class="wa__btn" type="button" aria-expanded="false" aria-controls="wa-menu" aria-label="{{ $T['waAria'] }}" data-wa-toggle><img class="wa__mascot" src="{{ asset('assets/img/mascots/whatsapp.webp') }}" alt="" width="251" height="300" decoding="async" draggable="false"></button>
   </div>
 </div>
+@elseif ($dock)
+<a class="pill fcta fcta--solo" href="{{ $dock['primary_url'] }}" data-track-consultation data-fcta @if ($onHome) hidden @endif>{{ $dock['primary_text'] }}</a>
 @endif
 @if ($mascots->back_to_top)
 <button type="button" class="totop" aria-label="{{ $lang === 'ar' ? 'العودة إلى أعلى الصفحة' : 'Back to top' }}" data-totop>

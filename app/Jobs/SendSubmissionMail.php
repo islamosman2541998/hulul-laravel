@@ -64,7 +64,8 @@ class SendSubmissionMail implements ShouldQueue
                 }
             });
 
-        if ($settings->auto_reply_enabled) {
+        // the visitor's email is optional: no address, no automatic reply
+        if ($settings->auto_reply_enabled && filled($submission->email)) {
             try {
                 Mail::to($submission->email)->queue(new SubmissionAcknowledgement(
                     $submission,

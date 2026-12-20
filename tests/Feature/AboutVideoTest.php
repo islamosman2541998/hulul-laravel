@@ -18,8 +18,14 @@ class AboutVideoTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_the_banner_image_of_each_language_shows_by_default(): void
+    public function test_no_banner_by_default_and_the_image_of_each_language_when_chosen(): void
     {
+        $this->get('/ar')->assertOk()->assertDontSee('we__wide', false)->assertDontSee('hulul-work-banner', false);
+
+        $home = app(HomeSettings::class);
+        $home->about_media = 'image';
+        $home->save();
+
         $this->get('/')->assertOk()
             ->assertSee('assets/img/about/hulul-work-banner-en.webp', false)
             ->assertDontSee('hulul-work-banner-ar.webp', false)
@@ -33,6 +39,7 @@ class AboutVideoTest extends TestCase
     {
         Storage::fake('public');
         Livewire::actingAs($this->admin())->test(ManageHome::class)
+            ->set('data.about_media', 'image')
             ->set('data.about_image_ar', [UploadedFile::fake()->image('ar.webp', 2000, 866)])
             ->set('data.about_image_en__url', 'https://cdn.example.com/en.webp')
             ->call('save')
