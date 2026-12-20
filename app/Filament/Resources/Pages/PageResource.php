@@ -78,7 +78,7 @@ class PageResource extends ContentResource
                 Lang::tabs(fn (string $l) => [
                     ContentForm::title('title', $l, __('admin.pages.title'), slug: false),
                     TextInput::make("sections.{$l}.heading")->label(__('admin.pages.heading'))
-                        ->visible(fn (Get $get) => self::is($get, 'services', 'work', 'blog', 'contact', 'start', 'jobs')),
+                        ->visible(fn (Get $get) => self::is($get, 'services', 'work', 'blog', 'contact', 'start', 'jobs', 'thanks')),
                     Textarea::make("intro.{$l}")->label(__('admin.pages.intro'))->rows(3)
                         ->visible(fn (Get $get) => ! self::is($get, 'privacy', 'terms')),
                     RichEditor::make("body.{$l}")->label(__('admin.pages.body'))

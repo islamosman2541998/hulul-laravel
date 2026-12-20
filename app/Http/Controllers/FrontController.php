@@ -33,6 +33,7 @@ class FrontController extends Controller
     {
         return match ($page->key) {
             'privacy', 'terms' => view('front.pages.legal', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro ?: $page->title, $page)]),
+            'thanks' => view('front.pages.thanks', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro, $page)]),
             'start' => view('front.pages.start', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro, $page)]),
             default => view('front.pages.'.$page->key, ['page' => $page, 'active' => $page->key, 'seo' => $this->pageSeo($page)]),
         };
@@ -182,6 +183,11 @@ class FrontController extends Controller
     public function startProject(): View
     {
         return $this->renderPage($this->page('start'));
+    }
+
+    public function thanks(): View
+    {
+        return $this->renderPage($this->page('thanks'));
     }
 
     public function privacy(): View

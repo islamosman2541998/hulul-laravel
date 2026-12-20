@@ -459,6 +459,7 @@ return [
             'privacy' => 'Privacy',
             'terms' => 'Terms',
             'jobs' => 'Careers',
+            'thanks' => 'Thank-you page',
         ],
         'jobs' => [
             'list_title' => 'Positions list title',

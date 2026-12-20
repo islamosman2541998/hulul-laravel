@@ -86,6 +86,9 @@ html.locked { overflow: hidden; }
 .pill:active { transform: translateY(1px); }
 .pill--ghost { background: transparent; color: var(--text); border-color: var(--line); }
 .pill--ghost:hover { background: var(--gold); border-color: var(--gold); color: var(--bg); }
+/* thank-you page buttons */
+.thanks { padding-top: 0; }
+.thanks__actions { display: flex; flex-wrap: wrap; gap: 14px; }
 .tlink { display: inline-flex; align-items: center; gap: 12px; font-weight: 400; font-size: .98rem; color: var(--text); padding-block: 6px; border-bottom: 1px solid var(--line); transition: border-color .25s, color .25s; }
 .tlink::before { content: ""; width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 50%; transition: background-color .25s; }
 .tlink:hover { color: var(--mint); border-color: var(--mint); }

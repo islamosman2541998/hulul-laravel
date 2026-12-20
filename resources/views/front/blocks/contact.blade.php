@@ -5,7 +5,7 @@
 @php($id = $formId ?? 'cf')
 <section class="contact sec" id="contact" aria-labelledby="contact-h">
   <div class="wrap split split--form">
-    <form class="form" action="{{ $formAction ?? route($lang.'.contact.submit') }}" method="post" novalidate data-form data-form-name="{{ $formName ?? 'contact' }}" data-error="{{ __('front_forms.send_error') }}">
+    <form class="form" action="{{ $formAction ?? route($lang.'.contact.submit') }}" method="post" novalidate data-form data-form-name="{{ $formName ?? 'contact' }}" data-error="{{ __('front_forms.send_error') }}"@if (Content::page('thanks')?->isPublic()) data-thanks="{{ Front::url('thank-you') }}"@endif>
       @csrf
       <div class="form__trap" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off"></label></div>
       <div class="form__row">

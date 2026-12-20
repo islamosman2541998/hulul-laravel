@@ -336,6 +336,16 @@
     if (!ok) input?.focus();
     return ok;
   };
+  /* thank-you page: the Lead event, once per request (a reload or a direct visit does not count again);
+     after load, so tracking.js (deferred) is ready */
+  if ($('[data-thanks-page]')) {
+    let lead = null;
+    try { lead = sessionStorage.getItem('hulul-lead'); sessionStorage.removeItem('hulul-lead'); } catch (e) { /* private mode */ }
+    if (lead) {
+      const fire = () => window.hululTrack?.('Lead', { form: lead });
+      if (document.readyState === 'complete') fire(); else window.addEventListener('load', fire, { once: true });
+    }
+  }
   const send = async (form) => {
     const button = $('[type="submit"]', form);
     button.disabled = true;
@@ -352,6 +362,12 @@
         notyf?.error(first || result.message || form.dataset.error);
         window.turnstile?.reset();
         return false;
+      }
+      // a sales lead goes on to the thank-you page (ads count conversions by its address), which fires the Lead event
+      if (form.dataset.thanks && form.dataset.formName !== 'job_application') {
+        try { sessionStorage.setItem('hulul-lead', form.dataset.formName || 'contact'); } catch (e) { /* private mode */ }
+        location.assign(form.dataset.thanks);
+        return true;
       }
       sent(form);
       // a job application is not a sales lead: it never reaches the ad platforms
