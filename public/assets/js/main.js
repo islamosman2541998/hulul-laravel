@@ -488,15 +488,29 @@
             v * v * v * sy + 3 * v * v * u * p1y + 3 * v * u * u * p2y + u * u * u * ey,
           ];
         };
-        const angle = (u) => {
-          const [x1, y1] = at(Math.max(0, u - 0.01));
-          const [x2, y2] = at(Math.min(1, u + 0.01));
+        /* the plane does not fly straight: it rides gentle waves across the curve (fading out at both ends) */
+        const WAVES = 2.5;
+        const AMP = Math.min(38, W * 0.035);
+        const pos = (k) => {
+          const u = easeInOut(k);
+          const [x, y] = at(u);
+          const [x1, y1] = at(Math.max(0, u - 0.005));
+          const [x2, y2] = at(Math.min(1, u + 0.005));
+          const len = Math.hypot(x2 - x1, y2 - y1) || 1;
+          const off = AMP * Math.sin(k * Math.PI * 2 * WAVES) * Math.sin(Math.PI * k);
+          return [x - ((y2 - y1) / len) * off, y + ((x2 - x1) / len) * off];
+        };
+        /* nose along the actual (wavy) path */
+        const angle = (k) => {
+          const [x1, y1] = pos(Math.max(0, k - 0.008));
+          const [x2, y2] = pos(Math.min(1, k + 0.008));
           return Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
         };
 
         const FOLD = 420;
-        const FLY = 1900;
-        const LAND = 460;
+        const FLY = 2000;
+        /* the button starts opening while the plane is still coming in (the last stretch of the flight) */
+        const OPEN = 0.78;
         let opened = false;
         const place = (x, y, rot, sc, op) => {
           plane.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${rot}deg) scale(${sc})`;
@@ -504,7 +518,7 @@
         };
         const t0 = performance.now();
         const frame = (now) => {
-          const t = now - t0;
+          const t = Math.max(0, now - t0); // the first frame's time can be a little before t0
           if (t < FOLD) {
             /* 1. the button folds into the plane */
             const k = t / FOLD;
@@ -512,25 +526,21 @@
             fold.style.opacity = String(1 - k);
             place(sx, sy, angle(0) * k, 0.35 + 0.65 * k, k);
           } else if (t < FOLD + FLY) {
-            /* 2. it flies, nose along the path, banking a little in the turns */
+            /* 2. it flies on the waves; near the end it shrinks into the button that is already opening */
             fold.style.opacity = '0';
             const k = (t - FOLD) / FLY;
-            const u = easeInOut(k);
-            const [x, y] = at(u);
-            place(x, y, angle(u) + Math.sin(k * Math.PI * 2) * 8, 1 + 0.15 * Math.sin(k * Math.PI), 1);
-          } else if (t < FOLD + FLY + LAND) {
-            /* 3. it opens back into the button where it lands */
-            const k = (t - FOLD - FLY) / LAND;
-            place(ex, ey, angle(1) * (1 - k), 1 - 0.8 * k, 1 - k);
-            if (!opened) {
+            const [x, y] = pos(k);
+            const end = Math.max(0, (k - OPEN) / (1 - OPEN));
+            place(x, y, angle(k), (1 + 0.15 * Math.sin(k * Math.PI)) * (1 - 0.75 * end), 1 - end);
+            if (!opened && k >= OPEN) {
               opened = true;
               if (toDock) fcta.classList.remove('is-waiting');
               else doc.classList.remove('fcta-on');
               to.animate([
-                { transform: 'scale(.3)', opacity: 0 },
+                { transform: 'scale(.25)', opacity: 0 },
                 { transform: 'scale(1.08)', opacity: 1, offset: 0.7 },
                 { transform: 'scale(1)', opacity: 1 },
-              ], { duration: LAND + 120, easing: 'ease-out' });
+              ], { duration: (1 - OPEN) * FLY + 260, easing: 'ease-out' });
             }
           } else {
             plane.remove();
