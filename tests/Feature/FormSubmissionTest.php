@@ -62,8 +62,8 @@ class FormSubmissionTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors(['name', 'phone'])->assertJsonMissingValidationErrors(['email', 'service', 'message']);
         $this->postJson(route('ar.start.submit'), ['name' => 'سامي', 'phone' => '+201012345679', 'consent' => '1'])->assertCreated();
         $bare = FormSubmission::query()->where('name', 'سامي')->sole();
-        $this->assertNull($bare->email);
-        $this->assertNull($bare->message);
+        $this->assertSame('', (string) $bare->email);
+        $this->assertSame('', (string) $bare->message);
         $this->assertSame([], $bare->services);
         $bare->forceDelete();
 

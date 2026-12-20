@@ -38,11 +38,12 @@ class FormSubmissionController extends Controller
         $submission = FormSubmission::create([
             'form' => $form,
             'name' => $data['name'],
-            'email' => $data['email'] ?? null,
+            // empty text rather than null: also works on a database where these columns are not nullable yet
+            'email' => $data['email'] ?? '',
             'phone' => $data['phone'],
             'company' => $data['company'] ?? null,
             'services' => filled($data['service'] ?? null) ? [$data['service']] : [],
-            'message' => $data['message'] ?? null,
+            'message' => $data['message'] ?? '',
             'locale' => app()->getLocale(),
             'page_url' => $data['page_url'] ?? null,
             'referrer' => $data['referrer'] ?? null,
