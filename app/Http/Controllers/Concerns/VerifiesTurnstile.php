@@ -12,8 +12,10 @@ trait VerifiesTurnstile
     protected function validChallenge(Request $request): bool
     {
         $secret = config('services.turnstile.secret');
+        // no Turnstile keys in .env: the forms still work (the honeypot field and the rate limit stay on);
+        // refusing every visitor here silently blocked all the site's forms in production
         if (! $secret) {
-            return ! app()->isProduction();
+            return true;
         }
 
         try {

@@ -193,4 +193,17 @@ class FormSubmissionTest extends TestCase
         $this->get('/admin')->assertOk();
         Livewire::actingAs($user)->test(SubmissionServicesChart::class)->assertOk();
     }
+
+    public function test_forms_work_in_production_without_turnstile_keys(): void
+    {
+        Queue::fake();
+        config(['services.turnstile.secret' => null]);
+        $this->app['env'] = 'production';
+        $this->withSession(['_token' => 'tok']); // CSRF is checked outside the testing environment
+
+        $this->postJson(route('en.contact.submit'), ['_token' => 'tok', 'name' => 'Prod', 'phone' => '+201012345678', 'consent' => '1'])->assertCreated();
+        // the honeypot still stops bots
+        $this->postJson(route('en.contact.submit'), ['_token' => 'tok', 'name' => 'Bot', 'phone' => '+201012345678', 'consent' => '1', 'website' => 'x'])->assertStatus(422);
+        $this->assertSame(1, FormSubmission::query()->count());
+    }
 }
