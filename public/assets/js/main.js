@@ -507,8 +507,8 @@
           return Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
         };
 
-        const FOLD = 420;
-        const FLY = 2000;
+        const FOLD = 520;
+        const FLY = 2900;
         /* the button starts opening while the plane is still coming in (the last stretch of the flight) */
         const OPEN = 0.78;
         let opened = false;
