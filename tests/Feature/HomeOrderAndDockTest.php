@@ -43,4 +43,16 @@ class HomeOrderAndDockTest extends TestCase
         $this->seed(TestimonialsSeeder::class);
         $this->assertSame(1, Testimonial::query()->count());
     }
+
+    public function test_sample_testimonials_replace_the_old_ones_and_show_on_home(): void
+    {
+        Testimonial::query()->create(['client_name' => ['ar' => 'قديم'], 'quote' => ['ar' => 'نص قديم'], 'status' => 'published', 'published_at' => now()]);
+
+        $this->seed(\Database\Seeders\SampleTestimonialsSeeder::class);
+        $this->seed(\Database\Seeders\SampleTestimonialsSeeder::class);
+
+        $this->assertSame(6, Testimonial::query()->count());
+        $this->assertSame(0, Testimonial::query()->where('client_name->ar', 'قديم')->count());
+        $this->get('/ar')->assertOk()->assertSee('اسم العميل 1')->assertSee('نص تجريبي', false)->assertDontSee('نص قديم');
+    }
 }
