@@ -341,7 +341,7 @@ class DashboardActionsTest extends TestCase
             [CreateService::class, Service::class, [
                 'name' => ['ar' => 'خدمة تجريبية', 'en' => 'Test service'],
                 'short' => ['ar' => 'وصف قصير', 'en' => 'Short description'],
-                'slug' => 'test-service', 'work_category' => 'digital',
+                'slug' => 'test-service',
             ]],
             [CreatePost::class, Post::class, [
                 'title' => ['ar' => 'مقال تجريبي', 'en' => 'Test post'],

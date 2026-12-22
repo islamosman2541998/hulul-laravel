@@ -221,7 +221,6 @@ return [
         'method' => 'Method',
         'method_t' => 'Step',
         'method_d' => 'Details',
-        'work_category' => 'Filter group on the work page',
         'mascot' => 'Mascot',
         'cover' => 'Services section photo',
         'cover_help' => 'Shown in the services section on the home page and /services, at 5:4 (e.g. 1500x1200). When empty, the page header photo is used.',

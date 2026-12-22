@@ -33,8 +33,6 @@ const mapTesti = (lang) => AR.testimonials.map((t) => ({
 const mapPosts = (lang) => [...posts].sort((a, b) => b.date.localeCompare(a.date)).map((p) => ({
   ...p, title: p.title[lang], excerpt: p.excerpt[lang], body: p.body[lang],
 }));
-const { svcCategory } = AR;
-
 const out = {
   site: AR.site,
   heroMedia: AR.heroMedia,
@@ -45,8 +43,7 @@ const out = {
     T: uiAr, V: v2.ar,
     nav: AR.nav,
     services: AR.services.map((s) => ({ ...s, name: s.ar })),
-    cats: AR.workCategories,
-    work: AR.work.map((w) => ({ ...w, cat: svcCategory[w.svc], title: w.ar })),
+    work: AR.work.map((w) => ({ ...w, title: w.ar })),
     numbers: AR.numbers, method: AR.method, why: AR.why, testimonials: mapTesti('ar'),
     posts: mapPosts('ar'),
   }),
@@ -54,8 +51,7 @@ const out = {
     T: EN.ui, V: v2.en,
     nav: AR.nav.map((n, i) => ({ ...n, label: EN.nav[i] })),
     services: AR.services.map((s) => ({ ...s, ...EN.services[s.slug] })),
-    cats: AR.workCategories.map((c) => ({ key: c.key, label: EN.workCategories[c.key] })),
-    work: AR.work.map((w) => ({ ...w, cat: svcCategory[w.svc], title: w.en })),
+    work: AR.work.map((w) => ({ ...w, title: w.en })),
     numbers: AR.numbers.map((n, i) => ({ ...n, label: EN.numbers[i] })),
     method: EN.method, why: EN.why, testimonials: mapTesti('en'),
     posts: mapPosts('en'),

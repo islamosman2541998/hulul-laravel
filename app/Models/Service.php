@@ -13,9 +13,6 @@ class Service extends Model implements HasMedia
 {
     use HasResponsiveImages, IsContent;
 
-    /** Filter groups of the work page. */
-    public const WORK_CATEGORIES = ['branding', 'digital', 'social', 'production', 'web', 'other'];
-
     protected $guarded = ['id'];
 
     public array $translatable = ['name', 'short', 'intro', 'body', 'items', 'cta', 'method', 'seo_title', 'seo_description', 'og_title', 'og_description'];

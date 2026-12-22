@@ -160,7 +160,7 @@
     const render = () => {
       let visible = 0;
       cards.forEach((c) => {
-        const match = filter === 'all' || c.dataset.cat === filter;
+        const match = filter === 'all' || (c.dataset.services || '').split(' ').includes(filter);
         c.classList.toggle('is-out', !match);
         if (match) { visible += 1; c.classList.toggle('is-more', more ? visible > shown : false); }
         else c.classList.remove('is-more');

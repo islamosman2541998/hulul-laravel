@@ -18,7 +18,7 @@
   $portraitEmbed = $embed && $embed['provider'] === 'youtube';
   $countIcons = ['image' => 'image', 'video' => 'film', 'pdf' => 'doc', 'website' => 'site'];
 @endphp
-<li class="wcard wcard--{{ $cardMode }}" data-cat="{{ $svc->work_category ?? 'other' }}" style="--n:{{ $i }}">
+<li class="wcard wcard--{{ $cardMode }}" data-services="{{ $w->services->pluck('slug')->join(' ') }}" style="--n:{{ $i }}">
     <a class="wcard__btn" href="{{ Front::url('work/'.$w->slug) }}" data-work-open="{{ $w->slug }}" aria-haspopup="dialog">
       <span class="wcard__media">
         @switch($cardMode)

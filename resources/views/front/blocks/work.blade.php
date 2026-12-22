@@ -3,8 +3,8 @@
   $heading = $heading ?? true; $page = $page ?? false;
   $all = Content::projects();
   $items = $page ? $all : ($projects ?? Content::homeProjects());
-  $used = $items->map(fn ($p) => $p->services->first()?->work_category ?? 'other')->unique();
-  $cats = collect(__('front.workCats') ?: [])->only($used->all());
+  $used = $items->flatMap(fn ($p) => $p->services->pluck('slug'))->unique();
+  $filters = Content::services()->whereIn('slug', $used->all());
 @endphp
 @if ($items->isNotEmpty())
 <section class="work sec" id="work" data-work data-step="{{ $page ? 9 : $items->count() }}">
@@ -12,7 +12,7 @@
     @if ($heading)<div class="head head--row"><div><p class="eyebrow">{{ $V['eyebrows']['work'] }}</p><h2 class="h2">{{ $W['h2'] }}</h2></div><a class="tlink" href="{{ Front::url('work') }}">{{ $V['viewAll'] }}</a></div>@endif
     <div class="filter" role="group" aria-label="{{ $W['filtersAria'] }}" data-filters>
       <button type="button" class="is-on" data-filter="all" aria-pressed="true">{{ $W['all'] }}</button>
-      @foreach ($cats as $key => $label)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $key }}" aria-pressed="false">{{ $label }}</button>@endforeach
+      @foreach ($filters as $filterService)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $filterService->slug }}" aria-pressed="false">{{ $filterService->name }}</button>@endforeach
     </div>
     <ul class="wgrid" data-grid>
       @foreach ($items as $i => $w)@include('front.blocks.work-card')@endforeach

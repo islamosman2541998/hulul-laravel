@@ -78,9 +78,6 @@ class ContentSeeder extends Seeder
 
     private function services(): void
     {
-        $map = ['strategy' => 'other', 'branding' => 'branding', 'digital-marketing' => 'digital', 'social-media' => 'social',
-            'content-production' => 'production', 'web-development' => 'web', 'apps' => 'web', 'ai-solutions' => 'other',
-            'influencer-marketing' => 'social', 'crm' => 'other'];
         $method = $this->both(fn ($c) => $c['method']);
 
         foreach ($this->d['ar']['services'] as $i => $ar) {
@@ -93,7 +90,6 @@ class ContentSeeder extends Seeder
                 'items' => ['ar' => $ar['items'], 'en' => $en['items']],
                 'cta' => ['ar' => $ar['cta'], 'en' => $en['cta']],
                 'method' => $method,
-                'work_category' => $map[$ar['slug']] ?? 'other',
                 'sort_order' => $i + 1,
                 'is_featured' => true,
                 'status' => ContentStatus::Published,

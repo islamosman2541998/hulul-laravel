@@ -15,7 +15,6 @@ use App\Support\Front;
 use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -66,8 +65,6 @@ class ServiceResource extends ContentResource
             ContentForm::publishing(),
             Section::make(__('admin.common.basics'))->schema([
                 ContentForm::slug('services'),
-                Select::make('work_category')->label(__('admin.services.work_category'))
-                    ->options(fn () => __('front.workCats'))->default('other')->required()->native(false),
             ]),
             Section::make(__('admin.common.media'))->schema([
                 SpatieMediaLibraryFileUpload::make('mascot')->label(__('admin.services.mascot'))->collection('mascot')

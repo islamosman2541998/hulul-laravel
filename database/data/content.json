@@ -711,32 +711,6 @@
         "name": "أنظمة إدارة علاقات العملاء"
       }
     ],
-    "cats": [
-      {
-        "key": "branding",
-        "label": "الهوية التجارية"
-      },
-      {
-        "key": "digital",
-        "label": "التسويق الرقمي"
-      },
-      {
-        "key": "social",
-        "label": "إدارة السوشيال ميديا"
-      },
-      {
-        "key": "production",
-        "label": "صناعة المحتوى والإنتاج"
-      },
-      {
-        "key": "web",
-        "label": "المواقع والتطبيقات"
-      },
-      {
-        "key": "other",
-        "label": "حلول أخرى"
-      }
-    ],
     "work": [
       {
         "svc": "branding",
@@ -744,7 +718,6 @@
         "src": "https://videos.pexels.com/video-files/5475072/5475072-sd_540_960_30fps.mp4",
         "ar": "تصميم شعار وهوية بصرية لعلامة ناشئة",
         "en": "Logo and visual identity for a startup brand",
-        "cat": "branding",
         "title": "تصميم شعار وهوية بصرية لعلامة ناشئة"
       },
       {
@@ -753,7 +726,6 @@
         "src": "https://videos.pexels.com/video-files/9810703/9810703-sd_960_506_25fps.mp4",
         "ar": "فيلم إعلاني لإطلاق منتج جديد",
         "en": "Launch commercial for a new product",
-        "cat": "production",
         "title": "فيلم إعلاني لإطلاق منتج جديد"
       },
       {
@@ -762,7 +734,6 @@
         "src": "https://videos.pexels.com/video-files/7308093/7308093-sd_960_540_24fps.mp4",
         "ar": "تصميم وتطوير متجر إلكتروني",
         "en": "E-commerce store design and development",
-        "cat": "web",
         "title": "تصميم وتطوير متجر إلكتروني"
       },
       {
@@ -771,7 +742,6 @@
         "src": "https://videos.pexels.com/video-files/9384672/9384672-sd_540_960_24fps.mp4",
         "ar": "إنتاج Reels شهري وإدارة الحسابات",
         "en": "Monthly Reels production and account management",
-        "cat": "social",
         "title": "إنتاج Reels شهري وإدارة الحسابات"
       },
       {
@@ -780,7 +750,6 @@
         "img": 7598015,
         "ar": "استراتيجية تسويق لإطلاق علامة عقارية",
         "en": "Launch marketing strategy for a real estate brand",
-        "cat": "other",
         "title": "استراتيجية تسويق لإطلاق علامة عقارية"
       },
       {
@@ -789,7 +758,6 @@
         "src": "https://videos.pexels.com/video-files/8937986/8937986-sd_540_960_30fps.mp4",
         "ar": "حملة إعلانية وصفحة هبوط لجذب عملاء محتملين",
         "en": "Ad campaign and landing page for lead generation",
-        "cat": "digital",
         "title": "حملة إعلانية وصفحة هبوط لجذب عملاء محتملين"
       },
       {
@@ -798,7 +766,6 @@
         "src": "https://videos.pexels.com/video-files/8100342/8100342-sd_960_506_25fps.mp4",
         "ar": "مونتاج وموشن جرافيك لحملة إعلانية",
         "en": "Editing and motion graphics for an ad campaign",
-        "cat": "production",
         "title": "مونتاج وموشن جرافيك لحملة إعلانية"
       },
       {
@@ -807,7 +774,6 @@
         "img": 6593731,
         "ar": "حملة مع صُنّاع محتوى لعلامة عناية",
         "en": "Creator campaign for a personal care brand",
-        "cat": "social",
         "title": "حملة مع صُنّاع محتوى لعلامة عناية"
       },
       {
@@ -816,7 +782,6 @@
         "img": 969462,
         "ar": "تطبيق حجز ومتابعة لخدمات العملاء",
         "en": "Booking and follow-up app for customer services",
-        "cat": "web",
         "title": "تطبيق حجز ومتابعة لخدمات العملاء"
       },
       {
@@ -825,7 +790,6 @@
         "img": 7582627,
         "ar": "تنظيم مسار المبيعات وربط نظام CRM",
         "en": "Sales pipeline setup and CRM integration",
-        "cat": "other",
         "title": "تنظيم مسار المبيعات وربط نظام CRM"
       },
       {
@@ -834,7 +798,6 @@
         "img": 7661590,
         "ar": "إعادة بناء هوية علامة تقنية",
         "en": "Rebrand for a technology company",
-        "cat": "branding",
         "title": "إعادة بناء هوية علامة تقنية"
       },
       {
@@ -843,7 +806,6 @@
         "img": 5125366,
         "ar": "أتمتة الردود ومتابعة طلبات العملاء",
         "en": "Automated replies and customer request follow-up",
-        "cat": "other",
         "title": "أتمتة الردود ومتابعة طلبات العملاء"
       },
       {
@@ -852,7 +814,6 @@
         "src": "https://videos.pexels.com/video-files/5499091/5499091-sd_960_540_25fps.mp4",
         "ar": "تصوير محتوى مؤسسي في الاستوديو",
         "en": "Corporate content shoot in the studio",
-        "cat": "production",
         "title": "تصوير محتوى مؤسسي في الاستوديو"
       },
       {
@@ -861,7 +822,6 @@
         "img": 13929970,
         "ar": "خطة محتوى وتصميمات لعلامة أزياء",
         "en": "Content plan and designs for a fashion brand",
-        "cat": "social",
         "title": "خطة محتوى وتصميمات لعلامة أزياء"
       },
       {
@@ -870,7 +830,6 @@
         "img": 326514,
         "ar": "موقع شركة متعدد اللغات",
         "en": "Multilingual corporate website",
-        "cat": "web",
         "title": "موقع شركة متعدد اللغات"
       },
       {
@@ -879,7 +838,6 @@
         "img": 8981847,
         "ar": "تصوير منتجات ومحتوى مؤسسي",
         "en": "Product and corporate photography",
-        "cat": "production",
         "title": "تصوير منتجات ومحتوى مؤسسي"
       }
     ],
@@ -1753,32 +1711,6 @@
         "name": "CRM Solutions"
       }
     ],
-    "cats": [
-      {
-        "key": "branding",
-        "label": "Branding"
-      },
-      {
-        "key": "digital",
-        "label": "Digital Marketing"
-      },
-      {
-        "key": "social",
-        "label": "Social Media"
-      },
-      {
-        "key": "production",
-        "label": "Content & Production"
-      },
-      {
-        "key": "web",
-        "label": "Websites & Apps"
-      },
-      {
-        "key": "other",
-        "label": "Other Solutions"
-      }
-    ],
     "work": [
       {
         "svc": "branding",
@@ -1786,7 +1718,6 @@
         "src": "https://videos.pexels.com/video-files/5475072/5475072-sd_540_960_30fps.mp4",
         "ar": "تصميم شعار وهوية بصرية لعلامة ناشئة",
         "en": "Logo and visual identity for a startup brand",
-        "cat": "branding",
         "title": "Logo and visual identity for a startup brand"
       },
       {
@@ -1795,7 +1726,6 @@
         "src": "https://videos.pexels.com/video-files/9810703/9810703-sd_960_506_25fps.mp4",
         "ar": "فيلم إعلاني لإطلاق منتج جديد",
         "en": "Launch commercial for a new product",
-        "cat": "production",
         "title": "Launch commercial for a new product"
       },
       {
@@ -1804,7 +1734,6 @@
         "src": "https://videos.pexels.com/video-files/7308093/7308093-sd_960_540_24fps.mp4",
         "ar": "تصميم وتطوير متجر إلكتروني",
         "en": "E-commerce store design and development",
-        "cat": "web",
         "title": "E-commerce store design and development"
       },
       {
@@ -1813,7 +1742,6 @@
         "src": "https://videos.pexels.com/video-files/9384672/9384672-sd_540_960_24fps.mp4",
         "ar": "إنتاج Reels شهري وإدارة الحسابات",
         "en": "Monthly Reels production and account management",
-        "cat": "social",
         "title": "Monthly Reels production and account management"
       },
       {
@@ -1822,7 +1750,6 @@
         "img": 7598015,
         "ar": "استراتيجية تسويق لإطلاق علامة عقارية",
         "en": "Launch marketing strategy for a real estate brand",
-        "cat": "other",
         "title": "Launch marketing strategy for a real estate brand"
       },
       {
@@ -1831,7 +1758,6 @@
         "src": "https://videos.pexels.com/video-files/8937986/8937986-sd_540_960_30fps.mp4",
         "ar": "حملة إعلانية وصفحة هبوط لجذب عملاء محتملين",
         "en": "Ad campaign and landing page for lead generation",
-        "cat": "digital",
         "title": "Ad campaign and landing page for lead generation"
       },
       {
@@ -1840,7 +1766,6 @@
         "src": "https://videos.pexels.com/video-files/8100342/8100342-sd_960_506_25fps.mp4",
         "ar": "مونتاج وموشن جرافيك لحملة إعلانية",
         "en": "Editing and motion graphics for an ad campaign",
-        "cat": "production",
         "title": "Editing and motion graphics for an ad campaign"
       },
       {
@@ -1849,7 +1774,6 @@
         "img": 6593731,
         "ar": "حملة مع صُنّاع محتوى لعلامة عناية",
         "en": "Creator campaign for a personal care brand",
-        "cat": "social",
         "title": "Creator campaign for a personal care brand"
       },
       {
@@ -1858,7 +1782,6 @@
         "img": 969462,
         "ar": "تطبيق حجز ومتابعة لخدمات العملاء",
         "en": "Booking and follow-up app for customer services",
-        "cat": "web",
         "title": "Booking and follow-up app for customer services"
       },
       {
@@ -1867,7 +1790,6 @@
         "img": 7582627,
         "ar": "تنظيم مسار المبيعات وربط نظام CRM",
         "en": "Sales pipeline setup and CRM integration",
-        "cat": "other",
         "title": "Sales pipeline setup and CRM integration"
       },
       {
@@ -1876,7 +1798,6 @@
         "img": 7661590,
         "ar": "إعادة بناء هوية علامة تقنية",
         "en": "Rebrand for a technology company",
-        "cat": "branding",
         "title": "Rebrand for a technology company"
       },
       {
@@ -1885,7 +1806,6 @@
         "img": 5125366,
         "ar": "أتمتة الردود ومتابعة طلبات العملاء",
         "en": "Automated replies and customer request follow-up",
-        "cat": "other",
         "title": "Automated replies and customer request follow-up"
       },
       {
@@ -1894,7 +1814,6 @@
         "src": "https://videos.pexels.com/video-files/5499091/5499091-sd_960_540_25fps.mp4",
         "ar": "تصوير محتوى مؤسسي في الاستوديو",
         "en": "Corporate content shoot in the studio",
-        "cat": "production",
         "title": "Corporate content shoot in the studio"
       },
       {
@@ -1903,7 +1822,6 @@
         "img": 13929970,
         "ar": "خطة محتوى وتصميمات لعلامة أزياء",
         "en": "Content plan and designs for a fashion brand",
-        "cat": "social",
         "title": "Content plan and designs for a fashion brand"
       },
       {
@@ -1912,7 +1830,6 @@
         "img": 326514,
         "ar": "موقع شركة متعدد اللغات",
         "en": "Multilingual corporate website",
-        "cat": "web",
         "title": "Multilingual corporate website"
       },
       {
@@ -1921,7 +1838,6 @@
         "img": 8981847,
         "ar": "تصوير منتجات ومحتوى مؤسسي",
         "en": "Product and corporate photography",
-        "cat": "production",
         "title": "Product and corporate photography"
       }
     ],

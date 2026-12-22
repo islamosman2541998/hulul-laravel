@@ -394,13 +394,4 @@ return array (
       'title' => 'Page not found',
     ),
   ),
-  'workCats' => 
-  array (
-    'branding' => 'Branding',
-    'digital' => 'Digital Marketing',
-    'social' => 'Social Media',
-    'production' => 'Content & Production',
-    'web' => 'Websites & Apps',
-    'other' => 'Other Solutions',
-  ),
 );
