@@ -118,6 +118,7 @@ class SetFrontLocale
             'email' => $general->email,
             'phone' => $general->phone,
             'company_profile' => Front::fileUrl($general->company_profile) ?? asset('assets/files/hulul-company-profile.pdf'),
+            'case_study' => Front::fileUrl($general->case_study),
             'branches' => Content::branches()->map(fn (Branch $b) => [
                 'key' => $b->key,
                 'name' => [app()->getLocale() => $b->name],

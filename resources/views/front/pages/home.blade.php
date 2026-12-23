@@ -1,7 +1,7 @@
 @extends('front.layout')
 @section('body')
 @php
-  $slides = \App\Support\HeroSlides::all($site['company_profile']);
+  $slides = \App\Support\HeroSlides::all($site['company_profile'], $site['case_study'] ?? null);
   $many = count($slides) > 1;
   $interval = max(3, (int) app(\App\Settings\HeroSettings::class)->interval);
 @endphp
@@ -22,10 +22,16 @@
       <h2 class="hero__h"><span>{{ $s['line1'] }}</span> <span>{{ $s['line2'] }}</span></h2>
       @endif
       @if ($s['text'])<p class="hero__sub">{{ $s['text'] }}</p>@endif
-      @if (($s['primary_text'] && $s['primary_url']) || $s['secondary_text'])
+      @if (($s['primary_text'] && $s['primary_url']) || $s['secondary_text'] || $s['case_text'])
+      {{-- the text links sit side by side and the main button spans their width under them --}}
       <div class="hero__cta">
+        @if ($s['secondary_text'] || $s['case_text'])
+        <div class="hero__links">
+          @if ($s['secondary_text'])<a class="tlink tlink--light" href="{{ $s['secondary_url'] }}" @if ($s['secondary_external']) target="_blank" rel="noopener" @endif @if ($s['secondary_url'] === $site['company_profile']) data-track-profile @endif>{{ $s['secondary_text'] }}</a>@endif
+          @if ($s['case_text'])<a class="tlink tlink--light" href="{{ $s['case_url'] }}" @if ($s['case_external']) target="_blank" rel="noopener" @endif @if ($s['case_url'] === ($site['case_study'] ?? null)) data-track-case-study @endif>{{ $s['case_text'] }}</a>@endif
+        </div>
+        @endif
         @if ($s['primary_text'] && $s['primary_url'])<a class="pill" href="{{ $s['primary_url'] }}" data-track-consultation data-fly>{{ $s['primary_text'] }}</a>@endif
-        @if ($s['secondary_text'])<a class="tlink tlink--light" href="{{ $s['secondary_url'] }}" @if ($s['secondary_external']) target="_blank" rel="noopener" @endif @if ($s['secondary_url'] === $site['company_profile']) data-track-profile @endif>{{ $s['secondary_text'] }}</a>@endif
       </div>
       @endif
     </div>

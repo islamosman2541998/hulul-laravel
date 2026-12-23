@@ -83,6 +83,7 @@
     const link = event.target.closest('a');
     if (!link) return;
     if (link.matches('[data-track-profile]')) track('ViewContent', { content_type: 'company_profile' });
+    if (link.matches('[data-track-case-study]')) track('ViewContent', { content_type: 'case_study' });
     if (link.matches('[data-track-consultation]')) track('Consultation');
     if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(link.href) && !link.closest('.share')) track('Contact', { method: 'whatsapp' });
     if (/^tel:/i.test(link.href)) track('Contact', { method: 'phone' });

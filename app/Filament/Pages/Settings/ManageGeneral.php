@@ -44,6 +44,9 @@ class ManageGeneral extends SettingsBase
                 FileUpload::make('company_profile')->label($t('company_profile'))->helperText($t('company_profile_help'))
                     ->disk('public')->directory('files')->preserveFilenames()->acceptedFileTypes(['application/pdf'])->maxSize(Uploads::kb(30720))
                     ->downloadable()->openable(),
+                FileUpload::make('case_study')->label($t('case_study'))->helperText($t('case_study_help'))
+                    ->disk('public')->directory('files')->preserveFilenames()->acceptedFileTypes(['application/pdf'])->maxSize(Uploads::kb(30720))
+                    ->downloadable()->openable(),
             ]),
         ]);
     }

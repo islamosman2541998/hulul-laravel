@@ -7,8 +7,11 @@ use App\Settings\HeroSettings;
 /** The home slider's slides, ready for the current language. */
 class HeroSlides
 {
-    /** @return list<array<string, mixed>> */
-    public static function all(string $profileUrl): array
+    /**
+     * @param  string|null  $caseStudyUrl  the uploaded case study PDF; without one the case study button opens the work page
+     * @return list<array<string, mixed>>
+     */
+    public static function all(string $profileUrl, ?string $caseStudyUrl = null): array
     {
         $slides = [];
         foreach (app(HeroSettings::class)->slides as $slide) {
@@ -31,6 +34,9 @@ class HeroSlides
                 'secondary_url' => self::url($slide['secondary_url'] ?? null) ?? $profileUrl,
                 // the company profile opens in a new tab like before; other links stay in the page
                 'secondary_external' => blank($slide['secondary_url'] ?? null) || preg_match('#^https?://#', (string) $slide['secondary_url']),
+                'case_text' => $tr('case_text'),
+                'case_url' => self::url($slide['case_url'] ?? null) ?? $caseStudyUrl ?? Front::url('work'),
+                'case_external' => blank($slide['case_url'] ?? null) ? $caseStudyUrl !== null : (bool) preg_match('#^https?://#', (string) $slide['case_url']),
             ];
         }
 

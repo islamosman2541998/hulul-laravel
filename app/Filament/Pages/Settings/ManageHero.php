@@ -75,14 +75,16 @@ class ManageHero extends SettingsBase
                             ]),
                             TextInput::make("sub.{$l}")->label($t('sub')),
                             Textarea::make("body.{$l}")->label($t('body'))->rows(3),
-                            Grid::make(['default' => 1, 'md' => 2])->schema([
+                            Grid::make(['default' => 1, 'md' => 3])->schema([
                                 TextInput::make("primary_text.{$l}")->label($t('primary_text')),
                                 TextInput::make("secondary_text.{$l}")->label($t('secondary_text')),
+                                TextInput::make("case_text.{$l}")->label($t('case_text'))->helperText($t('case_text_help')),
                             ]),
                         ], ['line1']),
-                        Grid::make(['default' => 1, 'md' => 2])->schema([
+                        Grid::make(['default' => 1, 'md' => 3])->schema([
                             TextInput::make('primary_url')->label($t('primary_url'))->helperText($t('primary_url_help')),
                             TextInput::make('secondary_url')->label($t('secondary_url'))->helperText($t('secondary_url_help')),
+                            TextInput::make('case_url')->label($t('case_url'))->helperText($t('case_url_help')),
                         ]),
                     ]),
             ]),

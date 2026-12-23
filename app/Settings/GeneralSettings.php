@@ -21,6 +21,9 @@ class GeneralSettings extends Settings
     /** Company profile PDF, path on the public disk. */
     public ?string $company_profile;
 
+    /** Case study PDF opened by the hero "Case study" button, path on the public disk. */
+    public ?string $case_study;
+
     public static function group(): string
     {
         return 'general';
