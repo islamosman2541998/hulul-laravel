@@ -78,6 +78,37 @@
   /* ---------- items ---------- */
   const setBg = (url) => { bg.style.backgroundImage = url ? `url("${url}")` : ''; };
 
+  /* a website scrolls down by itself once its shot has loaded, the phone following at the same pace through its
+     own page; any wheel, touch, click or key from the visitor hands the control back to them */
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const autoScroll = (wrap, page, phone) => {
+    const followPage = () => {
+      if (!phone) return;
+      const max = page.scrollHeight - page.clientHeight;
+      phone.scrollTop = max > 0 ? (page.scrollTop / max) * (phone.scrollHeight - phone.clientHeight) : 0;
+    };
+    page.addEventListener('scroll', followPage, { passive: true });
+    if (reduceMotion.matches) return;
+    let stopped = false;
+    let last = 0;
+    let pos = 0; // kept apart from scrollTop, which may round each small step away
+    const stop = () => { stopped = true; };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((type) => wrap.addEventListener(type, stop, { passive: true }));
+    const step = (time) => {
+      if (stopped || !wrap.isConnected) return;
+      const dt = last ? Math.min(time - last, 50) : 0;
+      last = time;
+      const max = page.scrollHeight - page.clientHeight;
+      pos = Math.min(max, pos + dt * 0.11);
+      page.scrollTop = pos;
+      if (pos < max) requestAnimationFrame(step);
+    };
+    const begin = () => setTimeout(() => requestAnimationFrame(step), 1200);
+    const shot = page.querySelector('img');
+    if (shot.complete) begin();
+    else shot.addEventListener('load', begin, { once: true });
+  };
+
   const render = (it) => {
     switch (it.type) {
       case 'image': {
@@ -149,6 +180,7 @@
           wrap.appendChild(phone);
         }
         setBg(it.thumb);
+        autoScroll(wrap, ...wrap.querySelectorAll('.wv-site__scroll'));
         return wrap;
       }
       default:
@@ -227,6 +259,17 @@
       thumbs.appendChild(li);
     });
   };
+
+  /* a website on its work page: the same frames, scrolling by themselves once they come into view */
+  if ('IntersectionObserver' in window) {
+    const sites = new IntersectionObserver((entries) => entries.forEach(({ target, isIntersecting }) => {
+      if (!isIntersecting) return;
+      sites.unobserve(target);
+      const phone = target.querySelector('.wsite__phone .wsite__scroll');
+      autoScroll(target, target.querySelector('.wsite__browser .wsite__scroll'), phone && getComputedStyle(phone.parentElement).display !== 'none' ? phone : null);
+    }), { threshold: 0.4 });
+    document.querySelectorAll('.wsite').forEach((site) => sites.observe(site));
+  }
 
   /* ---------- open / close ---------- */
   const open = (slug, push = true, at = 0) => {
