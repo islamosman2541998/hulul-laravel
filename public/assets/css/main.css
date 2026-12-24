@@ -847,12 +847,15 @@ a.bcat:hover { color: var(--gold); }
 .wmedia { margin: 0; display: grid; gap: 12px; justify-items: center; }
 .wmedia img, .wmedia video { max-width: 100%; height: auto; border-radius: 6px; }
 .wgal { display: grid; gap: clamp(14px, 2vw, 24px); align-items: start; }
-.wgal--1 { width: min(100%, 900px); margin-inline: auto; }
-.wgal--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.wgal--1 { width: min(100%, 560px); margin-inline: auto; }
+.wgal--2 { width: min(100%, 780px); margin-inline: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .wgal--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.wgal--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .wgal .wmedia { align-content: start; }
-.wgal .wmedia img { width: 100%; }
-.wmedia__open { display: block; width: 100%; border-radius: 6px; overflow: hidden; cursor: zoom-in; }
+/* tall pictures stop at this height and keep their shape; the viewer shows them full size */
+.wgal .wmedia img { width: auto; max-height: min(62vh, 480px); }
+.wgal .wmedia video { max-height: min(62vh, 480px); }
+.wmedia__open { display: block; width: fit-content; max-width: 100%; margin-inline: auto; border-radius: 6px; overflow: hidden; cursor: zoom-in; }
 .wmedia__open img { display: block; transition: transform .5s var(--ease); }
 .wmedia__open:hover img { transform: scale(1.03); }
 .wmedia__open:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
@@ -887,9 +890,10 @@ a.bcat:hover { color: var(--gold); }
 .wquote figcaption { display: grid; gap: 2px; }
 .wquote figcaption span { color: var(--muted); font-size: .9rem; }
 .wshow__related { padding-top: 0; }
-@media (max-width: 999px) { .wgal--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 999px) { .wgal--3 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wgal--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .wgal { gap: 10px; }
+  .wgal--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .wba { grid-template-columns: 1fr; }
   .wsite { height: 70vh; }
   .wsite__phone { display: none; }

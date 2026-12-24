@@ -2,7 +2,13 @@
      $cols when it sits in the side-by-side grid, where a picture opens the viewer at itself. --}}
 @php
   $at = $at ?? null;
-  $sizes = match ($cols ?? 1) { 2 => '(max-width: 1240px) 50vw, 600px', 3 => '(max-width: 900px) 50vw, (max-width: 1240px) 33vw, 400px', default => '(max-width: 1240px) 100vw, 1200px' };
+  $sizes = match ($cols ?? 0) {
+      1 => '(max-width: 640px) 100vw, 560px',
+      2 => '(max-width: 640px) 50vw, 380px',
+      3 => '(max-width: 999px) 50vw, 400px',
+      4 => '(max-width: 640px) 50vw, (max-width: 999px) 33vw, 300px',
+      default => '(max-width: 1240px) 100vw, 1200px',
+  };
   $f = $it['files']; $d = $it['data'];
   $cap = \App\Models\Project::txt($d['caption'] ?? null);
   $VW = $T['viewer'];

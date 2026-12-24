@@ -288,6 +288,13 @@
   $('[data-prev]').addEventListener('click', () => show(index - 1));
   $('[data-next]').addEventListener('click', () => show(index + 1));
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+  // "Full details" goes to the address the viewer already put in the bar: the browser would replace that entry,
+  // and Back would only change the address. Give the entry back to the list first, so the page gets its own entry.
+  dlg.addEventListener('click', (e) => {
+    if (!pushed || !e.target.closest('.wv__more') || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    pushed = false;
+    history.replaceState(null, '', listUrl);
+  });
   dlg.addEventListener('keydown', (e) => {
     if (e.target.closest('input, textarea, iframe')) return;
     const fwd = rtl ? 'ArrowLeft' : 'ArrowRight';

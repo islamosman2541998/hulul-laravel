@@ -38,7 +38,7 @@
     <div class="wshow__media">
       @foreach ($groups as $g)
         @if ($g['grid'])
-          @php($cols = match (count($g['items'])) { 1 => 1, 2, 4 => 2, default => 3 })
+          @php($cols = match (count($g['items'])) { 1 => 1, 2 => 2, 3 => 3, default => 4 })
           <div class="wgal wgal--{{ $cols }}">
             @foreach ($g['items'] as $n => $it)@include('front.blocks.work-media', ['it' => $it, 'at' => $n, 'cols' => $cols])@endforeach
           </div>

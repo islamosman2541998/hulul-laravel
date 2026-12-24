@@ -304,7 +304,7 @@ return array (
         'pdf' => ':n PDF|:n PDFs',
         'website' => ':n website shot|:n website shots',
       ),
-      'related' => 'Similar work',
+      'related' => 'Other projects',
       'mobile' => 'Mobile version',
       'pdfPages' => 'Open the file',
       'kpis' => 'Results in numbers',
