@@ -189,18 +189,21 @@
     gio.observe(grid);
   });
 
-  /* card videos play while on screen */
+  /* card videos: with a mouse they play while hovered (or focused); on touch screens, while on screen */
   const vids = $$('[data-card-video], [data-card-embed]');
   if (vids.length) {
+    const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const onScreen = new WeakMap();
+    const hovered = new WeakMap();
     const syncVideo = (v) => {
-      const shouldPlay = onScreen.get(v) && !document.hidden && !v.closest('.is-out, .is-more');
+      const shouldPlay = onScreen.get(v) && (!canHover || hovered.get(v)) && !document.hidden && !v.closest('.is-out, .is-more');
       if (v.tagName === 'IFRAME') {
         if (shouldPlay && !v.hasAttribute('src')) v.src = v.dataset.src;
         if (!shouldPlay && v.hasAttribute('src')) { v.removeAttribute('src'); v.classList.remove('is-playing'); }
         return;
       }
-      if (shouldPlay) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); }
+      if (onScreen.get(v) && !v.src) { v.preload = 'metadata'; v.src = v.dataset.src; } // ready before the hover
+      if (shouldPlay) v.play().catch(() => {});
       else v.pause();
     };
     const vio = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting }) => {
@@ -210,6 +213,14 @@
     vids.forEach((v) => {
       if (v.tagName === 'IFRAME') v.addEventListener('load', () => { if (v.hasAttribute('src')) v.classList.add('is-playing'); });
       vio.observe(v);
+      const btn = v.closest('.wcard__btn');
+      if (canHover && btn) {
+        const set = (on) => () => { hovered.set(v, on); syncVideo(v); };
+        btn.addEventListener('mouseenter', set(true));
+        btn.addEventListener('mouseleave', set(false));
+        btn.addEventListener('focus', set(true));
+        btn.addEventListener('blur', set(false));
+      }
     });
     syncCardVideos = () => vids.forEach(syncVideo);
     document.addEventListener('visibilitychange', syncCardVideos);

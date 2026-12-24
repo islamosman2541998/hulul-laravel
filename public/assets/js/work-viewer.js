@@ -144,12 +144,15 @@
         const btn = h('button', 'wv-embed__play', { type: 'button', 'aria-label': L.play || '' });
         if (it.thumb) btn.style.backgroundImage = `url("${it.thumb}")`;
         btn.innerHTML = `<span>${ICON.play}</span>`;
-        btn.addEventListener('click', () => {
-          const f = h('iframe', '', { src: it.src, title: it.caption || work.title, allow: 'autoplay; fullscreen; picture-in-picture', allowfullscreen: '', loading: 'lazy' });
+        const start = () => {
+          const f = h('iframe', '', { src: it.src, title: it.caption || work.title, allow: 'autoplay; fullscreen; picture-in-picture', allowfullscreen: '' });
           wrap.replaceChildren(f);
-        });
+        };
+        btn.addEventListener('click', start);
         wrap.appendChild(btn);
         setBg(it.thumb);
+        // opened by a click (the visitor asked to watch): start at once; a page load or Back keeps the play button
+        if (navigator.userActivation?.isActive) start();
         return wrap;
       }
       case 'pdf': {
