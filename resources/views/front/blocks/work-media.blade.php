@@ -1,12 +1,16 @@
-{{-- One media item on the work page, at its natural size (spec 4.6). $it from Project::mediaItems(). --}}
+{{-- One media item on the work page (spec 4.6). $it from Project::mediaItems(); $at (its place in that list) and
+     $cols when it sits in the side-by-side grid, where a picture opens the viewer at itself. --}}
 @php
+  $at = $at ?? null;
+  $sizes = match ($cols ?? 1) { 2 => '(max-width: 1240px) 50vw, 600px', 3 => '(max-width: 900px) 50vw, (max-width: 1240px) 33vw, 400px', default => '(max-width: 1240px) 100vw, 1200px' };
   $f = $it['files']; $d = $it['data'];
   $cap = \App\Models\Project::txt($d['caption'] ?? null);
   $VW = $T['viewer'];
 @endphp
 @switch($it['type'])
   @case('image')
-    <figure class="wmedia wmedia--image">{{ Front::media($f['file'], \App\Models\Project::txt($d['alt'] ?? null) ?: $p->title, 1600, '', false, '(max-width: 1240px) 100vw, 1200px') }}@if ($cap)<figcaption>{{ $cap }}</figcaption>@endif</figure>
+    @php($img = Front::media($f['file'], \App\Models\Project::txt($d['alt'] ?? null) ?: $p->title, 1600, '', false, $sizes))
+    <figure class="wmedia wmedia--image">@if ($at !== null)<a class="wmedia__open" href="{{ Front::mediaSet($f['file'], 1600)['src'] }}" data-work-open="{{ $p->slug }}" data-work-at="{{ $at }}" data-work-stay>{{ $img }}</a>@else{{ $img }}@endif @if ($cap)<figcaption>{{ $cap }}</figcaption>@endif</figure>
     @break
   @case('video')
     <figure class="wmedia wmedia--video"><video src="{{ $f['file']->getUrl() }}" @isset($f['poster']) poster="{{ Front::mediaSet($f['poster'], 1600)['src'] }}" @endisset controls playsinline preload="none"></video>@if ($cap)<figcaption>{{ $cap }}</figcaption>@endif</figure>

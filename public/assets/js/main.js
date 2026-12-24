@@ -155,12 +155,16 @@
     const more = $('[data-more]', sec);
     const empty = $('[data-empty]', sec);
     const step = Number(sec.dataset.step) || 9;
+    // home: "All" keeps to the featured works, a service shows all of its works
+    const homeOnly = sec.hasAttribute('data-work-home');
     let filter = 'all';
     let shown = step;
     const render = () => {
       let visible = 0;
       cards.forEach((c) => {
-        const match = filter === 'all' || (c.dataset.services || '').split(' ').includes(filter);
+        const match = filter === 'all'
+          ? !homeOnly || c.hasAttribute('data-featured')
+          : (c.dataset.services || '').split(' ').includes(filter);
         c.classList.toggle('is-out', !match);
         if (match) { visible += 1; c.classList.toggle('is-more', more ? visible > shown : false); }
         else c.classList.remove('is-more');

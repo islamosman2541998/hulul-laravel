@@ -64,7 +64,10 @@ class HomeFeaturedContentTest extends TestCase
         $response->assertOk()
             ->assertSee('<span class="svx__name">Featured service</span>', false)
             ->assertDontSee('<span class="svx__name">Regular service</span>', false)
-            ->assertSee('Featured project')
-            ->assertDontSee('Regular project');
+            ->assertSee('Featured project');
+        // other works are only there for the service filters: hidden under "All"
+        $html = $response->getContent();
+        $this->assertMatchesRegularExpression('#<li class="wcard [^"]*"[^>]*data-featured[^>]*>\s*<a [^>]*data-work-open="featured-project"#', $html);
+        $this->assertMatchesRegularExpression('#<li class="wcard [^"]* is-out"(?:(?!data-featured)[^>])*>\s*<a [^>]*data-work-open="regular-project"#', $html);
     }
 }

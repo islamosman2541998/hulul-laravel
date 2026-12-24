@@ -2,12 +2,15 @@
   $W = $T['work'];
   $heading = $heading ?? true; $page = $page ?? false;
   $all = Content::projects();
-  $items = $page ? $all : ($projects ?? Content::homeProjects());
-  $used = $items->flatMap(fn ($p) => $p->services->pluck('slug'))->unique();
+  // home: "All" shows the featured works; a service filter shows every work of that service
+  $featured = $page ? $all : Content::homeProjects();
+  $items = $page ? $all : $featured->concat($all->whereNotIn('id', $featured->pluck('id')))->values();
+  $featuredIds = $page ? null : $featured->pluck('id')->flip();
+  $used = $all->flatMap(fn ($p) => $p->services->pluck('slug'))->unique();
   $filters = Content::services()->whereIn('slug', $used->all());
 @endphp
-@if ($items->isNotEmpty())
-<section class="work sec" id="work" data-work data-step="{{ $page ? 9 : $items->count() }}">
+@if ($featured->isNotEmpty())
+<section class="work sec" id="work" data-work data-step="{{ $page ? 9 : $featured->count() }}" @unless ($page) data-work-home @endunless>
   <div class="wrap">
     @if ($heading)<div class="head head--row"><div><p class="eyebrow">{{ $V['eyebrows']['work'] }}</p><h2 class="h2">{{ $W['h2'] }}</h2></div><a class="tlink" href="{{ Front::url('work') }}">{{ $V['viewAll'] }}</a></div>@endif
     <div class="filter" role="group" aria-label="{{ $W['filtersAria'] }}" data-filters>

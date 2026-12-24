@@ -229,7 +229,7 @@
   };
 
   /* ---------- open / close ---------- */
-  const open = (slug, push = true) => {
+  const open = (slug, push = true, at = 0) => {
     work = works[slug];
     if (!work || !work.items.length) return false;
     fillInfo();
@@ -238,7 +238,7 @@
       dlg.showModal();
       doc.classList.add('locked');
     }
-    show(0);
+    show(at);
     if (push) {
       history.pushState({ work: slug }, '', work.url);
       pushed = true;
@@ -279,7 +279,8 @@
     const a = e.target.closest('[data-work-open]');
     if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     opener = a;
-    if (open(a.dataset.workOpen)) e.preventDefault();
+    // a picture on the work's own page opens at itself and keeps the address as it is
+    if (open(a.dataset.workOpen, !a.hasAttribute('data-work-stay'), Number(a.dataset.workAt) || 0)) e.preventDefault();
   });
 
   /* ---------- controls ---------- */

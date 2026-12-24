@@ -89,14 +89,40 @@ class WorkServiceFilterTest extends TestCase
             ->assertSee('<button type="button" data-filter="web-development" aria-pressed="false">المواقع</button>', false);
     }
 
-    public function test_home_work_section_uses_the_same_service_filters(): void
+    public function test_home_work_section_has_the_work_page_filters_and_every_work_behind_them(): void
     {
-        $services = $this->seedWork();
-        Project::query()->update(['is_featured' => true]);
+        $this->seedWork();
+        Project::query()->where('slug', 'logo-work')->update(['is_featured' => true]);
 
-        $this->get('/')->assertOk()
-            ->assertSee('data-filter="'.$services['branding']->slug.'"', false)
-            ->assertDontSee('data-filter="crm"', false);
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('data-work-home', $html);
+        // the website service has no featured work, but it is still a filter like on the work page
+        $this->assertStringContainsString('data-filter="branding"', $html);
+        $this->assertStringContainsString('data-filter="web-development"', $html);
+        $this->assertStringNotContainsString('data-filter="crm"', $html);
+        // "All" shows the featured work; the other work is there for its service filters, hidden until one is picked
+        $this->assertMatchesRegularExpression('#<li class="wcard [^"]*" data-services="branding"\s+data-featured\s#', $html);
+        $this->assertMatchesRegularExpression('#<li class="wcard [^"]* is-out" data-services="web-development branding"\s+style=#', $html);
+        $this->assertLessThan(strpos($html, 'data-work-open="store-work"'), strpos($html, 'data-work-open="logo-work"'), 'featured works come first');
+        $this->assertStringContainsString('"store-work":', $html, 'the viewer can open the extra work');
+    }
+
+    public function test_home_work_section_stays_hidden_without_featured_works(): void
+    {
+        $this->seedWork();
+
+        $this->get('/')->assertOk()->assertDontSee('data-work-home', false);
+    }
+
+    public function test_work_page_shows_every_work_without_the_home_marks(): void
+    {
+        $this->seedWork();
+
+        $html = $this->get('/work')->assertOk()->getContent();
+        $this->assertStringNotContainsString('data-work-home', $html);
+        $this->assertStringNotContainsString('data-featured', $html);
+        $this->assertStringNotContainsString(' is-out"', $html);
     }
 
     public function test_services_no_longer_have_a_work_category(): void
