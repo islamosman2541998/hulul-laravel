@@ -178,10 +178,9 @@ class ManageHome extends SettingsBase
     {
         $b = fn (string $k) => __('admin.home.blocks.'.$k);
         $s = fn (string $k) => __('admin.home.sections_list.'.$k);
-        $head = fn (string $key, bool $text = false) => [
+        $head = fn (string $key): array => [
             ...self::pair("{$key}.eyebrow", $b('eyebrow')),
             ...self::pair("{$key}.title", $b('title'), required: true),
-            ...($text ? self::pair("{$key}.text", $b('text'), true) : []),
         ];
         $section = fn (string $key, array $schema) => Section::make($s($key))->description($b($key.'_help'))
             ->collapsible()->collapsed()->columns(['default' => 1, 'md' => 2])->schema($schema);
@@ -203,7 +202,7 @@ class ManageHome extends SettingsBase
                 ...self::pair('audiences.note', $b('note')),
             ]),
             $section('success', [
-                ...$head('success', true),
+                ...$head('success'),
                 self::list('success.items', [
                     TextInput::make('stat')->label($b('stat'))->helperText($b('stat_help'))->required()->maxLength(12)->extraInputAttributes(['dir' => 'ltr'])->columnSpanFull(),
                     ...self::pair('stat_label', $b('stat_label')),

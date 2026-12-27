@@ -10,12 +10,9 @@
 @if ($items)
 <section class="success sec" id="success-stories" aria-labelledby="success-h">
   <div class="wrap">
-    <div class="head head--row">
-      <div>
-        @if (filled($eyebrow = Front::tr($S['eyebrow'] ?? '')))<p class="eyebrow">{{ $eyebrow }}</p>@endif
-        <h2 class="h2" id="success-h">{{ Front::tr($S['title'] ?? '') }}</h2>
-      </div>
-      @if (filled($text = Front::tr($S['text'] ?? '')))<p>{{ $text }}</p>@endif
+    <div class="head">
+      @if (filled($eyebrow = Front::tr($S['eyebrow'] ?? '')))<p class="eyebrow">{{ $eyebrow }}</p>@endif
+      <h2 class="h2" id="success-h">{{ Front::tr($S['title'] ?? '') }}</h2>
     </div>
     <ul class="success__grid" data-inview>
       @foreach ($items as $i => $c)

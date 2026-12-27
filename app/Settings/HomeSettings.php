@@ -68,7 +68,7 @@ class HomeSettings extends Settings
     /** "Who we serve": eyebrow, title, note, items [['tag' => 'LEAD', 'title' => [ar, en], 'text' => [...]], ...] */
     public array $audiences;
 
-    /** client success stories: eyebrow, title, text, button, url, items [['stat' => '5x', 'stat_label', 'title', 'sector', 'period' => [ar, en]], ...] */
+    /** client success stories: eyebrow, title, button, url, items [['stat' => '5x', 'stat_label', 'title', 'sector', 'period' => [ar, en]], ...] */
     public array $success;
 
     /** ad campaign numbers: eyebrow, title, note, items [['prefix' => '+', 'value' => '10.3', 'suffix' => 'M', 'label' => [ar, en]], ...] */

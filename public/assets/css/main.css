@@ -65,6 +65,7 @@ html.locked { overflow: hidden; }
 
 /* ---------- type ---------- */
 .h2 { font-size: clamp(2rem, 1.2rem + 3vw, 3.6rem); line-height: 1.2; }
+.home .h2 { font-size: clamp(1.625rem, 1rem + 2.25vw, 2.8rem); text-wrap: balance; }
 .h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
 [lang="en"] .h2, [lang="en"] .hero__h, [lang="en"] .phero__title, [lang="en"] .we__title { text-transform: uppercase; letter-spacing: .01em; line-height: 1.08; }
 .eyebrow { display: inline-flex; align-items: center; gap: 12px; font-size: .92rem; font-weight: 400; color: var(--text); margin-bottom: 22px; }
@@ -242,6 +243,8 @@ html.locked { overflow: hidden; }
 .we__title .solid { color: var(--gold); }
 /* Arabic: a step: "نحن" on the first line, "حلول" on the next starting where "نحن" ends */
 [lang="ar"] .we__title { grid-template-columns: auto auto; justify-content: start; font-size: clamp(3rem, 1.2rem + 6.4vw, 8rem); }
+.home .we__title { font-size: clamp(2.875rem, 1.2rem + 5.6vw, 6.75rem); }
+[lang="ar"] .home .we__title { font-size: clamp(2.4rem, 1rem + 5vw, 6.4rem); }
 [lang="ar"] .we__title .outline { grid-column: 1; grid-row: 1; }
 [lang="ar"] .we__title .solid { grid-column: 2; grid-row: 2; line-height: 1.12; }
 .we__lead { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.6rem); font-weight: 400; line-height: 1.5; color: var(--text); }
@@ -1137,7 +1140,7 @@ a.bcat:hover { color: var(--gold); }
 
 /* mission: calm, three large words side by side, a short paragraph under them */
 .mission__in { display: grid; justify-items: center; text-align: center; }
-.mission__words { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .1em .55em; font-size: clamp(2.8rem, 1rem + 6.4vw, 6.6rem); line-height: 1.1; }
+.mission__words { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .1em .55em; font-size: clamp(2.25rem, .8rem + 5vw, 5.25rem); line-height: 1.1; }
 .mission__w { position: relative; }
 .mission__w--1 { color: transparent; -webkit-text-stroke: 1.5px var(--text); }
 .mission__w--2 { color: var(--gold); }
@@ -1230,7 +1233,7 @@ a.bcat:hover { color: var(--gold); }
   .engage__step h4 { align-self: end; }
 }
 @media (max-width: 640px) {
-  .mission__words { font-size: clamp(2.3rem, 11vw, 3.2rem); }
+  .mission__words { font-size: clamp(1.875rem, 9vw, 2.625rem); }
   /* two cards a row, as the brief allows */
   .aud__grid { gap: 12px; }
   .aud__card { padding: 18px 16px; gap: 8px; }

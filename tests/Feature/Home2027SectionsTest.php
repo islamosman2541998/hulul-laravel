@@ -31,11 +31,11 @@ class Home2027SectionsTest extends TestCase
         $this->get('/ar')->assertOk()->assertSeeInOrder([
             'id="mission"', 'نفهم', 'نخطط', 'ننفذ', 'شريكك في النمو. من الاستراتيجية إلى التنفيذ.',
             'id="who-we-serve"', 'حلول مرنة تناسب كل نشاط ومرحلة نمو.', 'LEAD', 'الشركات والمؤسسات', 'WHITE LABEL',
-            'id="success-stories"', '+3M', 'من صفحة واحدة إلى منصة تبرعات بالملايين', 'قطاع خيري', 'شوف كل قصص النجاح',
+            'id="success-stories"', 'قصص نجاح عملائنا', 'العمل الجيد لا يقاس بالمخرجات وحدها', '+3M', 'من صفحة واحدة إلى منصة تبرعات بالملايين', 'قطاع خيري', 'شوف كل قصص النجاح',
             'id="ad-numbers"', 'حملات أدارها فريقنا... بالأرقام.', 'data-count="10.3" data-decimals="1"', 'الأرقام من لوحات المنصات الإعلانية',
             'id="why-hulul"', 'خبرة في سوقين', 'مرونة في التنفيذ',
             'id="how-we-work"', 'طرق التعاون', 'تعاون مستمر', 'كيف نعمل؟', 'نقيس ونطور', 'اطلب عرض سعر',
-        ], false);
+        ], false)->assertDontSee('قصص حقيقية لعملاء نموا معنا في مصر والسعودية.');
     }
 
     public function test_the_english_home_shows_the_translations(): void
@@ -43,6 +43,8 @@ class Home2027SectionsTest extends TestCase
         $this->get('/')->assertOk()
             ->assertSee('Understand')
             ->assertSee('Flexible solutions for every business and every stage of growth.')
+            ->assertSee('Client success stories')
+            ->assertDontSee('Real stories of clients who grew with us in Egypt and Saudi Arabia.')
             ->assertSee('From 30 to more than 150 bookings a day')
             ->assertSee('Campaigns run by our team… in numbers.')
             ->assertSee('Experience in two markets')
