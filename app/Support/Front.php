@@ -167,12 +167,15 @@ class Front
 
     /**
      * Responsive image from the media library, same markup as img(). Uses the WebP sizes (w400/w800/w1200/w1600)
-     * that exist, and the original file until they are made.
+     * that exist, and the original file until they are made. With no $alt given, the file's own "alt" (custom property) is used.
      */
     public static function media(?Media $media, string $alt = '', int $w = 1200, string $cls = '', bool $eager = false, string $sizes = '(max-width: 800px) 100vw, 50vw', string $style = ''): HtmlString
     {
         if (! $media) {
             return new HtmlString('');
+        }
+        if ($alt === '') {
+            $alt = (string) $media->getCustomProperty('alt', '');
         }
         ['src' => $src, 'srcset' => $srcset] = self::mediaSet($media, $w);
         $load = $eager ? 'fetchpriority="high"' : 'loading="lazy"';

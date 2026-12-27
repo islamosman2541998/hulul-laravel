@@ -88,7 +88,7 @@ class Sitemap
             'work' => self::items(Project::query()->with('media'), 'work/', ['cover_image', 'cover_poster', 'cover_screenshot', 'media'], fn (Project $p) => $p->hasCover()),
             'blog' => array_merge(
                 self::items(Category::query(), 'blog/category/', [], fn (Category $c, string $l) => Post::query()->visible($l)->where('category_id', $c->id)->where('noindex', false)->exists()),
-                self::items(Post::query()->with('media'), 'blog/', ['cover']),
+                self::items(Post::query()->with('media'), 'blog/', ['cover', 'cover_ar']),
             ),
             'jobs' => self::items(Vacancy::query()->open(), 'jobs/', [], fn () => Page::query()->where('key', 'jobs')->where('is_active', true)->published()->exists()),
             default => [],

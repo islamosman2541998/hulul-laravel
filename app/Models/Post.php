@@ -4,10 +4,12 @@ namespace App\Models;
 
 use App\Models\Concerns\HasResponsiveImages;
 use App\Models\Concerns\IsContent;
+use App\Support\Front;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Post extends Model implements HasMedia
 {
@@ -34,8 +36,21 @@ class Post extends Model implements HasMedia
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('cover')->singleFile();
+        $this->addMediaCollection('cover_ar')->singleFile();
         $this->addMediaCollection('content');
         $this->addMediaCollection('og')->singleFile();
+    }
+
+    /**
+     * The cover shown in a language: the language's own cover when it has one (cover_ar,
+     * for a picture with writing in it), otherwise the main cover.
+     */
+    public function coverFor(?string $locale = null): ?Media
+    {
+        $locale ??= Front::locale();
+        $own = $locale === Front::DEFAULT_LOCALE ? null : $this->getFirstMedia('cover_'.$locale);
+
+        return $own ?? $this->getFirstMedia('cover');
     }
 
     public function category(): BelongsTo

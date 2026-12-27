@@ -332,6 +332,8 @@ return [
         'excerpt' => 'Excerpt',
         'body' => 'Content',
         'cover' => 'Cover image',
+        'cover_ar' => 'Arabic cover (optional)',
+        'cover_ar_help' => 'Shown on the Arabic pages instead of the cover above. Use it when the picture has writing in it.',
         'category' => 'Category',
         'services' => 'Services',
         'author' => 'Author',

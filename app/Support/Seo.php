@@ -124,7 +124,7 @@ final class Seo
             $order = match (true) {
                 $model instanceof Service => ['og', 'hero'],
                 $model instanceof Project => ['og', 'cover_image', 'cover_poster', 'cover_screenshot'],
-                $model instanceof Post => ['og', 'cover'],
+                $model instanceof Post => ['og', 'cover_'.Front::locale(), 'cover'],
                 $model instanceof Category, $model instanceof Page => ['og'],
                 default => ['og'],
             };

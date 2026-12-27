@@ -15,7 +15,7 @@
       @if ($p->published_at)<pubDate>{{ $p->published_at->toRssString() }}</pubDate>@endif
       @if ($cat = Content::postCategory($p))<category>{{ $cat->name }}</category>@endif
       <description>{{ $p->excerpt }}</description>
-      @if ($cover = $p->getFirstMedia('cover'))<media:content url="{{ Front::mediaSet($cover, 1200)['src'] }}" medium="image"/>@endif
+      @if ($cover = $p->coverFor())<media:content url="{{ Front::mediaSet($cover, 1200)['src'] }}" medium="image"/>@endif
     </item>
 @endforeach
   </channel>

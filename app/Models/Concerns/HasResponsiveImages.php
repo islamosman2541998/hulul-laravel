@@ -21,13 +21,13 @@ trait HasResponsiveImages
     /** Collections that get the sizes; logos and mascots are used as they are. */
     protected function responsiveCollections(): array
     {
-        return ['hero', 'cover', 'cover_image', 'cover_poster', 'cover_screenshot', 'media', 'blocks', 'og', 'content'];
+        return ['hero', 'cover', 'cover_ar', 'cover_image', 'cover_poster', 'cover_screenshot', 'media', 'blocks', 'og', 'content'];
     }
 
     /** Collections that can give the share image (spec 6.2). */
     protected function shareCollections(): array
     {
-        return ['og', 'hero', 'cover', 'cover_image', 'cover_poster', 'cover_screenshot', 'media'];
+        return ['og', 'hero', 'cover', 'cover_ar', 'cover_image', 'cover_poster', 'cover_screenshot', 'media'];
     }
 
     public function registerMediaConversions(?Media $media = null): void

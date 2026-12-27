@@ -81,6 +81,8 @@ class PostResource extends ContentResource
             Section::make(__('admin.common.media'))->schema([
                 SpatieMediaLibraryFileUpload::make('cover')->label(__('admin.posts.cover'))->collection('cover')
                     ->image()->imageEditor()->maxSize(Uploads::kb(10240)),
+                SpatieMediaLibraryFileUpload::make('cover_ar')->label(__('admin.posts.cover_ar'))->collection('cover_ar')
+                    ->helperText(__('admin.posts.cover_ar_help'))->image()->imageEditor()->maxSize(Uploads::kb(10240)),
             ]),
         ]);
     }
