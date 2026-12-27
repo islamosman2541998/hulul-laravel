@@ -113,7 +113,7 @@ class FrontController extends Controller
 
     public function renderWork(Project $p): View
     {
-        $seo = Seo::make($p->title, (string) $p->summary ?: $p->title, $p);
+        $seo = Seo::make($p->title, Seo::workDescription($p), $p);
 
         return view('front.pages.work-show', [
             'p' => $p, 'related' => Content::relatedProjects($p),

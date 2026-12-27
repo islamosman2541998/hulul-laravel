@@ -10,7 +10,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * What a missing front page does (spec 6.5): follow a redirect saved in the dashboard (counting the hit),
- * otherwise log the path and show the 404 page in the language of the link. The dashboard, JSON
+ * or send an old site's link to its page now (LegacyUrls), otherwise log the path and show the 404 page in the language of the link. The dashboard, JSON
  * requests and missing files (images, scripts) keep Laravel's plain response.
  */
 class NotFound
@@ -39,6 +39,9 @@ class NotFound
 
             if (preg_match(self::FILE_EXT, $path) || str_starts_with($path, 'storage/')) {
                 return null;
+            }
+            if (($request->isMethod('GET') || $request->isMethod('HEAD')) && ($legacy = LegacyUrls::target($path)) !== null) {
+                return redirect()->away(url('/'.$legacy), 301);
             }
 
             NotFoundLog::hit($path, $request->headers->get('referer'));

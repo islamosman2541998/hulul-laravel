@@ -104,12 +104,47 @@ final class Seo
         return filled($value) ? (string) $value : null;
     }
 
-    /** "%title% | Hulul" from the settings. */
+    /** Search results show about 60 characters of a title. */
+    public const TITLE_MAX = 60;
+
+    /**
+     * "%title% | Hulul" from the settings. A title that is already long enough goes alone,
+     * so the end of its own words is not cut off in search results for the site name.
+     */
     public static function template(string $title): string
     {
         $s = app(SeoSettings::class);
+        $full = strtr($s->title_template, ['%title%' => $title, '%sep%' => $s->separator, '%site%' => Front::tr($s->site_name)]);
 
-        return strtr($s->title_template, ['%title%' => $title, '%sep%' => $s->separator, '%site%' => Front::tr($s->site_name)]);
+        return mb_strlen($full) > self::TITLE_MAX && mb_strlen($title) >= 30 ? $title : $full;
+    }
+
+    /**
+     * A work's description: its summary, followed by what it was and for whom when the summary
+     * alone is too short to tell searchers (most summaries are one line).
+     */
+    public static function workDescription(Project $p): string
+    {
+        $summary = self::clip((string) $p->summary);
+        if (mb_strlen($summary) >= 110) {
+            return $summary;
+        }
+        $service = (string) $p->services->first()?->name;
+        $client = trim((string) $p->client_name);
+        $key = match (true) {
+            $service !== '' && $client !== '' => 'service_client',
+            $service !== '' => 'service',
+            $client !== '' => 'client',
+            default => 'plain',
+        };
+        $lead = $summary !== '' ? $summary : (string) $p->title;
+        $parts = [
+            preg_match('/[.!?؟]$/u', $lead) ? $lead : $lead.'.',
+            __('seo.work.'.$key, ['service' => $service, 'client' => $client]),
+            __('seo.work.agency'),
+        ];
+
+        return self::clip(implode(' ', array_filter($parts))); // the last sentences go when there is no room
     }
 
     public function schema(array ...$items): self
@@ -123,10 +158,19 @@ final class Seo
         return $this;
     }
 
-    /** Plain text, at most $max characters, cut on a word. */
-    public static function clip(string $text, int $max = 155): string
+    /**
+     * Plain text, at most $max characters. A longer one ends at its last full sentence when that
+     * keeps most of it; otherwise it is cut on a word with "…".
+     */
+    public static function clip(string $text, int $max = 160): string
     {
         $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($text))));
+        if (mb_strlen($text) <= $max) {
+            return $text;
+        }
+        if (preg_match('/^(.{'.intdiv($max, 2).',}[.!?؟])\s/u', mb_substr($text, 0, $max + 1), $m)) {
+            return $m[1];
+        }
 
         return Str::limit($text, $max, '…', preserveWords: true);
     }
