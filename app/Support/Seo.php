@@ -62,13 +62,12 @@ final class Seo
         $settings = app(SeoSettings::class);
         $locale = Front::locale();
 
-        $custom = $model && filled($model->seo_title ?? null) ? (string) $model->seo_title : null;
-        $seo->title = $custom ?? ($raw ? $title : self::template($title));
-        $seo->description = self::clip((string) (($model && filled($model->seo_description ?? null)) ? $model->seo_description : ($description ?: Front::tr($settings->default_description))));
-        $seo->canonical = $model && filled($model->seo_canonical ?? null) ? (string) $model->seo_canonical : Front::url(Front::$path);
+        $seo->title = self::own($model, 'seo_title') ?? ($raw ? $title : self::template($title));
+        $seo->description = self::clip(self::own($model, 'seo_description') ?? ($description ?: Front::tr($settings->default_description)));
+        $seo->canonical = self::own($model, 'seo_canonical') ?? Front::url(Front::$path);
         $seo->noindex = Front::$preview || (bool) ($model->noindex ?? false);
-        $seo->ogTitle = $model && filled($model->og_title ?? null) ? (string) $model->og_title : null;
-        $seo->ogDescription = $model && filled($model->og_description ?? null) ? self::clip((string) $model->og_description, 200) : null;
+        $seo->ogTitle = self::own($model, 'og_title');
+        $seo->ogDescription = ($og = self::own($model, 'og_description')) ? self::clip($og, 200) : null;
 
         foreach (Front::LOCALES as $l) {
             if (! $model || ! method_exists($model, 'isTranslatedIn') || $model->isTranslatedIn($l)) {
@@ -87,6 +86,22 @@ final class Seo
         }
 
         return $seo;
+    }
+
+    /**
+     * A field the editor filled for this page, or null. Translated fields are read in the current language only:
+     * one filled in English alone must not show on the Arabic page (the default comes instead).
+     */
+    private static function own(?Model $model, string $field): ?string
+    {
+        if (! $model) {
+            return null;
+        }
+        $value = method_exists($model, 'isTranslatableAttribute') && $model->isTranslatableAttribute($field)
+            ? $model->getTranslation($field, Front::locale(), false)
+            : ($model->{$field} ?? null);
+
+        return filled($value) ? (string) $value : null;
     }
 
     /** "%title% | Hulul" from the settings. */

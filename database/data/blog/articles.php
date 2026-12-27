@@ -5,10 +5,11 @@
  * Each article has a folder here named after its slug:
  *   ar.html, en.html: the body; "<!-- image:2 -->" and "<!-- image:3 -->" mark where the body pictures go;
  *   ar-1.webp ... ar-3.webp, en-1.webp ... en-3.webp: the pictures (1 is the cover); their writing is in that language.
+ * seo_title: the title for search results (about 60 characters at most), in both languages: an empty one would show the other language's.
  * alt: the alt text of pictures 1, 2 and 3. category and services are slugs of the existing services.
  * Used by Database\Seeders\BlogArticlesSeeder.
  *
- * @return list<array{slug: string, category: string, services: list<string>, title: array{ar: string, en: string}, description: array{ar: string, en: string}, alt: array{ar: list<string>, en: list<string>}}>
+ * @return list<array{slug: string, category: string, services: list<string>, title: array{ar: string, en: string}, seo_title: array{ar: string, en: string}, description: array{ar: string, en: string}, alt: array{ar: list<string>, en: list<string>}}>
  */
 return [
     [
@@ -19,9 +20,13 @@ return [
             'ar' => 'كيف تختار أفضل شركة تسويق إلكتروني؟ 7 معايير تساعدك على اتخاذ القرار',
             'en' => 'How to Choose the Best Digital Marketing Agency: 7 Key Criteria to Guide Your Decision',
         ],
+        'seo_title' => [
+            'ar' => 'كيف تختار أفضل شركة تسويق إلكتروني؟ 7 معايير مهمة',
+            'en' => 'How to Choose the Best Digital Marketing Agency: 7 Criteria',
+        ],
         'description' => [
             'ar' => 'اكتشف 7 معايير لاختيار أفضل شركة تسويق إلكتروني في مصر والسعودية، وتعرّف على كيفية تقييم الخبرة والخدمات والأسعار لضمان اختيار الشريك المناسب لنشاطك.',
-            'en' => 'Discover 7 criteria for choosing the best digital marketing agency in Egypt and Saudi Arabia, and learn how to assess experience, services and pricing to choose the right partner for your business.',
+            'en' => 'Discover 7 criteria for choosing the best digital marketing agency in Egypt and Saudi Arabia, and how to assess its experience, services and pricing.',
         ],
         'alt' => [
             'ar' => [
@@ -44,9 +49,13 @@ return [
             'ar' => 'التسويق عبر رسائل SMS: أهميته وكيفية استخدامه للوصول إلى العملاء',
             'en' => 'SMS Marketing: Its Benefits and How to Reach Your Customers Effectively',
         ],
+        'seo_title' => [
+            'ar' => 'التسويق عبر رسائل SMS: أهميته وكيفية استخدامه',
+            'en' => 'SMS Marketing: Benefits and How to Reach Your Customers',
+        ],
         'description' => [
             'ar' => 'اكتشف أهمية التسويق عبر رسائل SMS في الوصول المباشر إلى العملاء، وتعرّف على كيفية إنشاء حملات رسائل نصية فعالة تدعم المبيعات وتعزز ولاء العملاء.',
-            'en' => 'Discover the benefits of SMS marketing and learn how to create effective text message campaigns to reach customers, increase sales, and build brand loyalty.',
+            'en' => 'Discover the benefits of SMS marketing and learn to create effective text message campaigns that reach customers, increase sales, and build loyalty.',
         ],
         'alt' => [
             'ar' => [
@@ -69,9 +78,13 @@ return [
             'ar' => 'أهمية التسويق الرقمي في نجاح الشركات وزيادة المبيعات',
             'en' => 'The Importance of Digital Marketing for Business Success and Sales Growth',
         ],
+        'seo_title' => [
+            'ar' => 'أهمية التسويق الرقمي في نجاح الشركات وزيادة المبيعات',
+            'en' => 'The Importance of Digital Marketing for Business Success',
+        ],
         'description' => [
             'ar' => 'اكتشف أهمية التسويق الرقمي في نجاح الشركات، وكيف يساعد على الوصول إلى العملاء وزيادة المبيعات وتعزيز الوعي بالعلامة التجارية وتحقيق نمو مستدام.',
-            'en' => 'Discover the importance of digital marketing for business success and how it helps reach customers, increase sales, build brand awareness, and drive sustainable growth.',
+            'en' => 'Discover the importance of digital marketing for business success and how it helps reach customers, increase sales, build awareness, and drive growth.',
         ],
         'alt' => [
             'ar' => [
@@ -94,9 +107,13 @@ return [
             'ar' => 'كيف يساعد الموقع الإلكتروني الاحترافي في كسب ثقة العملاء وزيادة المبيعات؟',
             'en' => 'How a Professional Website Helps Build Customer Trust and Increase Sales',
         ],
+        'seo_title' => [
+            'ar' => 'كيف يكسب الموقع الإلكتروني الاحترافي ثقة العملاء؟',
+            'en' => 'How a Professional Website Builds Trust and Increases Sales',
+        ],
         'description' => [
             'ar' => 'اكتشف كيف يساعد الموقع الإلكتروني الاحترافي على بناء ثقة العملاء، وتعزيز مصداقية علامتك التجارية، وزيادة معدلات التحويل ودعم نمو أعمالك.',
-            'en' => 'Discover how a professional website helps build customer trust, strengthen brand credibility, attract new customers, increase conversions, and drive business growth.',
+            'en' => 'Discover how a professional website builds customer trust, strengthens brand credibility, attracts new customers, increases conversions, and drives growth.',
         ],
         'alt' => [
             'ar' => [
@@ -119,9 +136,13 @@ return [
             'ar' => 'أفضل استراتيجية تسويقية لزيادة مبيعاتك عبر السوشيال ميديا',
             'en' => 'The Best Social Media Marketing Strategy to Increase Your Sales',
         ],
+        'seo_title' => [
+            'ar' => 'أفضل استراتيجية لزيادة مبيعاتك عبر السوشيال ميديا',
+            'en' => 'Best Social Media Marketing Strategy to Increase Sales',
+        ],
         'description' => [
             'ar' => 'اكتشف أفضل استراتيجية تسويقية لزيادة مبيعاتك عبر السوشيال ميديا، وتعرّف على خطوات استهداف العملاء وصناعة المحتوى وإدارة الإعلانات وتحسين معدلات التحويل.',
-            'en' => 'Discover the best social media marketing strategy to increase sales through audience targeting, engaging content, paid advertising, and conversion optimization.',
+            'en' => 'Discover the best social media marketing strategy to increase sales through audience targeting, engaging content, paid ads, and conversion optimization.',
         ],
         'alt' => [
             'ar' => [
@@ -143,6 +164,10 @@ return [
         'title' => [
             'ar' => 'أشهر 7 أخطاء SEO تؤثر على ترتيب موقعك في محركات البحث',
             'en' => '7 Common SEO Mistakes That Affect Your Website Rankings',
+        ],
+        'seo_title' => [
+            'ar' => 'أشهر 7 أخطاء SEO تؤثر على ترتيب موقعك في محركات البحث',
+            'en' => '7 Common SEO Mistakes That Affect Website Rankings',
         ],
         'description' => [
             'ar' => 'تعرّف على أشهر 7 أخطاء SEO تؤثر على ترتيب موقعك في محركات البحث، واكتشف كيفية إصلاحها لتحسين ظهور موقعك في جوجل وزيادة الزيارات العضوية.',

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Enums\ContentStatus;
 use App\Models\Category;
 use App\Models\Post;
+use App\Models\Redirect;
 use App\Models\Service;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -21,6 +22,8 @@ use Throwable;
  * 3. Adds the new articles in Arabic and English, published, newest first: picture 1 is the cover
  *    (the English one is the main cover, the Arabic one is the cover_ar shown on Arabic pages),
  *    pictures 2 and 3 go inside each language's body as image blocks.
+ * 4. Points the links of removed articles (301, both languages) to the closest new article or to the blog,
+ *    so links already in Google or shared elsewhere keep working.
  *
  * Categories are kept; a missing category is created from its service. Safe to run again: it starts over.
  *
@@ -33,17 +36,29 @@ class BlogArticlesSeeder extends Seeder
 
     private const LOCALES = ['ar', 'en'];
 
+    /** The articles this replaced (December 2026) => the new article that covers the same ground, or null for the blog page. */
+    public const REPLACED = [
+        'strategy-before-campaign' => 'importance-of-digital-marketing',
+        'brand-identity-more-than-logo' => null,
+        'monthly-social-media-plan' => 'social-media-marketing-strategy',
+        'first-three-seconds-short-video' => null,
+        'website-launch-checklist' => 'professional-website-benefits',
+        'ai-customer-service-human-touch' => null,
+    ];
+
     public function run(): void
     {
         config(['queue.default' => 'sync', 'media-library.queue_connection_name' => 'sync']); // make the image sizes now
         $articles = require database_path('data/blog/articles.php');
         $this->checkFiles($articles);
 
+        $removedSlugs = Post::withTrashed()->pluck('slug')->all();
         $removed = $this->removeOldArticles();
         $author = User::query()->orderBy('id')->value('id');
         foreach ($articles as $i => $article) {
             $this->create($article, $i, $author);
         }
+        $this->redirect($removedSlugs, array_column($articles, 'slug'));
 
         $this->command?->info("Removed {$removed} old articles, added ".count($articles).'.');
     }
@@ -102,6 +117,7 @@ class BlogArticlesSeeder extends Seeder
             'slug' => $slug,
             'category_id' => $this->category($article['category'])?->id,
             'title' => $article['title'],
+            'seo_title' => $article['seo_title'],
             'excerpt' => $article['description'],
             'seo_description' => $article['description'],
             'body' => collect(self::LOCALES)->mapWithKeys(fn (string $l) => [$l => $this->body($article, $l)])->all(),
@@ -143,6 +159,34 @@ class BlogArticlesSeeder extends Seeder
 
             return '<div data-type="customBlock" data-config="'.e(json_encode($config, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)).'" data-id="figure"></div>';
         }, $html);
+    }
+
+    /**
+     * 301s from the removed articles' links to the closest new article or the blog, in both languages.
+     * Older redirects to a removed article now go straight to the new target; one that would hide a new article is removed.
+     *
+     * @param  list<string>  $removedSlugs
+     * @param  list<string>  $newSlugs
+     */
+    private function redirect(array $removedSlugs, array $newSlugs): void
+    {
+        $targets = self::REPLACED + array_fill_keys($removedSlugs, null);
+        foreach (['ar' => 'ar/', 'en' => ''] as $prefix) {
+            Redirect::query()->whereIn('from_path', array_map(fn (string $slug) => $prefix.'blog/'.$slug, $newSlugs))->delete();
+            foreach ($targets as $old => $new) {
+                if (in_array($old, $newSlugs, true)) {
+                    continue;
+                }
+                $to = $prefix.'blog'.($new ? '/'.$new : '');
+                Redirect::query()->where('to_path', $prefix.'blog/'.$old)->update(['to_path' => $to]); // no chains
+                Redirect::query()->updateOrCreate(['from_path' => $prefix.'blog/'.$old], [
+                    'to_path' => $to,
+                    'status' => 301,
+                    'is_active' => true,
+                    'note' => 'auto: article replaced',
+                ]);
+            }
+        }
     }
 
     /** The category with this slug; created from the service of the same slug when missing. */

@@ -121,6 +121,25 @@ class SeoWiringTest extends TestCase
         $this->assertStringNotContainsString('services/seo-service', $this->get('/sitemap-services.xml')->getContent());
     }
 
+    public function test_seo_fields_filled_in_one_language_stay_in_that_language(): void
+    {
+        $this->seoSettings();
+        $this->service([
+            'seo_title' => ['en' => 'English SEO title'],
+            'seo_description' => ['en' => 'English SEO description'],
+            'og_title' => ['en' => 'English share title'],
+        ]);
+
+        $ar = $this->get('/ar/services/seo-service')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>خدمة · حلول تجربة</title>', $ar);
+        $this->assertStringNotContainsString('English SEO', $ar);
+        $this->assertStringNotContainsString('English share title', $ar);
+
+        $en = $this->get('/services/seo-service')->assertOk()->getContent();
+        $this->assertStringContainsString('<title>English SEO title</title>', $en);
+        $this->assertStringContainsString('<meta property="og:title" content="English share title">', $en);
+    }
+
     public function test_dashboard_redirects_work(): void
     {
         Redirect::query()->create(['from_path' => 'old-page', 'to_path' => '/ar/contact', 'status' => 301, 'is_active' => true]);
