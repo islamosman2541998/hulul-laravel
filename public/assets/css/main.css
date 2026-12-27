@@ -168,7 +168,9 @@ html.locked { overflow: hidden; }
 .hero__links .tlink { gap: 9px; font-size: .88rem; padding-block: 4px; }
 [lang="en"] .hero__links .tlink { font-size: .72rem; }
 .hero__cta .pill { width: 100%; }
-.tlink--light { border-color: rgba(248, 250, 252, .3); }
+.tlink--light { color: var(--mint); border-color: rgba(84, 224, 197, .3); }
+.tlink--light:hover, .tlink--light:focus-visible { color: var(--text); border-color: currentColor; }
+.tlink--light:hover::before, .tlink--light:focus-visible::before { background: currentColor; }
 @media (prefers-reduced-motion: no-preference) {
   .js .hero__in > * { opacity: 0; transform: translateY(30px); }
   .js.is-ready .hero__in > * { opacity: 1; transform: none; transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
@@ -1162,7 +1164,7 @@ a.bcat:hover { color: var(--gold); }
 .aud__card:hover::before { transform: scaleX(1); }
 .aud__tag { font-family: var(--latin); font-size: .76rem; font-weight: 600; letter-spacing: .16em; color: var(--mint); text-transform: uppercase; line-height: 1.4; }
 .aud__card h3 { font-size: 1.3rem; line-height: 1.4; }
-.aud__card p { color: var(--muted); font-size: .98rem; line-height: 1.75; }
+.aud__card p { color: var(--muted); font-size: .98rem; line-height: 1.75; text-align: start !important; word-spacing: normal; }
 .aud__note { margin-top: clamp(24px, 3vw, 40px); color: var(--text); font-weight: 400; text-align: center; }
 
 /* success stories: the number is the most important thing in the card */
