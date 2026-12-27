@@ -15,7 +15,8 @@
     @if ($first)
     <article class="bfeat" data-cat="{{ Content::postCategory($first)?->slug }}">
       <a href="{{ Front::url('blog/'.$first->slug) }}">
-        <span class="bfeat__media">{{ Front::media($first->coverFor(), '', 1600) }}<span class="bfeat__tag">{{ $B['featured'] }}</span></span>
+        @php($cover = $first->coverFor())
+        <span class="bfeat__media" @if ($ratio = Front::mediaRatio($cover)) style="--ratio: {{ $ratio }}" @endif>{{ Front::media($cover, '', 1600) }}<span class="bfeat__tag">{{ $B['featured'] }}</span></span>
         <span class="bfeat__body">
           @include('front.blocks.blog-meta', ['p' => $first, 'link' => false])
           <h2>{{ $first->title }}</h2>

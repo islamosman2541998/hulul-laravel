@@ -186,6 +186,16 @@ class Front
         ));
     }
 
+    /** Width / height of a picture in the media library, read from its file; null when unknown. */
+    public static function mediaRatio(?Media $media): ?float
+    {
+        if (! $media || ! is_file($path = $media->getPath()) || ! ($size = @getimagesize($path)) || ! $size[1]) {
+            return null;
+        }
+
+        return round($size[0] / $size[1], 4);
+    }
+
     /**
      * src + srcset of a media file from its WebP sizes (w400/w800/w1200/w1600); the original until they exist.
      * $w is the width wanted for src.

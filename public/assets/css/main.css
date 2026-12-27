@@ -579,8 +579,9 @@ a.bcat:hover { color: var(--gold); }
 .bfeat a:hover .more::after, .bcard a:hover .more::after { background: var(--gold); }
 /* featured: image + text side by side */
 .bfeat { margin-bottom: 28px; }
-.bfeat a { grid-template-columns: minmax(0, 400px) 1fr; } /* a compact card: the square cover at most 400px */
-.bfeat__media { aspect-ratio: 1 / 1; } /* covers are square: shown whole, never cropped */
+/* the cover is shown whole, never cropped: the picture box takes the cover's own shape (--ratio, set by the page), 400px tall */
+.bfeat a { grid-template-columns: auto 1fr; }
+.bfeat__media { height: 400px; width: min(calc(400px * var(--ratio, 1)), 50vw); }
 .bfeat__media img { position: absolute; inset: 0; }
 .bfeat__tag { position: absolute; top: 18px; inset-inline-start: 18px; background: var(--gold); color: var(--bg); font-size: .8rem; font-weight: 700; padding: 6px 14px; border-radius: 999px; }
 .bfeat__body { align-content: center; gap: 14px; padding: clamp(24px, 3vw, 44px); }
@@ -628,7 +629,7 @@ a.bcat:hover { color: var(--gold); }
 .share__note { margin: 0; min-height: 1.4em; font-size: .86rem; color: var(--mint); }
 @media (max-width: 999px) {
   .bfeat a { grid-template-columns: 1fr; }
-  .bfeat__media { width: 100%; max-height: 400px; }
+  .bfeat__media { width: 100%; height: auto; aspect-ratio: var(--ratio, 1); }
   .bgrid { grid-template-columns: repeat(2, 1fr); }
   .post__grid { grid-template-columns: 1fr; }
   .post__aside { position: static; grid-row: 2; }
