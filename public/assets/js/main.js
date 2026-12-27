@@ -131,20 +131,22 @@
   /* counters */
   const nums = $$('[data-count]');
   if (nums.length) {
-    const fmt = (n) => n.toLocaleString('en-US');
+    // data-decimals: digits after the point (e.g. 10.3), 0 by default
+    const fmt = (n, d = 0) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
     const run = (el) => {
       const t = Number(el.dataset.count); const p = el.dataset.prefix || ''; const s = el.dataset.suffix || '';
-      if (rm) { el.textContent = p + fmt(t) + s; return; }
+      const d = Number(el.dataset.decimals) || 0; const f = Math.pow(10, d);
+      if (rm) { el.textContent = p + fmt(t, d) + s; return; }
       const start = performance.now();
       const tick = (now) => {
         const k = Math.min((now - start) / 2800, 1);
-        el.textContent = p + fmt(Math.round(t * (1 - Math.pow(1 - k, 3)))) + s;
+        el.textContent = p + fmt(Math.round(t * (1 - Math.pow(1 - k, 3)) * f) / f, d) + s;
         if (k < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
     const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { run(e.target); io.unobserve(e.target); } }), { threshold: 0.6 });
-    nums.forEach((el) => { if (!rm) el.textContent = (el.dataset.prefix || '') + '0' + (el.dataset.suffix || ''); io.observe(el); });
+    nums.forEach((el) => { if (!rm) el.textContent = (el.dataset.prefix || '') + fmt(0, Number(el.dataset.decimals) || 0) + (el.dataset.suffix || ''); io.observe(el); });
   }
 
   let syncCardVideos = () => {};
@@ -181,6 +183,113 @@
     }));
     if (more) more.addEventListener('click', () => { shown += step; render(); });
     render();
+  });
+
+  /* work cards on phones (home): a swiper. Touch scrolls natively (snap), a mouse drags; arrows; autoplay that
+     stops while touched, dragged, focused, off screen or in a hidden tab, and starts again a moment later. */
+  $$('[data-wswipe]').forEach((track) => {
+    const sec = track.closest('[data-work]');
+    const nav = $('[data-wswipe-nav]', sec);
+    const count = $('[data-wswipe-count]', sec);
+    const bar = $('[data-wswipe-bar]', sec);
+    const mq = matchMedia('(max-width: 640px)');
+    const dirSign = rtl ? -1 : 1;
+    const behavior = rm ? 'auto' : 'smooth';
+    const interval = 4500;
+    const cards = () => $$('.wcard', track).filter((c) => !c.classList.contains('is-out') && !c.classList.contains('is-more'));
+    const stepW = () => { const c = cards(); return c[1] ? Math.abs(c[1].offsetLeft - c[0].offsetLeft) : track.clientWidth; };
+    const maxPos = () => Math.max(0, track.scrollWidth - track.clientWidth);
+    const pos = () => Math.abs(track.scrollLeft);
+    const last = () => Math.max(0, cards().length - 1);
+    const measured = () => (pos() >= maxPos() - 2 ? last() : Math.min(last(), Math.round(pos() / stepW())));
+    // the card in front; while an arrow or the autoplay moves the cards it is the one they are moving to
+    let cur = 0; let flying = false; let flyTimer = 0;
+    const index = () => (flying ? cur : measured());
+    const land = () => { clearTimeout(flyTimer); flying = false; cur = measured(); update(); };
+    const scrollToIndex = (i, b = behavior) => {
+      cur = Math.min(Math.max(i, 0), last());
+      flying = b === 'smooth';
+      clearTimeout(flyTimer);
+      if (flying) flyTimer = setTimeout(land, 'onscrollend' in window ? 2000 : 700);
+      track.scrollTo({ left: Math.min(cur * stepW(), maxPos()) * dirSign, behavior: b });
+    };
+    track.addEventListener('scrollend', () => { if (flying) land(); });
+
+    const update = () => {
+      const n = cards().length;
+      const on = mq.matches && n > 1;
+      nav.hidden = !on;
+      if (!on) return;
+      const i = index();
+      count.textContent = `${i + 1} / ${n}`;
+      bar.style.setProperty('--p', `${((i + 1) / n) * 100}%`);
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); }, { passive: true });
+
+    let visible = false; let holding = false; let timer = 0; let resume = 0;
+    const paused = () => rm || !mq.matches || holding || !visible || document.hidden || cards().length < 2;
+    const restart = () => {
+      clearInterval(timer);
+      timer = paused() ? 0 : setInterval(() => goTo(index() + 1), interval);
+    };
+    const goTo = (i) => { scrollToIndex(i > last() ? 0 : i < 0 ? last() : i); update(); restart(); };
+    // a touch, a drag or the keyboard holds the autoplay; it comes back a few seconds after the hand leaves
+    const hold = () => { clearTimeout(resume); holding = true; restart(); };
+    const release = (wait = 3000) => { clearTimeout(resume); resume = setTimeout(() => { holding = false; restart(); }, wait); };
+
+    $('[data-wswipe-next]', nav).addEventListener('click', () => { goTo(index() + 1); hold(); release(6000); });
+    $('[data-wswipe-prev]', nav).addEventListener('click', () => { goTo(index() - 1); hold(); release(6000); });
+    track.addEventListener('touchstart', () => { flying = false; hold(); }, { passive: true });
+    track.addEventListener('touchend', () => release(), { passive: true });
+    track.addEventListener('touchcancel', () => release(), { passive: true });
+    track.addEventListener('focusin', hold);
+    track.addEventListener('focusout', () => release());
+    document.addEventListener('visibilitychange', restart);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; restart(); }, { threshold: 0.35 }).observe(track);
+    const onMedia = () => { if (!mq.matches) track.scrollLeft = 0; update(); restart(); };
+    mq.addEventListener ? mq.addEventListener('change', onMedia) : mq.addListener(onMedia);
+    // a filter shows other cards: back to the first one
+    $$('[data-filter]', sec).forEach((b) => b.addEventListener('click', () => { scrollToIndex(0, 'auto'); update(); restart(); }));
+
+    /* mouse drag (touch screens scroll on their own) */
+    let startX = 0; let startLeft = 0; let dragging = false; let moved = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (!mq.matches || e.pointerType !== 'mouse' || e.button !== 0) return;
+      dragging = true; moved = false; hold();
+      startX = e.clientX; startLeft = track.scrollLeft;
+    });
+    track.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 6) { moved = true; track.classList.add('is-drag'); track.setPointerCapture(e.pointerId); }
+      if (moved) track.scrollLeft = startLeft - dx;
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (track.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+      if (moved) {
+        const dx = (e.clientX - startX) * dirSign; // > 0 means towards the previous card
+        const raw = pos() / stepW();
+        track.classList.remove('is-drag');
+        flying = false;
+        scrollToIndex(Math.abs(dx) < 40 ? Math.round(raw) : dx > 0 ? Math.floor(raw) : Math.ceil(raw));
+      }
+      release();
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    // a drag is not a click: the card (and its viewer) stays closed
+    track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+
+    update();
+  });
+
+  /* home 2027 sections: their cards rise in one after another when the list comes on screen */
+  $$('[data-inview]').forEach((list) => {
+    const lio = new IntersectionObserver(([e]) => { if (e.isIntersecting) { list.classList.add('is-in'); lio.disconnect(); } }, { threshold: 0.15 });
+    lio.observe(list);
   });
 
   /* partner logos grid: the logos fade in one after another when it comes on screen */

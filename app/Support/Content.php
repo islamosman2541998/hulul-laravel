@@ -10,6 +10,7 @@ use App\Models\Partner;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\SuccessStory;
 use App\Models\Testimonial;
 use App\Models\Vacancy;
 use App\Settings\HomeSettings;
@@ -176,6 +177,12 @@ class Content
     public static function testimonials(): Collection
     {
         return once(fn () => Testimonial::query()->visible()->ordered()->with('media')->get());
+    }
+
+    /** Client success stories shown in this language, in the dashboard order. */
+    public static function successStories(): Collection
+    {
+        return once(fn () => SuccessStory::query()->visible()->ordered()->get());
     }
 
     public static function partners(): Collection

@@ -17,9 +17,20 @@
       <button type="button" class="is-on" data-filter="all" aria-pressed="true">{{ $W['all'] }}</button>
       @foreach ($filters as $filterService)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $filterService->slug }}" aria-pressed="false">{{ $filterService->name }}</button>@endforeach
     </div>
-    <ul class="wgrid" data-grid>
+    <ul class="wgrid" data-grid @unless ($page) data-wswipe aria-label="{{ $W['h2'] }}" @endunless>
       @foreach ($items as $i => $w)@include('front.blocks.work-card')@endforeach
     </ul>
+    @unless ($page)
+    {{-- phones: the cards become a swiper (drag or swipe, arrows, autoplay that stops on touch); main.js [data-wswipe] --}}
+    <div class="wswipe__nav" data-wswipe-nav hidden>
+      <span class="wswipe__count" aria-hidden="true" data-wswipe-count></span>
+      <span class="wswipe__bar" aria-hidden="true"><i data-wswipe-bar></i></span>
+      <div class="wswipe__arrows">
+        <button type="button" class="wswipe__btn" data-wswipe-prev aria-label="{{ $lang === 'ar' ? 'العمل السابق' : 'Previous work' }}">{{ Icon::get('arrow', $rtl ? 'i i--flip' : null) }}</button>
+        <button type="button" class="wswipe__btn" data-wswipe-next aria-label="{{ $lang === 'ar' ? 'العمل التالي' : 'Next work' }}">{{ Icon::get('arrow', $rtl ? null : 'i i--flip') }}</button>
+      </div>
+    </div>
+    @endunless
     <p class="work__empty" hidden data-empty>{{ $W['empty'] }}</p>
     @if ($page)<div class="work__more"><button type="button" class="box-btn" data-more>{{ $V['loadMore'] }}</button></div>@endif
   </div>

@@ -62,10 +62,28 @@ class HomeSettings extends Settings
 
     public ?string $about_image_en;
 
+    /** "Our mission" (after the hero): ['eyebrow' => [ar, en], 'words' => [[ar, en], ...], 'text' => [...], 'tagline' => [...]] */
+    public array $mission;
+
+    /** "Who we serve": eyebrow, title, note, items [['tag' => 'LEAD', 'title' => [ar, en], 'text' => [...]], ...] */
+    public array $audiences;
+
+    /** client success stories: eyebrow, title, text, button, url, items [['stat' => '5x', 'stat_label', 'title', 'sector', 'period' => [ar, en]], ...] */
+    public array $success;
+
+    /** ad campaign numbers: eyebrow, title, note, items [['prefix' => '+', 'value' => '10.3', 'suffix' => 'M', 'label' => [ar, en]], ...] */
+    public array $ads;
+
+    /** "Why Hulul" (home and about page): eyebrow, title, items [['icon' => 'globe', 'title' => [ar, en], 'text' => [...]], ...] */
+    public array $why;
+
+    /** ways to work together and how we work: eyebrow, title, models_title, models, steps_title, steps, button, url */
+    public array $engage;
+
     public static function group(): string
     {
         return 'home';
     }
 
-    public const SECTIONS = ['about', 'services', 'work', 'clients', 'faq', 'testi', 'cta'];
+    public const SECTIONS = ['mission', 'about', 'audiences', 'services', 'work', 'success', 'ads', 'clients', 'testi', 'why', 'engage', 'faq', 'cta'];
 }

@@ -53,7 +53,13 @@
 @foreach ($home->sections as $section)
   @continue(empty($section['visible']))
   @switch($section['key'])
+    @case('mission') @include('front.blocks.home.mission') @break
     @case('about') @include('front.blocks.we-are') @break
+    @case('audiences') @include('front.blocks.home.audiences') @break
+    @case('success') @include('front.blocks.home.success') @break
+    @case('ads') @include('front.blocks.home.ads') @break
+    @case('why') @include('front.blocks.home.why') @break
+    @case('engage') @include('front.blocks.home.engage') @break
     @case('services') @include('front.blocks.services', ['services' => Content::homeServices()]) @break
     @case('work') @include('front.blocks.work') @break
     @case('clients') @include('front.blocks.clients', ['withText' => false]) @break

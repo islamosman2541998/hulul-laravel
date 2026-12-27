@@ -196,6 +196,7 @@ class SeoSeeder extends Seeder
             '- [About Hulul]('.Front::url('about', 'en').')',
             '- [Services]('.Front::url('services', 'en').')',
             '- [Work]('.Front::url('work', 'en').')',
+            '- [Client success stories]('.Front::url('success-stories', 'en').')',
             '- [Blog]('.Front::url('blog', 'en').')',
             '- [Contact]('.Front::url('contact', 'en').')',
             '- [Start a project]('.Front::url('start-project', 'en').')',

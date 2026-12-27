@@ -21,7 +21,7 @@ class Sitemap
 {
     public const PARTS = ['pages', 'services', 'work', 'blog', 'jobs'];
 
-    private const PAGE_PATHS = ['about' => 'about', 'services' => 'services', 'work' => 'work', 'blog' => 'blog', 'contact' => 'contact', 'start' => 'start-project', 'privacy' => 'privacy', 'terms' => 'terms', 'jobs' => 'jobs'];
+    private const PAGE_PATHS = ['about' => 'about', 'services' => 'services', 'work' => 'work', 'blog' => 'blog', 'contact' => 'contact', 'start' => 'start-project', 'privacy' => 'privacy', 'terms' => 'terms', 'jobs' => 'jobs', 'success-stories' => 'success-stories'];
 
     public static function index(): string
     {

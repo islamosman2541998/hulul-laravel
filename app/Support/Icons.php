@@ -44,6 +44,12 @@ class Icons
             'chevR' => self::sv(self::ln('m9 6 6 6-6 6')),
             'globe' => self::sv($globe),
             'check' => self::sv(self::ln('m5 12.5 4.5 4.5L19 7.5')),
+            // "Why Hulul" cards (home 2027)
+            'team' => self::sv('<circle cx="9" cy="8.5" r="3" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17" cy="9.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.5"/>'.self::ln('M3.5 19c.4-3.2 2.6-5.2 5.5-5.2s5.1 2 5.5 5.2M15 14.2c.6-.3 1.3-.4 2-.4 2.2 0 3.8 1.6 4 4.2')),
+            'search' => self::sv('<circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/>'.self::ln('m15 15 5.5 5.5M8 10.5h5M10.5 8v5')),
+            'steps' => self::sv(self::ln('M4 6.5h2M4 12h2M4 17.5h2M9.5 6.5H20M9.5 12H20M9.5 17.5H16')),
+            'chart' => self::sv(self::ln('M4 20h16M7 16.5v-4M11.5 16.5V8.5M16 16.5V11M6 9.5l5-4.5 3.5 3L19 4.5')),
+            'sliders' => self::sv('<circle cx="15" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="1.5"/>'.self::ln('M4 7h9M17 7h3M4 17h3M11 17h9')),
             'whatsapp' => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 0 0 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.7a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>',
             'facebook' => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21z"/></svg>',
             'instagram' => '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>',

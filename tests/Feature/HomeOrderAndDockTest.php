@@ -2,26 +2,29 @@
 
 namespace Tests\Feature;
 
+use App\Models\Page;
 use App\Models\Testimonial;
+use App\Settings\HomeSettings;
+use Database\Seeders\SampleTestimonialsSeeder;
 use Database\Seeders\TestimonialsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Home: work, then the call to action, testimonials and FAQ; the consultation button docked on every page; no banner under about. */
+/** Home: the call to action last, after the FAQ (2027 brief); the consultation button docked on every page; no banner under about. */
 class HomeOrderAndDockTest extends TestCase
 {
     use RefreshDatabase;
 
     public function test_home_section_order(): void
     {
-        $keys = collect(app(\App\Settings\HomeSettings::class)->sections)->pluck('key')->all();
-        $this->assertSame(['work', 'cta', 'testi', 'faq'], array_values(array_slice($keys, array_search('work', $keys, true))));
+        $keys = collect(app(HomeSettings::class)->sections)->pluck('key')->all();
+        $this->assertSame(['why', 'engage', 'faq', 'cta'], array_values(array_slice($keys, -4)));
     }
 
     public function test_the_consultation_button_is_docked_on_every_page(): void
     {
         // pages are cached per run: create the inner page before the first request
-        \App\Models\Page::query()->create(['key' => 'start', 'title' => ['ar' => 'ابدأ مشروعك', 'en' => 'Start a project'], 'status' => 'published', 'published_at' => now(), 'is_active' => true]);
+        Page::query()->create(['key' => 'start', 'title' => ['ar' => 'ابدأ مشروعك', 'en' => 'Start a project'], 'status' => 'published', 'published_at' => now(), 'is_active' => true]);
         $home = $this->get('/ar')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('/<a class="pill fcta[^"]*"[^>]*data-fcta\s+hidden/', $home);
         $this->assertStringNotContainsString('we__wide', $home);
@@ -48,8 +51,8 @@ class HomeOrderAndDockTest extends TestCase
     {
         Testimonial::query()->create(['client_name' => ['ar' => 'قديم'], 'quote' => ['ar' => 'نص قديم'], 'status' => 'published', 'published_at' => now()]);
 
-        $this->seed(\Database\Seeders\SampleTestimonialsSeeder::class);
-        $this->seed(\Database\Seeders\SampleTestimonialsSeeder::class);
+        $this->seed(SampleTestimonialsSeeder::class);
+        $this->seed(SampleTestimonialsSeeder::class);
 
         $this->assertSame(6, Testimonial::query()->count());
         $this->assertSame(0, Testimonial::query()->where('client_name->ar', 'قديم')->count());

@@ -12,6 +12,7 @@ use App\Filament\Support\Lang;
 use App\Models\Page;
 use App\Support\Uploads;
 use BackedEnum;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
@@ -109,6 +110,9 @@ class PageResource extends ContentResource
                         TextInput::make("sections.{$l}.apply_title")->label($j('apply_title')),
                         Textarea::make("sections.{$l}.apply_text")->label($j('apply_text'))->rows(2),
                     ]),
+
+                    // client success stories page
+                    ...self::storiesFields($l),
                 ], ['title']),
             ]),
             ContentForm::seo('title', 'intro'),
@@ -118,6 +122,35 @@ class PageResource extends ContentResource
                 SpatieMediaLibraryFileUpload::make('hero')->label(__('admin.pages.hero'))->collection('hero')->image()->imageEditor()->maxSize(Uploads::kb(10240)),
             ])->visible(fn (Get $get) => ! self::is($get, 'privacy', 'terms')),
         ]);
+    }
+
+    /** Texts of the success stories page: the numbers under the title, the tabs and the end of the page. */
+    private static function storiesFields(string $l): array
+    {
+        $s = fn (string $k) => __('admin.pages.stories.'.$k);
+        $visible = fn (Get $get) => self::is($get, 'success-stories');
+
+        return [
+            Repeater::make("sections.{$l}.stats")->label($s('stats'))->visible($visible)
+                ->schema([
+                    TextInput::make('value')->label($s('stat_value'))->required()->maxLength(20),
+                    TextInput::make('label')->label($s('stat_label'))->maxLength(120),
+                ])
+                ->columns(['default' => 1, 'md' => 2])->maxItems(4)->defaultItems(0)->reorderableWithDragAndDrop(),
+            Fieldset::make($s('tabs'))->columns(['default' => 1, 'md' => 2])->visible($visible)->schema([
+                TextInput::make("sections.{$l}.tab_all")->label($s('tab_all'))->columnSpanFull(),
+                ...collect(['business', 'social', 'ads'])->flatMap(fn (string $c) => [
+                    TextInput::make("sections.{$l}.tab_{$c}")->label($s('tab_'.$c)),
+                    TextInput::make("sections.{$l}.tab_{$c}_text")->label($s('tab_text')),
+                ])->all(),
+            ]),
+            Fieldset::make($s('end'))->columns(1)->visible($visible)->schema([
+                TextInput::make("sections.{$l}.partners_title")->label($s('partners_title')),
+                Textarea::make("sections.{$l}.partners_text")->label($s('partners_text'))->rows(2),
+                TextInput::make("sections.{$l}.pdf_button")->label($s('pdf_button'))->helperText($s('pdf_help')),
+                TextInput::make("sections.{$l}.cta_button")->label($s('cta_button')),
+            ]),
+        ];
     }
 
     public static function table(Table $table): Table

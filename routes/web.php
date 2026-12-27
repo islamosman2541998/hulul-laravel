@@ -52,6 +52,7 @@ foreach (Front::LOCALES as $locale) {
             Route::get('services/{slug}', 'service')->name('service');
             Route::get('work', 'work')->name('work');
             Route::get('work/{slug}', 'workShow')->name('work.show');
+            Route::get('success-stories', 'successStories')->name('success');
             Route::get('blog', 'blog')->name('blog');
             Route::get('blog/category/{slug}', 'category')->name('category');
             Route::get('blog/{slug}', 'post')->name('post');

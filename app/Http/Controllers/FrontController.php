@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Service;
+use App\Models\SuccessStory;
 use App\Settings\SeoSettings;
 use App\Support\Content;
 use App\Support\Front;
@@ -35,6 +36,7 @@ class FrontController extends Controller
             'privacy', 'terms' => view('front.pages.legal', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro ?: $page->title, $page)]),
             'thanks' => view('front.pages.thanks', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro, $page)]),
             'start' => view('front.pages.start', ['page' => $page, 'active' => '', 'seo' => Seo::make($page->title, $page->intro, $page)]),
+            'success-stories' => $this->renderSuccessStories($page),
             default => view('front.pages.'.$page->key, ['page' => $page, 'active' => $page->key, 'seo' => $this->pageSeo($page)]),
         };
     }
@@ -118,6 +120,25 @@ class FrontController extends Controller
         return view('front.pages.work-show', [
             'p' => $p, 'related' => Content::relatedProjects($p),
             'seo' => $seo->schema(Schema::creativeWork($p, $seo)), 'active' => 'work',
+        ]);
+    }
+
+    /** Client success stories (designer brief 2027, section 07): tabs of story cards, each opening the full story. */
+    public function successStories(): View
+    {
+        return $this->renderPage($this->page('success-stories'));
+    }
+
+    private function renderSuccessStories(Page $page): View
+    {
+        $stories = Content::successStories();
+        $seo = Seo::make($page->title, $page->intro, $page);
+
+        return view('front.pages.success-stories', [
+            'page' => $page, 'active' => 'success-stories',
+            'stories' => $stories->where('category', '!=', 'partnership')->values(),
+            'partners' => $stories->where('category', 'partnership')->values(),
+            'seo' => $seo->schema(Schema::collection($page->title, $seo->description, $stories->map(fn (SuccessStory $s) => Front::url('success-stories').'#'.$s->slug))),
         ]);
     }
 

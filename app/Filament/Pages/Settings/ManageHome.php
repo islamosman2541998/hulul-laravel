@@ -8,6 +8,7 @@ use App\Settings\HomeSettings;
 use BackedEnum;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -43,6 +44,12 @@ class ManageHome extends SettingsBase
 
     /** sections that have their own heading texts */
     private const HEADED = ['services', 'work', 'clients', 'faq', 'testi', 'cta'];
+
+    /** icons a "Why Hulul" card can use (App\Support\Icons) */
+    public const WHY_ICONS = ['globe', 'team', 'search', 'steps', 'chart', 'sliders', 'check', 'link', 'site', 'doc'];
+
+    /** lists inside the home 2027 sections: [setting => [lists]] (the repeaters' keys are dropped on save) */
+    private const BLOCK_LISTS = ['mission' => ['words'], 'audiences' => ['items'], 'success' => ['items'], 'ads' => ['items'], 'why' => ['items'], 'engage' => ['models', 'steps']];
 
     public function form(Schema $schema): Schema
     {
@@ -117,6 +124,7 @@ class ManageHome extends SettingsBase
                         ]),
                     ]),
                 ]),
+                Tab::make($t('tab_blocks'))->icon(Heroicon::OutlinedSparkles)->schema(self::blocksSchema()),
                 Tab::make($t('tab_numbers'))->icon(Heroicon::OutlinedChartBar)->schema([
                     Section::make($t('numbers'))->description($t('numbers_help'))->schema([
                         Repeater::make('numbers')->hiddenLabel()
@@ -135,9 +143,127 @@ class ManageHome extends SettingsBase
         ]);
     }
 
+    /**
+     * Arabic and English fields of one text, side by side.
+     *
+     * @return array<int, TextInput|Textarea>
+     */
+    private static function pair(string $name, string $label, bool $long = false, bool $required = false): array
+    {
+        return array_map(function (string $l) use ($name, $label, $long, $required) {
+            $path = $name === '' ? $l : "{$name}.{$l}";
+            $field = $long ? Textarea::make($path)->rows(3) : TextInput::make($path);
+
+            return $field->label($label.' ('.__('admin.lang.'.$l).')')->required($required && $l === 'ar')
+                ->extraInputAttributes(['dir' => $l === 'ar' ? 'rtl' : 'ltr']);
+        }, ['ar', 'en']);
+    }
+
+    /** a list of items inside a section (cards, steps, numbers) */
+    private static function list(string $name, array $schema, string $titleField, int $max): Repeater
+    {
+        return Repeater::make($name)->label(__('admin.home.blocks.items'))
+            ->schema([Grid::make(['default' => 1, 'md' => 2])->schema($schema)])
+            ->reorderableWithDragAndDrop()->collapsible()->collapsed()->maxItems($max)->minItems(1)
+            ->itemLabel(fn (array $state): ?string => data_get($state, $titleField.'.ar') ?: data_get($state, $titleField.'.en') ?: data_get($state, $titleField));
+    }
+
+    /**
+     * The six home 2027 sections (designer brief): texts in both languages and their cards.
+     * Their order and show/hide are in the sections tab.
+     *
+     * @return array<int, Section>
+     */
+    private static function blocksSchema(): array
+    {
+        $b = fn (string $k) => __('admin.home.blocks.'.$k);
+        $s = fn (string $k) => __('admin.home.sections_list.'.$k);
+        $head = fn (string $key, bool $text = false) => [
+            ...self::pair("{$key}.eyebrow", $b('eyebrow')),
+            ...self::pair("{$key}.title", $b('title'), required: true),
+            ...($text ? self::pair("{$key}.text", $b('text'), true) : []),
+        ];
+        $section = fn (string $key, array $schema) => Section::make($s($key))->description($b($key.'_help'))
+            ->collapsible()->collapsed()->columns(['default' => 1, 'md' => 2])->schema($schema);
+
+        return [
+            $section('mission', [
+                ...self::pair('mission.eyebrow', $b('eyebrow')),
+                self::list('mission.words', self::pair('', $b('word'), required: true), 'ar', 6)->label($b('words'))->columnSpanFull(),
+                ...self::pair('mission.text', $b('text'), true),
+                ...self::pair('mission.tagline', $b('tagline')),
+            ]),
+            $section('audiences', [
+                ...$head('audiences'),
+                self::list('audiences.items', [
+                    TextInput::make('tag')->label($b('tag'))->helperText($b('tag_help'))->extraInputAttributes(['dir' => 'ltr'])->columnSpanFull(),
+                    ...self::pair('title', $b('card_title'), required: true),
+                    ...self::pair('text', $b('text'), true),
+                ], 'title', 8)->columnSpanFull(),
+                ...self::pair('audiences.note', $b('note')),
+            ]),
+            $section('success', [
+                ...$head('success', true),
+                self::list('success.items', [
+                    TextInput::make('stat')->label($b('stat'))->helperText($b('stat_help'))->required()->maxLength(12)->extraInputAttributes(['dir' => 'ltr'])->columnSpanFull(),
+                    ...self::pair('stat_label', $b('stat_label')),
+                    ...self::pair('title', $b('card_title'), required: true),
+                    ...self::pair('sector', $b('sector')),
+                    ...self::pair('period', $b('period')),
+                ], 'title', 8)->columnSpanFull(),
+                ...self::pair('success.button', $b('button')),
+                TextInput::make('success.url')->label($b('url'))->helperText($b('success_url_help'))->columnSpanFull(),
+            ]),
+            $section('ads', [
+                ...$head('ads'),
+                self::list('ads.items', [
+                    Grid::make(3)->columnSpanFull()->schema([
+                        TextInput::make('prefix')->label(__('admin.home.prefix'))->maxLength(3),
+                        TextInput::make('value')->label(__('admin.home.value'))->helperText($b('value_help'))->numeric()->required(),
+                        TextInput::make('suffix')->label(__('admin.home.suffix'))->maxLength(4),
+                    ]),
+                    ...self::pair('label', __('admin.home.label'), required: true),
+                ], 'label', 9)->itemLabel(fn (array $state): string => ($state['prefix'] ?? '').($state['value'] ?? '').($state['suffix'] ?? ''))->columnSpanFull(),
+                ...self::pair('ads.note', $b('note')),
+            ]),
+            $section('why', [
+                ...$head('why'),
+                self::list('why.items', [
+                    Select::make('icon')->label($b('icon'))->required()->native(false)->columnSpanFull()
+                        ->options(collect(self::WHY_ICONS)->mapWithKeys(fn (string $i) => [$i => __('admin.home.blocks.icons.'.$i)])->all()),
+                    ...self::pair('title', $b('card_title'), required: true),
+                    ...self::pair('text', $b('text'), true),
+                ], 'title', 9)->columnSpanFull(),
+            ]),
+            $section('engage', [
+                ...$head('engage'),
+                ...self::pair('engage.models_title', $b('models_title')),
+                self::list('engage.models', [...self::pair('title', $b('card_title'), required: true), ...self::pair('text', $b('text'), true)], 'title', 6)->label($b('models'))->columnSpanFull(),
+                ...self::pair('engage.steps_title', $b('steps_title')),
+                self::list('engage.steps', [...self::pair('title', $b('card_title'), required: true), ...self::pair('text', $b('text'), true)], 'title', 6)->label($b('steps'))->columnSpanFull(),
+                ...self::pair('engage.button', $b('button')),
+                TextInput::make('engage.url')->label($b('url'))->helperText($b('engage_url_help'))->columnSpanFull(),
+            ]),
+        ];
+    }
+
     protected function mutateFormDataBeforeSave(array $data): array
     {
         $data = parent::mutateFormDataBeforeSave($data);
+        foreach (self::BLOCK_LISTS as $block => $lists) {
+            foreach ($lists as $list) {
+                $data[$block][$list] = array_values($data[$block][$list] ?? []);
+            }
+        }
+        foreach ($data['ads']['items'] as &$item) {
+            $item['value'] = (string) ($item['value'] ?? '0');
+            $item['prefix'] ??= '';
+            $item['suffix'] ??= '';
+        }
+        unset($item);
+        foreach (['success', 'engage'] as $block) {
+            $data[$block]['url'] = filled($data[$block]['url'] ?? null) ? trim($data[$block]['url']) : null;
+        }
         foreach (['sections', 'numbers'] as $k) {
             $data[$k] = array_values($data[$k] ?? []);
         }
