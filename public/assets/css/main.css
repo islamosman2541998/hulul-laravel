@@ -165,8 +165,8 @@ html.locked { overflow: hidden; }
 .hero__sub { margin-top: 28px; max-width: 64ch; color: var(--muted); font-size: clamp(1.02rem, .95rem + .3vw, 1.2rem); }
 .hero__cta { display: inline-grid; gap: 18px; margin-top: 36px; }
 .hero__links { display: flex; justify-content: space-between; gap: 24px; }
-.hero__links .tlink { gap: 9px; font-size: .88rem; padding-block: 4px; }
-[lang="en"] .hero__links .tlink { font-size: .72rem; }
+.hero__links .tlink { gap: 9px; font-size: 1rem; font-weight: 700; padding-block: 4px; }
+[lang="en"] .hero__links .tlink { font-size: clamp(.75rem, 3.75vw, .85rem); }
 .hero__cta .pill { width: 100%; }
 .tlink--light { color: var(--mint); border-color: rgba(84, 224, 197, .3); }
 .tlink--light:hover, .tlink--light:focus-visible { color: var(--text); border-color: currentColor; }
@@ -728,6 +728,7 @@ a.bcat:hover { color: var(--gold); }
   .wcard__btn { aspect-ratio: 4 / 5; }
   .hero__cta { gap: 16px; }
   .hero__links { gap: 18px; }
+  [lang="en"] .hero__links .tlink { letter-spacing: .05em; }
   .hero__nav { bottom: 22px; gap: 12px; }
   .hero__arrow { display: none; }
   .wa { left: 18px; bottom: 18px; }
