@@ -2,7 +2,7 @@
   <div class="wrap ftr__grid">
     <div class="ftr__brand">
       <img src="{{ asset('assets/img/brand/logo-white.svg') }}" alt="{{ $T['logoAlt'] }}" width="150" height="50" loading="lazy">
-      <p>{{ $T['footerTag'] }}</p>
+      <p>{{ Front::txt($T['footerTag']) }}</p>
       <ul class="social">@include('front.partials.socials')</ul>
     </div>
     <div>
@@ -31,7 +31,7 @@
 <div class="wa" data-wa>
   @if ($dock)<a class="pill fcta" href="{{ $dock['primary_url'] }}" data-track-consultation data-fcta @if ($onHome) hidden @endif>{{ $dock['primary_text'] }}</a>@endif
   <div class="wa__menu" id="wa-menu" hidden>
-    <p>{{ $T['waChoose'] }}</p>
+    <p>{{ Front::txt($T['waChoose']) }}</p>
     @foreach ($site['branches'] as $b)<a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $b['name'][$lang] }}</a>@endforeach
   </div>
   <div class="wa__row">
