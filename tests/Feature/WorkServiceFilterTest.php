@@ -125,10 +125,13 @@ class WorkServiceFilterTest extends TestCase
         $this->project('inactive', 'Hidden', $services['web'])->update(['is_active' => false]);
         Project::query()->where('slug', 'store-work')->update(['title' => ['en' => 'Shop', 'ar' => 'متجر']]);
 
-        $this->get('/ar')->assertOk()
+        $home = $this->get('/ar')->assertOk()
             ->assertSee('data-work-open="logo-work"', false)
             ->assertSee('data-cards-url="'.url('ar/home/work/web-development').'"', false)
-            ->assertDontSee('store-work')->assertDontSee('more-1');
+            ->assertDontSee('store-work')->assertDontSee('more-1')
+            ->getContent();
+        $this->assertSame(1, substr_count($home, 'data-empty>'));
+        $this->assertSame(1, substr_count($home, 'data-filter-error>'));
 
         $response = $this->get('/ar/home/work/web-development')->assertOk()
             ->assertHeader('X-Robots-Tag', 'noindex')

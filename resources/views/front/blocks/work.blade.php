@@ -33,12 +33,8 @@
       </div>
     </div>
     @endunless
-<<<<<<< Updated upstream
     <p class="work__empty" hidden data-empty>{{ Front::txt($W['empty']) }}</p>
-=======
-    <p class="work__empty" hidden data-empty>{{ $W['empty'] }}</p>
     @if ($deferFilters)<p class="work__empty" role="status" hidden data-filter-error>{{ $lang === 'ar' ? 'تعذر تحميل الأعمال. اختر الخدمة مرة أخرى لإعادة المحاولة.' : 'Unable to load projects. Select the service again to retry.' }}</p>@endif
->>>>>>> Stashed changes
     @if ($page)<div class="work__more"><button type="button" class="box-btn" data-more>{{ $V['loadMore'] }}</button></div>@endif
   </div>
   <script type="application/json" data-work-data>{!! Content::viewerJson($items) !!}</script>
