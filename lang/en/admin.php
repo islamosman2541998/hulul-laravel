@@ -763,7 +763,7 @@ return [
         'share' => 'Default share image',
         'share_help' => 'Shown on WhatsApp, Facebook and LinkedIn for pages without an image. Empty uses the ready image with the Hulul logo.',
         'default_og' => 'Image',
-        'default_og_help' => '1200×630 pixels. Cropped to this size automatically.',
+        'default_og_help' => 'Square 1200×1200 shows large on WhatsApp. Wide 1200×630 suits Facebook and LinkedIn. Max width 1200.',
     ],
     'redirects' => [
         'one' => 'redirect',
