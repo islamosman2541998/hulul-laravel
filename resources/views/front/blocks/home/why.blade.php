@@ -16,7 +16,7 @@
         @php($svg = (string) Icon::get((string) ($c['icon'] ?? '')))
         <span class="why__ic">{!! $svg !== '' ? $svg : Icon::get('check') !!}</span>
         <h3>{{ Front::tr($c['title']) }}</h3>
-        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ $text }}</p>@endif
+        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ Front::txt($text) }}</p>@endif
       </li>
       @endforeach
     </ul>

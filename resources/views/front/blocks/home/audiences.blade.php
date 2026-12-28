@@ -15,11 +15,11 @@
       <li class="aud__card" style="--i: {{ $i }}">
         @if (filled($c['tag'] ?? null))<span class="aud__tag" lang="en" dir="ltr">{{ $c['tag'] }}</span>@endif
         <h3>{{ Front::tr($c['title']) }}</h3>
-        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ $text }}</p>@endif
+        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ Front::txt($text) }}</p>@endif
       </li>
       @endforeach
     </ul>
-    @if (filled($note = Front::tr($A['note'] ?? '')))<p class="aud__note">{{ $note }}</p>@endif
+    @if (filled($note = Front::tr($A['note'] ?? '')))<p class="aud__note">{{ Front::txt($note) }}</p>@endif
   </div>
 </section>
 @endif
