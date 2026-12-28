@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\CanonicalUrl;
+use App\Http\Middleware\CompressResponse;
 use App\Support\NotFound;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -17,6 +18,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // http://, www. and /index.php/ go to the APP_URL address (one indexed copy of every page)
         $middleware->prepend(CanonicalUrl::class);
+        // gzip for pages, feeds and sitemaps (the hosting does not compress PHP responses)
+        $middleware->append(CompressResponse::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

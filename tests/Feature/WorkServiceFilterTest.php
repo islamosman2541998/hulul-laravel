@@ -112,7 +112,7 @@ class WorkServiceFilterTest extends TestCase
     {
         $this->seedWork();
 
-        $this->get('/')->assertOk()->assertDontSee('data-work-home', false);
+        $this->get('/')->assertOk()->assertDontSee(' data-work-home', false);
     }
 
     public function test_large_home_galleries_load_the_requested_service_separately_in_the_current_language(): void

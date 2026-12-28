@@ -47,7 +47,7 @@ class HeroSliderTest extends TestCase
         $this->assertStringContainsString('<h1 class="hero__h" id="hero-h">', $html);
         $this->assertStringContainsString('data-hero-video', $html);
         $this->assertStringNotContainsString('data-hero-slider', $html);
-        $this->assertStringNotContainsString('hero__nav', $html);
+        $this->assertStringNotContainsString('class="hero__nav"', $html);
     }
 
     public function test_a_local_poster_gets_a_smaller_copy_without_replacing_the_upload(): void

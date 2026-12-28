@@ -27,7 +27,12 @@ gtag('consent','default',{
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 @if ($isHome)
-<link rel="stylesheet" href="{{ Front::optimizedAsset('assets/css/main.css', 'assets/css/home.min.css') }}">
+{{-- home: its slim stylesheet goes inside the page, so the first paint does not wait for another request --}}
+@if ($homeCss = Front::inlineCss('assets/css/main.css', 'assets/css/home.min.css'))
+<style>{{ $homeCss }}</style>
+@else
+<link rel="stylesheet" href="{{ Front::asset('assets/css/main.css') }}">
+@endif
 @foreach (['Bold', 'Light'] as $weight)
 <link rel="preload" href="{{ asset('assets/fonts/'.($lang === 'ar' ? 'HacenTunisia' : 'MyriadPro').'-'.$weight.'.woff2') }}" as="font" type="font/woff2" crossorigin>
 @endforeach

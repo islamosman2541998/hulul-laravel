@@ -172,13 +172,8 @@ html.locked { overflow: hidden; }
 .tlink--light { color: var(--mint); border-color: rgba(84, 224, 197, .3); }
 .tlink--light:hover, .tlink--light:focus-visible { color: var(--text); border-color: currentColor; }
 .tlink--light:hover::before, .tlink--light:focus-visible::before { background: currentColor; }
-@media (prefers-reduced-motion: no-preference) {
-  .js .hero__in > * { opacity: 0; transform: translateY(30px); }
-  .js.is-ready .hero__in > * { opacity: 1; transform: none; transition: opacity 1s var(--ease), transform 1.2s var(--ease); }
-  .js.is-ready .hero__in > :nth-child(2) { transition-delay: .1s; }
-  .js.is-ready .hero__in > :nth-child(3) { transition-delay: .25s; }
-  .js.is-ready .hero__in > :nth-child(4) { transition-delay: .4s; }
-}
+/* The first hero text shows as soon as the page paints (no entrance fade): it is the first thing a visitor reads,
+   and hiding it until the script runs slows the page's visual load (Speed Index). Later slides still fade in. */
 /* hero slider: slides stack in one grid cell; the new one fades in over the old one */
 .hero__slide { display: contents; }
 .hero__slide--color .hero__video { filter: none; }
@@ -203,7 +198,7 @@ html.locked { overflow: hidden; }
   .hero--slider .hero__video { transform: scale(1.06); transition: transform 0s .9s; }
   .hero--slider .is-active .hero__video { transform: none; transition: transform calc(var(--hero-interval, 7s) + 1s) linear; }
   .js.is-ready .hero--slider .hero__slide:not(.is-active) .hero__in > * { opacity: 0; transform: translateY(24px); transition: opacity .35s, transform .35s; transition-delay: 0s; }
-  .js.is-ready .hero--slider .hero__slide.is-active .hero__in > * { transition-delay: .25s; }
+  .js.is-ready .hero--slider .hero__slide.is-active .hero__in > * { transition: opacity 1s var(--ease), transform 1.2s var(--ease); transition-delay: .25s; }
   .js.is-ready .hero--slider .hero__slide.is-active .hero__in > :nth-child(2) { transition-delay: .35s; }
   .js.is-ready .hero--slider .hero__slide.is-active .hero__in > :nth-child(3) { transition-delay: .5s; }
   .js.is-ready .hero--slider .hero__slide.is-active .hero__in > :nth-child(4) { transition-delay: .65s; }

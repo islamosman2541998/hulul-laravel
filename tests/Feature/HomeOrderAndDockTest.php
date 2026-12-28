@@ -27,7 +27,7 @@ class HomeOrderAndDockTest extends TestCase
         Page::query()->create(['key' => 'start', 'title' => ['ar' => 'ابدأ مشروعك', 'en' => 'Start a project'], 'status' => 'published', 'published_at' => now(), 'is_active' => true]);
         $home = $this->get('/ar')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('/<a class="pill fcta[^"]*"[^>]*data-fcta\s+hidden/', $home);
-        $this->assertStringNotContainsString('we__wide', $home);
+        $this->assertStringNotContainsString('class="wrap we__wide', $home);
 
         $inner = $this->get('/ar/start-project')->assertOk()->getContent();
         $this->assertMatchesRegularExpression('/<a class="pill fcta[^"]*"[^>]*data-fcta\s*>/', $inner);

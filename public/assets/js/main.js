@@ -50,21 +50,28 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) close(); });
   }
 
-  /* hero: the active slide's video always plays (loaded only when its slide is shown) */
+  /* hero: the active slide's video always plays (loaded only when its slide is shown).
+     With a poster, the video waits for the visitor's first move (scroll, touch, mouse, key): the poster shows the same
+     picture, and the page finishes loading without the video's megabytes. Without a poster it starts after load. */
   const heroSec = $('.hero');
   let heroVisible = true;
+  let heroArmed = false;
   const heroVideo = () => heroSec && $('.hero__slide.is-active [data-hero-video]', heroSec);
   const playHero = () => {
     const v = heroVideo();
-    if (!v || !heroVisible || document.hidden) return;
+    if (!v || !heroArmed || !heroVisible || document.hidden) return;
     if (!v.getAttribute('src')) v.src = window.matchMedia('(max-width: 768px)').matches ? v.dataset.srcMobile : v.dataset.srcDesktop;
     v.play().catch(() => {});
   };
+  const armHero = () => { if (heroArmed) return; heroArmed = true; playHero(); };
   if (heroSec) {
-    // Give the first poster and fonts a head start over the video transfer.
-    if (heroVideo()?.poster && document.readyState !== 'complete') {
-      window.addEventListener('load', () => requestAnimationFrame(playHero), { once: true });
-    } else playHero();
+    const firstMoves = ['pointerdown', 'pointermove', 'touchstart', 'scroll', 'wheel', 'keydown'];
+    const onFirstMove = () => { firstMoves.forEach((e) => window.removeEventListener(e, onFirstMove)); armHero(); };
+    firstMoves.forEach((e) => window.addEventListener(e, onFirstMove, { passive: true }));
+    if (!heroVideo()?.poster) {
+      if (document.readyState === 'complete') armHero();
+      else window.addEventListener('load', () => requestAnimationFrame(armHero), { once: true });
+    }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         if (heroVisible === entry.isIntersecting) return;
@@ -73,7 +80,6 @@
         else heroVideo()?.pause();
       }).observe(heroSec);
     }
-    document.addEventListener('touchstart', playHero, { once: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden) heroVideo()?.pause(); else playHero(); });
   }
 

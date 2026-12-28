@@ -20,7 +20,7 @@ class AboutVideoTest extends TestCase
 
     public function test_no_banner_by_default_and_the_image_of_each_language_when_chosen(): void
     {
-        $this->get('/ar')->assertOk()->assertDontSee('we__wide', false)->assertDontSee('hulul-work-banner', false);
+        $this->get('/ar')->assertOk()->assertDontSee('class="wrap we__wide', false)->assertDontSee('hulul-work-banner', false);
 
         $home = app(HomeSettings::class);
         $home->about_media = 'image';

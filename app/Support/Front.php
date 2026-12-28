@@ -290,15 +290,37 @@ class Front
     /** Use a build only while it matches its source, including after direct edits on the server. */
     public static function optimizedAsset(string $source, string $build): string
     {
-        $path = public_path($build);
-        if (is_file($path) && is_file(public_path($source))) {
-            $hash = substr(hash_file('sha256', public_path($source)), 0, 16);
-            if (file_get_contents($path, false, null, 0, 20) === '/*'.$hash.'*/') {
-                return self::asset($build);
-            }
+        return self::asset(self::buildIsCurrent($source, $build) ? $build : $source);
+    }
+
+    /**
+     * A current CSS build's rules, ready to put in a <style> tag: the page then paints without waiting for a separate
+     * stylesheet request. Relative url() paths are made absolute, since the rules no longer sit in assets/css.
+     * Null while the build is missing or older than its source (the page links the source file instead).
+     */
+    public static function inlineCss(string $source, string $build): ?HtmlString
+    {
+        if (! self::buildIsCurrent($source, $build)) {
+            return null;
         }
 
-        return self::asset($source);
+        $css = (string) file_get_contents(public_path($build), false, null, 20);
+        $base = rtrim(asset(dirname(dirname($build))), '/').'/';
+
+        return new HtmlString(str_ireplace(['url(../', '</style'], ['url('.$base, '<\/style'], trim($css)));
+    }
+
+    /** True while a build made by tools/build-front.mjs starts with the hash of its current source. */
+    private static function buildIsCurrent(string $source, string $build): bool
+    {
+        $path = public_path($build);
+        if (! is_file($path) || ! is_file(public_path($source))) {
+            return false;
+        }
+
+        $hash = substr(hash_file('sha256', public_path($source)), 0, 16);
+
+        return file_get_contents($path, false, null, 0, 20) === '/*'.$hash.'*/';
     }
 
     /** Cache-busted asset URL for files we edit (css/js). */
