@@ -20,7 +20,7 @@
         <div class="ads__item"><dt>{{ Front::tr($n['label'] ?? '') }}</dt><dd><span class="ads__num" dir="ltr" data-count="{{ $value }}" data-decimals="{{ $decimals }}" data-prefix="{{ $n['prefix'] ?? '' }}" data-suffix="{{ $n['suffix'] ?? '' }}">{{ $n['prefix'] ?? '' }}{{ number_format((float) $value, $decimals) }}{{ $n['suffix'] ?? '' }}</span></dd></div>
         @endforeach
       </dl>
-      @if (filled($note = Front::tr($AD['note'] ?? '')))<p class="ads__note">{{ $note }}</p>@endif
+      @if (filled($note = Front::tr($AD['note'] ?? '')))<p class="ads__note">{{ Front::txt($note) }}</p>@endif
     </div>
   </div>
 </section>

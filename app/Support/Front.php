@@ -234,6 +234,15 @@ class Front
     }
 
     /** Text from a settings field ['ar' => .., 'en' => ..]; falls back to the other language (spec 3.1). */
+    /** Plain text from a dashboard field: each line break shows as a line break and **word** shows bold. Escaped. */
+    public static function txt(mixed $value): HtmlString
+    {
+        $html = e(trim(str_replace(["\r\n", "\r"], "\n", (string) $value)));
+        $html = preg_replace('/\*\*(.+?)\*\*/su', '<strong>$1</strong>', $html);
+
+        return new HtmlString(nl2br($html, false));
+    }
+
     public static function tr(mixed $value, ?string $locale = null): string
     {
         if (! is_array($value)) {

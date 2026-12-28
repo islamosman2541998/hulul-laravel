@@ -7,7 +7,7 @@
     <div class="head head--row testi__head">
       <div><p class="eyebrow">{{ $V['eyebrows']['testi'] }}</p><h2 class="h2" id="testi-h">{{ $S['h2'] }}</h2></div>
       <div class="testi__side">
-        <p>{{ $S['p'] }}</p>
+        <p>{{ Front::txt($S['p']) }}</p>
         <div class="tslider__arrows">
           <button type="button" class="tslider__btn" data-prev aria-label="{{ $S['prev'] }}">{{ Icon::get('arrow', $rtl ? 'i i--flip' : null) }}</button>
           <button type="button" class="tslider__btn" data-next aria-label="{{ $S['next'] }}">{{ Icon::get('arrow', $rtl ? null : 'i i--flip') }}</button>
@@ -21,7 +21,7 @@
             <span class="tcard__logo{{ $t->keep_color ? ' is-color' : '' }}">@if ($logo = Front::partnerLogo($t->getFirstMedia('logo')))<img src="{{ $logo }}" alt="" loading="lazy" decoding="async" draggable="false">@endif</span>
             <span class="tcard__q">{{ Icon::get('quote') }}</span>
           </div>
-          <p class="tcard__text">{{ $t->quote }}</p>
+          <p class="tcard__text">{{ Front::txt($t->quote) }}</p>
           <div class="tcard__who">
             <strong>{{ $t->client_name }}</strong>
             @if ($t->role)<span class="tcard__lbl">{{ $t->role }}</span>@endif

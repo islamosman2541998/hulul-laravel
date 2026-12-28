@@ -27,9 +27,9 @@
     <div class="split__aside">
       <p class="eyebrow">{{ $V['eyebrows']['contact'] }}</p>
       <h2 class="h2" id="contact-h">{{ $K['h2'] }}</h2>
-      <p>{{ $K['p'] }}</p>
+      <p>{{ Front::txt($K['p']) }}</p>
       <div class="branches">
-        @foreach ($site['branches'] as $b)<div class="branch"><h3>{{ $b['name'][$lang] }}</h3><p>{{ $b['address'][$lang] }}</p>
+        @foreach ($site['branches'] as $b)<div class="branch"><h3>{{ $b['name'][$lang] }}</h3><p>{{ Front::txt($b['address'][$lang]) }}</p>
           <ul><li>@foreach ($b['phones'] as $p)@if (! $loop->first)<span aria-hidden="true"> / </span>@endif<a href="{{ $p['href'] }}" dir="ltr">{{ $p['label'] }}</a>@endforeach</li><li><a href="mailto:{{ $b['email'] }}">{{ $b['email'] }}</a></li><li><a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $K['wa'] }}</a></li></ul></div>@endforeach
       </div>
     </div>

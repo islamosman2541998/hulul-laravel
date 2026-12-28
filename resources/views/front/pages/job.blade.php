@@ -36,7 +36,7 @@
     <div class="split__aside">
       <p class="eyebrow">{{ $job->title }}</p>
       <h2 class="h2" id="apply-h">{{ $J['apply_title'] }}</h2>
-      <p>{{ $J['apply_lead'] }}</p>
+      <p>{{ Front::txt($J['apply_lead']) }}</p>
     </div>
     <div class="japply__box">@include('front.blocks.job-form', ['job' => $job, 'jobs' => collect()])</div>
   </div>

@@ -31,7 +31,7 @@
       </div>
     </div>
     @endunless
-    <p class="work__empty" hidden data-empty>{{ $W['empty'] }}</p>
+    <p class="work__empty" hidden data-empty>{{ Front::txt($W['empty']) }}</p>
     @if ($page)<div class="work__more"><button type="button" class="box-btn" data-more>{{ $V['loadMore'] }}</button></div>@endif
   </div>
   <script type="application/json" data-work-data>{!! Content::viewerJson($items) !!}</script>

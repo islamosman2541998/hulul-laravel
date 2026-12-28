@@ -18,7 +18,7 @@
       @foreach ($models as $i => $c)
       <li class="engage__model" style="--i: {{ $i }}">
         <h4>{{ Front::tr($c['title']) }}</h4>
-        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ $text }}</p>@endif
+        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ Front::txt($text) }}</p>@endif
       </li>
       @endforeach
     </ul>
@@ -30,7 +30,7 @@
       <li class="engage__step" style="--i: {{ $i }}">
         <span class="engage__n" aria-hidden="true">{{ $i + 1 }}</span>
         <h4>{{ Front::tr($c['title']) }}</h4>
-        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ $text }}</p>@endif
+        @if (filled($text = Front::tr($c['text'] ?? '')))<p>{{ Front::txt($text) }}</p>@endif
       </li>
       @endforeach
     </ol>

@@ -8,7 +8,7 @@
 @if ($list->isNotEmpty())
 <section class="svcs sec" id="services">
   <div class="wrap">
-    @if ($heading ?? true)<div class="head"><p class="eyebrow">{{ $V['eyebrows']['services'] }}</p><h2 class="h2">{{ $T['svc']['h2'] }}</h2><p>{{ $T['svc']['p'] }}</p></div>@endif
+    @if ($heading ?? true)<div class="head"><p class="eyebrow">{{ $V['eyebrows']['services'] }}</p><h2 class="h2">{{ $T['svc']['h2'] }}</h2><p>{{ Front::txt($T['svc']['p']) }}</p></div>@endif
     @if (($layout ?? 'showcase') === 'cards')
     {{-- the Services page: every service as a card, three per row on laptops, two on smaller screens --}}
     <ul class="svcards">
@@ -21,7 +21,7 @@
         </a>
         <div class="svx__body">
           <h3><a href="{{ Front::url('services/'.$s->slug) }}">{{ $s->name }}</a></h3>
-          <p>{{ $s->short }}</p>
+          <p>{{ Front::txt($s->short) }}</p>
           <a class="svx__more" href="{{ Front::url('services/'.$s->slug) }}">{{ $T['svc']['details'] }}<span class="sr-only"> — {{ $s->name }}</span></a>
         </div>
       </li>
@@ -45,7 +45,7 @@
             </a>
             <div class="svx__body">
               <h3><a href="{{ Front::url('services/'.$s->slug) }}" draggable="false">{{ $s->name }}</a></h3>
-              <p>{{ $s->short }}</p>
+              <p>{{ Front::txt($s->short) }}</p>
               <a class="svx__more" href="{{ Front::url('services/'.$s->slug) }}" draggable="false">{{ $T['svc']['details'] }}<span class="sr-only"> — {{ $s->name }}</span></a>
             </div>
           </article>
