@@ -27,7 +27,7 @@ class HeroSlides
                 'eyebrow' => $tr('eyebrow'),
                 'line1' => $tr('line1'),
                 'line2' => $tr('line2'),
-                'text' => trim($tr('sub').' '.$tr('body')),
+                'text' => trim($tr('sub')."\n".$tr('body')), // each field on its own line
                 'primary_text' => $tr('primary_text'),
                 'primary_url' => self::url($slide['primary_url'] ?? null),
                 'secondary_text' => $tr('secondary_text'),
