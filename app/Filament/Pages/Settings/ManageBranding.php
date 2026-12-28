@@ -41,8 +41,8 @@ class ManageBranding extends SettingsBase
             ]),
             Section::make($t('share'))->description($t('share_help'))->schema([
                 FileUpload::make('default_og')->label($t('default_og'))->helperText($t('default_og_help'))->image()
-                    ->imageEditor()->imageCropAspectRatio('1.91:1')->imageResizeMode('cover')
-                    ->imageResizeTargetWidth('1200')->imageResizeTargetHeight('630')
+                    ->imageEditor()->imageEditorAspectRatios([null, '1:1', '1.91:1'])
+                    ->imageResizeMode('contain')->imageResizeTargetWidth('1200')->imageResizeTargetHeight('1200')
                     ->disk('public')->directory('branding')->maxSize(Uploads::kb(10240)),
             ]),
         ]);
