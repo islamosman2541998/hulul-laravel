@@ -212,6 +212,7 @@ final class Seo
             ? (str_starts_with($custom, 'http') ? $custom : \Storage::disk('public')->url($custom))
             : asset('assets/img/og-default.jpg');
 
-        return ['url' => $url, 'width' => 1200, 'height' => 630, 'alt' => Front::tr(app(SeoSettings::class)->site_name)];
+        $size = (! $custom || str_starts_with($custom, 'http')) ? false : @getimagesize(\Storage::disk('public')->path($custom)); // real size, square shows large on WhatsApp
+        return ['url' => $url, 'width' => $size[0] ?? 1200, 'height' => $size[1] ?? 630, 'alt' => Front::tr(app(SeoSettings::class)->site_name)];
     }
 }
