@@ -21,7 +21,7 @@
       @else
       <h2 class="hero__h"><span>{{ $s['line1'] }}</span> <span>{{ $s['line2'] }}</span></h2>
       @endif
-      @if ($s['text'])<p class="hero__sub">{{ $s['text'] }}</p>@endif
+      @if ($s['text'])<p class="hero__sub">{{ Front::txt($s['text']) }}</p>@endif
       @if (($s['primary_text'] && $s['primary_url']) || $s['secondary_text'] || $s['case_text'])
       {{-- the text links sit side by side and the main button spans their width under them --}}
       <div class="hero__cta">

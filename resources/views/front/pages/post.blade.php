@@ -17,7 +17,7 @@
       </ol></nav>
       @include('front.blocks.blog-meta', ['link' => true])
       <h1 class="phero__title post__title">{{ $p->title }}</h1>
-      <p class="phero__lead">{{ $p->excerpt }}</p>
+      <p class="phero__lead">{{ Front::txt($p->excerpt) }}</p>
     </div>
   </header>
   <div class="sec post__sec">

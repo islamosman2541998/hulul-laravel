@@ -10,7 +10,7 @@
       @if ($jobs->isNotEmpty())<a class="tlink" href="#apply">{{ $J['general_cta'] }}</a>@endif
     </div>
     @if ($jobs->isEmpty())
-    <div class="jobs__empty"><p>{{ $page->section('empty') ?: $J['empty'] }}</p><a class="pill pill--gold" href="#apply">{{ $J['general_cta'] }}</a></div>
+    <div class="jobs__empty"><p>{{ Front::txt($page->section('empty') ?: $J['empty']) }}</p><a class="pill pill--gold" href="#apply">{{ $J['general_cta'] }}</a></div>
     @else
     @if ($depts->count() > 1)
     <div class="filter" role="group" aria-label="{{ $J['filters_aria'] }}">
@@ -27,7 +27,7 @@
     <div class="split__aside">
       <p class="eyebrow">{{ $J['eyebrow'] }}</p>
       <h2 class="h2" id="apply-h">{{ $page->section('apply_title') ?: $J['general_title'] }}</h2>
-      <p>{{ $page->section('apply_text') ?: $J['general_text'] }}</p>
+      <p>{{ Front::txt($page->section('apply_text') ?: $J['general_text']) }}</p>
     </div>
     <div class="japply__box">@include('front.blocks.job-form', ['job' => null, 'jobs' => $jobs])</div>
   </div>

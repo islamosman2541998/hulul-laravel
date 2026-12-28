@@ -39,7 +39,7 @@
     @endif
 
     @if ($stories->isEmpty())
-    <p class="stories__empty">{{ $S['empty'] }}</p>
+    <p class="stories__empty">{{ Front::txt($S['empty']) }}</p>
     @else
     <ul class="stories__grid">
       @foreach ($stories as $i => $story)
@@ -55,7 +55,7 @@
       </li>
       @endforeach
     </ul>
-    <p class="stories__empty" data-sempty hidden>{{ $S['empty'] }}</p>
+    <p class="stories__empty" data-sempty hidden>{{ Front::txt($S['empty']) }}</p>
     @endif
   </div>
 </section>
@@ -70,7 +70,7 @@
       @if (filled($story->stat))
       <p class="sdlg__stat"><strong dir="{{ $dir($story->stat) }}">{{ $story->stat }}</strong>@if (filled($story->stat_label))<span>{{ $story->stat_label }}</span>@endif</p>
       @endif
-      @if (filled($story->note) && $story->category === 'business')<p class="sdlg__lead">{{ $story->note }}</p>@endif
+      @if (filled($story->note) && $story->category === 'business')<p class="sdlg__lead">{{ Front::txt($story->note) }}</p>@endif
     </header>
     <div class="sdlg__steps">
       @foreach (['challenge' => $story->category === 'business' ? $S['start'] : $S['challenge'], 'solution' => $S['solution'], 'result' => $S['result']] as $field => $label)
@@ -83,7 +83,7 @@
     <div class="sdlg__numbers">
       <h3 class="sr-only">{{ $S['numbers'] }}</h3>
       <ul>@foreach ($metrics as $m)<li><strong dir="{{ $dir($m['value']) }}">{{ $m['value'] }}</strong><span>{{ $m['label'] }}</span></li>@endforeach</ul>
-      @if (filled($story->note) && $story->category !== 'business')<p class="sdlg__note">{{ $story->note }}</p>@endif
+      @if (filled($story->note) && $story->category !== 'business')<p class="sdlg__note">{{ Front::txt($story->note) }}</p>@endif
     </div>
     @endif
     <footer class="sdlg__foot">
@@ -100,7 +100,7 @@
         <p class="eyebrow">{{ $S['partners_eyebrow'] }}</p>
         <h2 class="h2" id="spart-h">{{ $sec('partners_title') }}</h2>
       </div>
-      @if (filled($text = $sec('partners_text')))<p>{{ $text }}</p>@endif
+      @if (filled($text = $sec('partners_text')))<p>{{ Front::txt($text) }}</p>@endif
     </div>
     @if ($partners->isNotEmpty())
     <ul class="spart__grid">
@@ -109,7 +109,7 @@
         @if (filled($p->badge))<p class="spart__badge">{{ $p->badge }}</p>@endif
         <h3>{{ $p->title }}</h3>
         <p class="scard__meta">@foreach (array_filter([$p->sector, $p->period], 'filled') as $m)<span>{{ $m }}</span>@endforeach</p>
-        @if (filled($p->solution))<p class="spart__text">{{ $p->solution }}</p>@endif
+        @if (filled($p->solution))<p class="spart__text">{{ Front::txt($p->solution) }}</p>@endif
       </li>
       @endforeach
     </ul>
