@@ -61,10 +61,21 @@ class SetFrontLocale
         ]);
     }
 
-    /** Menu links; Careers only while its page is public (it can be hidden from the dashboard). */
+    /**
+     * Menu links; Careers only while its page is public (it can be hidden from the dashboard).
+     * The success stories page comes after Work, also only while it is public.
+     */
     private static function nav(): array
     {
-        return array_values(array_filter((array) __('front.nav'), fn (array $n) => $n['key'] !== 'jobs' || (bool) Content::page('jobs')?->isPublic()));
+        $nav = array_values(array_filter((array) __('front.nav'), fn (array $n) => $n['key'] !== 'jobs' || (bool) Content::page('jobs')?->isPublic()));
+
+        $stories = Content::page('success-stories');
+        if ($stories?->isPublic()) {
+            $at = array_search('work', array_column($nav, 'key'), true);
+            array_splice($nav, $at === false ? count($nav) : $at + 1, 0, [['key' => 'success-stories', 'label' => __('stories.nav'), 'path' => 'success-stories']]);
+        }
+
+        return $nav;
     }
 
     /** Fixed texts with the dashboard values on top. */

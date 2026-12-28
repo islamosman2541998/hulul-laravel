@@ -5,13 +5,18 @@
   $many = count($slides) > 1;
   $interval = max(3, (int) app(\App\Settings\HeroSettings::class)->interval);
 @endphp
+@if (! empty($slides[0]['image']))
+  @push('head')
+  <link rel="preload" as="image" href="{{ $slides[0]['image'] }}" fetchpriority="high">
+  @endpush
+@endif
 <section class="hero{{ $many ? ' hero--slider' : '' }}" aria-labelledby="hero-h" @if ($many) aria-roledescription="carousel" data-hero-slider style="--hero-interval: {{ $interval }}s" @endif>
   @foreach ($slides as $i => $s)
   <div class="hero__slide{{ $i === 0 ? ' is-active' : '' }}{{ $s['grayscale'] ? '' : ' hero__slide--color' }}" data-slide @if ($many) role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} / {{ count($slides) }}" @if ($i > 0) aria-hidden="true" inert @endif @endif>
     @if ($s['video'])
-    <video class="hero__video" muted loop playsinline preload="none" @if ($s['image']) poster="{{ $s['image'] }}" @endif data-hero-video data-src-desktop="{{ $s['video'] }}" data-src-mobile="{{ $s['video_mobile'] }}"></video>
+    <video class="hero__video" muted loop playsinline preload="none" aria-hidden="true" @if ($s['image']) poster="{{ $s['image'] }}" @endif data-hero-video data-src-desktop="{{ $s['video'] }}" data-src-mobile="{{ $s['video_mobile'] }}"></video>
     @elseif ($s['image'])
-    <img class="hero__video" src="{{ $s['image'] }}" alt="" @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
+    <img class="hero__video" src="{{ $s['image'] }}" alt="" {{ Front::imageDimensions($s['image']) }} @if ($i === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
     @endif
     <div class="hero__shade" aria-hidden="true"></div>
     <div class="wrap hero__in">

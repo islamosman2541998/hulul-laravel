@@ -6,6 +6,7 @@ use App\Models\JobApplication;
 use App\Models\Post;
 use App\Models\Project;
 use App\Settings\MailSettings;
+use App\Support\HomeImages;
 use App\Support\Sitemap;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
@@ -14,6 +15,10 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
+
+Artisan::command('front:hero-images', function () {
+    $this->info('New optimized hero images: '.HomeImages::prepareHero());
+})->purpose('Prepare smaller WebP copies of existing home hero photos and video posters');
 
 // Scheduled articles and works become "published" on their time (spec 7.7, 7.10). The site already shows them
 // from that minute; this keeps the status, the dashboard counts and the history right.

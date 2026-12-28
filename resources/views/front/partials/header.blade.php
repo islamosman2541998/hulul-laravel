@@ -4,7 +4,7 @@
     <a class="hdr__logo" href="{{ Front::url() }}" aria-label="{{ $T['homeAria'] }}"><img src="{{ asset('assets/img/brand/logo-white.svg') }}" alt="{{ $T['logoAlt'] }}" width="140" height="47"></a>
     <div class="hdr__end">
       @include('front.partials.lang-switch')
-      <button class="hdr__menu" type="button" aria-expanded="false" aria-controls="menu" data-menu-open>{{ Icon::get('menu') }}<span>{{ $V['menu'] }}</span></button>
+      <button class="hdr__menu" type="button" aria-label="{{ $V['menu'] }}" aria-expanded="false" aria-controls="menu" data-menu-open>{{ Icon::get('menu') }}<span>{{ $V['menu'] }}</span></button>
     </div>
   </div>
 </header>
@@ -12,7 +12,7 @@
   <span class="menu__word" aria-hidden="true">{{ $V['menuWord'] }}</span>
   <div class="wrap menu__top">
     <img src="{{ asset('assets/img/brand/logo-white.svg') }}" alt="{{ $T['logoAlt'] }}" width="120" height="40">
-    <button class="menu__close" type="button" data-menu-close>{{ Icon::get('close') }}<span>{{ $V['close'] }}</span></button>
+    <button class="menu__close" type="button" aria-label="{{ $V['close'] }}" data-menu-close>{{ Icon::get('close') }}<span>{{ $V['close'] }}</span></button>
   </div>
   <div class="wrap menu__body">
     <ol class="menu__nav">

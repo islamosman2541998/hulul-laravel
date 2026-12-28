@@ -4,7 +4,9 @@
   $all = Content::projects();
   // home: "All" shows the featured works; a service filter shows every work of that service
   $featured = $page ? $all : Content::homeProjects();
-  $items = $page ? $all : $featured->concat($all->whereNotIn('id', $featured->pluck('id')))->values();
+  // Keep small galleries instant. For larger collections fetch one service at a time.
+  $deferFilters = ! $page && $all->count() > max(9, $featured->count());
+  $items = $page ? $all : ($deferFilters ? $featured : $featured->concat($all->whereNotIn('id', $featured->pluck('id')))->values());
   $featuredIds = $page ? null : $featured->pluck('id')->flip();
   $used = $all->flatMap(fn ($p) => $p->services->pluck('slug'))->unique();
   $filters = Content::services()->whereIn('slug', $used->all());
@@ -15,7 +17,7 @@
     @if ($heading)<div class="head head--row"><div><p class="eyebrow">{{ $V['eyebrows']['work'] }}</p><h2 class="h2">{{ $W['h2'] }}</h2></div><a class="tlink" href="{{ Front::url('work') }}">{{ $V['viewAll'] }}</a></div>@endif
     <div class="filter" role="group" aria-label="{{ $W['filtersAria'] }}" data-filters>
       <button type="button" class="is-on" data-filter="all" aria-pressed="true">{{ $W['all'] }}</button>
-      @foreach ($filters as $filterService)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $filterService->slug }}" aria-pressed="false">{{ $filterService->name }}</button>@endforeach
+      @foreach ($filters as $filterService)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $filterService->slug }}"@if ($deferFilters) data-cards-url="{{ route($lang.'.home.work', $filterService->slug) }}"@endif aria-pressed="false">{{ $filterService->name }}</button>@endforeach
     </div>
     <ul class="wgrid" data-grid @unless ($page) data-wswipe aria-label="{{ $W['h2'] }}" @endunless>
       @foreach ($items as $i => $w)@include('front.blocks.work-card')@endforeach
@@ -31,10 +33,15 @@
       </div>
     </div>
     @endunless
+<<<<<<< Updated upstream
     <p class="work__empty" hidden data-empty>{{ Front::txt($W['empty']) }}</p>
+=======
+    <p class="work__empty" hidden data-empty>{{ $W['empty'] }}</p>
+    @if ($deferFilters)<p class="work__empty" role="status" hidden data-filter-error>{{ $lang === 'ar' ? 'تعذر تحميل الأعمال. اختر الخدمة مرة أخرى لإعادة المحاولة.' : 'Unable to load projects. Select the service again to retry.' }}</p>@endif
+>>>>>>> Stashed changes
     @if ($page)<div class="work__more"><button type="button" class="box-btn" data-more>{{ $V['loadMore'] }}</button></div>@endif
   </div>
   <script type="application/json" data-work-data>{!! Content::viewerJson($items) !!}</script>
 </section>
-@pushOnce('scripts')<script src="{{ Front::asset('assets/js/work-viewer.js') }}" defer></script>@endPushOnce
+@pushOnce('scripts')<script src="{{ Front::optimizedAsset('assets/js/work-viewer.js', 'assets/js/work-viewer.min.js') }}" defer></script>@endPushOnce
 @endif

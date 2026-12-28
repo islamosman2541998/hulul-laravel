@@ -52,17 +52,29 @@
 
   /* hero: the active slide's video always plays (loaded only when its slide is shown) */
   const heroSec = $('.hero');
+  let heroVisible = true;
   const heroVideo = () => heroSec && $('.hero__slide.is-active [data-hero-video]', heroSec);
   const playHero = () => {
     const v = heroVideo();
-    if (!v) return;
+    if (!v || !heroVisible || document.hidden) return;
     if (!v.getAttribute('src')) v.src = window.matchMedia('(max-width: 768px)').matches ? v.dataset.srcMobile : v.dataset.srcDesktop;
     v.play().catch(() => {});
   };
   if (heroSec) {
-    playHero();
+    // Give the first poster and fonts a head start over the video transfer.
+    if (heroVideo()?.poster && document.readyState !== 'complete') {
+      window.addEventListener('load', () => requestAnimationFrame(playHero), { once: true });
+    } else playHero();
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(([entry]) => {
+        if (heroVisible === entry.isIntersecting) return;
+        heroVisible = entry.isIntersecting;
+        if (heroVisible) playHero();
+        else heroVideo()?.pause();
+      }).observe(heroSec);
+    }
     document.addEventListener('touchstart', playHero, { once: true, passive: true });
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) playHero(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) heroVideo()?.pause(); else playHero(); });
   }
 
   /* hero slider: changes by itself (when the progress bar fills), with the arrows, the bars, swipe/drag and the keyboard */
@@ -150,10 +162,17 @@
   }
 
   let syncCardVideos = () => {};
+  let watchCardVideos = () => {};
 
   /* work: filters + load more */
   $$('[data-work]').forEach((sec) => {
-    const cards = $$('.wcard', sec);
+    const grid = $('[data-grid]', sec);
+    const initial = $$('.wcard', grid);
+    const featured = new Set(initial.map((c) => $('[data-work-open]', c)?.dataset.workOpen));
+    const results = new Map();
+    const error = $('[data-filter-error]', sec);
+    let extra = [];
+    let selected;
     const more = $('[data-more]', sec);
     const empty = $('[data-empty]', sec);
     const step = Number(sec.dataset.step) || 9;
@@ -163,7 +182,7 @@
     let shown = step;
     const render = () => {
       let visible = 0;
-      cards.forEach((c) => {
+      initial.concat(extra).forEach((c) => {
         const match = filter === 'all'
           ? !homeOnly || c.hasAttribute('data-featured')
           : (c.dataset.services || '').split(' ').includes(filter);
@@ -175,11 +194,46 @@
       if (more) more.parentElement.hidden = visible <= shown;
       syncCardVideos();
     };
-    $$('[data-filter]', sec).forEach((b) => b.addEventListener('click', () => {
+    const loadCards = async (url) => {
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Could not load works');
+      const { cards, works } = await response.json();
+      const template = document.createElement('template');
+      template.innerHTML = cards;
+      const items = $$('.wcard', template.content).filter((c) => !featured.has($('[data-work-open]', c).dataset.workOpen));
+      document.dispatchEvent(new CustomEvent('work:loaded', { detail: works }));
+      return items;
+    };
+    $$('[data-filter]', sec).forEach((b) => b.addEventListener('click', async () => {
+      selected = b;
+      const url = b.dataset.cardsUrl;
+      if (error) error.hidden = true;
+      grid.setAttribute('aria-busy', String(!!url));
+      let next = [];
+      if (url) {
+        if (!results.has(url)) results.set(url, loadCards(url));
+        try {
+          next = await results.get(url);
+        } catch {
+          results.delete(url);
+          if (selected === b) {
+            grid.removeAttribute('aria-busy');
+            error.hidden = false;
+          }
+          return;
+        }
+      }
+      if (selected !== b) return;
+      extra.forEach((card) => card.remove());
+      extra = next;
+      grid.append(...extra);
+      extra.forEach(watchCardVideos);
       filter = b.dataset.filter;
       shown = step;
       $$('[data-filter]', sec).forEach((o) => { o.classList.toggle('is-on', o === b); o.setAttribute('aria-pressed', String(o === b)); });
       render();
+      grid.removeAttribute('aria-busy');
+      sec.dispatchEvent(new Event('work:filtered'));
     }));
     if (more) more.addEventListener('click', () => { shown += step; render(); });
     render();
@@ -250,7 +304,7 @@
     const onMedia = () => { if (!mq.matches) track.scrollLeft = 0; update(); restart(); };
     mq.addEventListener ? mq.addEventListener('change', onMedia) : mq.addListener(onMedia);
     // a filter shows other cards: back to the first one
-    $$('[data-filter]', sec).forEach((b) => b.addEventListener('click', () => { scrollToIndex(0, 'auto'); update(); restart(); }));
+    sec.addEventListener('work:filtered', () => { scrollToIndex(0, 'auto'); update(); restart(); });
 
     /* mouse drag (touch screens scroll on their own) */
     let startX = 0; let startLeft = 0; let dragging = false; let moved = false;
@@ -299,13 +353,14 @@
   });
 
   /* card videos: with a mouse they play while hovered (or focused); on touch screens, while on screen */
-  const vids = $$('[data-card-video], [data-card-embed]');
-  if (vids.length) {
+  const videoSelector = '[data-card-video], [data-card-embed]';
+  if ($(videoSelector) || $('[data-cards-url]')) {
+    const vids = new Set();
     const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
     const onScreen = new WeakMap();
     const hovered = new WeakMap();
     const syncVideo = (v) => {
-      const shouldPlay = onScreen.get(v) && (!canHover || hovered.get(v)) && !document.hidden && !v.closest('.is-out, .is-more');
+      const shouldPlay = v.isConnected && onScreen.get(v) && (!canHover || hovered.get(v)) && !document.hidden && !v.closest('.is-out, .is-more');
       if (v.tagName === 'IFRAME') {
         if (shouldPlay && !v.hasAttribute('src')) v.src = v.dataset.src;
         if (!shouldPlay && v.hasAttribute('src')) { v.removeAttribute('src'); v.classList.remove('is-playing'); }
@@ -319,7 +374,9 @@
       onScreen.set(target, isIntersecting);
       syncVideo(target);
     }), { threshold: 0.2 });
-    vids.forEach((v) => {
+    watchCardVideos = (root) => $$(videoSelector, root).forEach((v) => {
+      if (vids.has(v)) return;
+      vids.add(v);
       if (v.tagName === 'IFRAME') v.addEventListener('load', () => { if (v.hasAttribute('src')) v.classList.add('is-playing'); });
       vio.observe(v);
       const btn = v.closest('.wcard__btn');
@@ -331,6 +388,7 @@
         btn.addEventListener('blur', set(false));
       }
     });
+    watchCardVideos(document);
     syncCardVideos = () => vids.forEach(syncVideo);
     document.addEventListener('visibilitychange', syncCardVideos);
   }
@@ -716,7 +774,7 @@
     let hold = false;
     const per = () => (wide.matches ? 1 : 2);
     const pages = () => Math.max(1, panels.length - per() + 1);
-    const offset = (i) => panels[0].offsetLeft - panels[i].offsetLeft;
+    const offset = (i) => i ? panels[0].offsetLeft - panels[i].offsetLeft : 0;
     const place = (x) => { track.style.transform = wide.matches ? '' : `translate3d(${x}px, 0, 0)`; };
     const dots = () => {
       dotsBox.replaceChildren(...Array.from({ length: pages() }, (_, i) => {

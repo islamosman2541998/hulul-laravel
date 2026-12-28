@@ -107,6 +107,18 @@ class SuccessStoriesPageTest extends TestCase
         $this->get('/ar/success-stories')->assertNotFound();
     }
 
+    public function test_the_menu_and_footer_link_the_page_after_work_while_it_is_public(): void
+    {
+        $this->get('/ar/success-stories')->assertOk()
+            ->assertSeeInOrder(['href="'.url('ar/work').'"', 'href="'.url('ar/success-stories').'" aria-current="page"', 'قصص النجاح'], false)
+            ->assertSeeInOrder(['class="ftr__links"', 'href="'.url('ar/work').'"', 'href="'.url('ar/success-stories').'">قصص النجاح</a>'], false);
+
+        Once::flush();
+        Page::query()->where('key', 'success-stories')->update(['is_active' => false]);
+
+        $this->get('/')->assertOk()->assertDontSee('href="'.url('success-stories').'"', false);
+    }
+
     public function test_seo_head_structured_data_and_sitemap(): void
     {
         $this->seed(SuccessStoriesSeeder::class);

@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\Lang;
 use App\Filament\Support\SettingsBase;
 use App\Settings\HeroSettings;
+use App\Support\HomeImages;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
@@ -105,6 +106,11 @@ class ManageHero extends SettingsBase
         }, $data['slides'] ?? []);
 
         return $data;
+    }
+
+    protected function afterSave(): void
+    {
+        HomeImages::prepareHero();
     }
 
     protected function mutateFormDataBeforeSave(array $data): array

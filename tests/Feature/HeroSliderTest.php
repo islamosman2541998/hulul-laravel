@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Pages\Settings\ManageHero;
 use App\Models\User;
 use App\Settings\HeroSettings;
+use App\Support\HomeImages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -47,6 +48,26 @@ class HeroSliderTest extends TestCase
         $this->assertStringContainsString('data-hero-video', $html);
         $this->assertStringNotContainsString('data-hero-slider', $html);
         $this->assertStringNotContainsString('hero__nav', $html);
+    }
+
+    public function test_a_local_poster_gets_a_smaller_copy_without_replacing_the_upload(): void
+    {
+        $disk = Storage::fake('public');
+        $path = 'settings/hero/poster.png';
+        $original = file_get_contents(public_path('assets/img/about/hulul-studio.png'));
+        $disk->put($path, $original);
+        $this->useSlides([$this->slide(['media_type' => 'video', 'video' => 'settings/hero/video.mp4', 'poster' => $path])]);
+        $this->assertSame($disk->url($path), HomeImages::heroUrl($path));
+
+        $this->artisan('front:hero-images')->assertSuccessful();
+        $copy = $path.'.'.filemtime($disk->path($path)).'.webp';
+        $this->assertSame($original, $disk->get($path));
+        $this->assertSame('image/webp', getimagesize($disk->path($copy))['mime']);
+        $this->assertLessThan(strlen($original), $disk->size($copy));
+        $this->assertSame(0, HomeImages::prepareHero());
+        $this->get('/')->assertOk()
+            ->assertSee('as="image" href="'.$disk->url($copy).'"', false)
+            ->assertSee('poster="'.$disk->url($copy).'"', false);
     }
 
     public function test_several_slides_render_as_a_slider(): void

@@ -47,6 +47,7 @@ foreach (Front::LOCALES as $locale) {
         ->controller(FrontController::class)
         ->group(function () {
             Route::get('/', 'home')->name('home');
+            Route::get('home/work/{slug}', 'homeWork')->name('home.work');
             Route::get('about', 'about')->name('about');
             Route::get('services', 'services')->name('services');
             Route::get('services/{slug}', 'service')->name('service');

@@ -15,6 +15,7 @@ use App\Support\PostBody;
 use App\Support\Schema;
 use App\Support\Seo;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 /** Front site pages. Content comes from App\Support\Content (database). */
@@ -102,6 +103,21 @@ class FrontController extends Controller
     public function work(): View
     {
         return $this->renderPage($this->page('work'));
+    }
+
+    /** Extra cards and viewer details for a single home service filter. */
+    public function homeWork(string $slug): JsonResponse
+    {
+        $service = Content::service($slug);
+        abort_if(! $service, 404);
+
+        $projects = $service->projects()->visible()->ordered()->with(['media', 'services'])->get()
+            ->filter(fn (Project $project): bool => $project->hasCover())->values();
+
+        return response()->json([
+            'cards' => $projects->map(fn (Project $w, int $i): string => view('front.blocks.work-card', compact('w', 'i'))->render())->implode(''),
+            'works' => $projects->mapWithKeys(fn (Project $project): array => [$project->slug => Content::viewerData($project)]),
+        ], headers: ['X-Robots-Tag' => 'noindex']);
     }
 
     /** A work's own page (spec 4.6): what search engines index, and what a shared /work/{slug} link opens. */

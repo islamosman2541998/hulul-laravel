@@ -8,7 +8,8 @@
   const blocks = [...document.querySelectorAll('[data-work-data]')];
   if (!blocks.length) return;
 
-  const works = {};
+  const works = Object.create(null);
+  document.addEventListener('work:loaded', (event) => Object.assign(works, event.detail));
   let L = {};
   blocks.forEach((b) => {
     try {

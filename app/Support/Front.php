@@ -156,6 +156,13 @@ class Front
             return $media->getUrl();
         }
 
+        if ($media->hasGeneratedConversion('logo-small') && ($media->conversions_disk ?: $media->disk) === 'public') {
+            $small = $media->getPath('logo-small');
+            if (is_file($small) && filesize($small) < $media->size) {
+                return asset(ltrim((string) parse_url($media->getUrl('logo-small'), PHP_URL_PATH), '/'));
+            }
+        }
+
         if (is_file($media->getPath())) {
             return asset(ltrim((string) parse_url($media->getUrl(), PHP_URL_PATH), '/'));
         }
@@ -163,6 +170,22 @@ class Front
         $original = 'assets/img/partners/'.basename($media->file_name);
 
         return is_file(public_path($original)) ? asset($original) : null;
+    }
+
+    /** Reserve the natural aspect ratio without opening remote URLs. */
+    public static function imageDimensions(string $url): HtmlString
+    {
+        $path = parse_url($url, PHP_URL_PATH);
+        if (! is_string($path) || ! preg_match('~^/(assets|storage)/~', $path) || str_contains($path, '..')) {
+            return new HtmlString('');
+        }
+
+        $file = str_starts_with($path, '/storage/')
+            ? Storage::disk('public')->path(substr($path, 9))
+            : public_path(ltrim($path, '/'));
+        $size = is_file($file) ? @getimagesize($file) : false;
+
+        return new HtmlString($size ? 'width="'.$size[0].'" height="'.$size[1].'"' : '');
     }
 
     /**
@@ -181,8 +204,8 @@ class Front
         $load = $eager ? 'fetchpriority="high"' : 'loading="lazy"';
 
         return new HtmlString(sprintf(
-            '<img class="%s" src="%s"%s alt="%s"%s %s decoding="async">',
-            e($cls), e($src), $srcset ? ' srcset="'.e($srcset).'" sizes="'.e($sizes).'"' : '', e($alt), $style ? ' style="'.e($style).'"' : '', $load
+            '<img class="%s" src="%s"%s alt="%s"%s %s decoding="async" %s>',
+            e($cls), e($src), $srcset ? ' srcset="'.e($srcset).'" sizes="'.e($sizes).'"' : '', e($alt), $style ? ' style="'.e($style).'"' : '', $load, self::imageDimensions($src)
         ));
     }
 
@@ -262,6 +285,20 @@ class Front
         }
 
         return preg_match('#^https?://#', $value) ? $value : Storage::disk('public')->url($value);
+    }
+
+    /** Use a build only while it matches its source, including after direct edits on the server. */
+    public static function optimizedAsset(string $source, string $build): string
+    {
+        $path = public_path($build);
+        if (is_file($path) && is_file(public_path($source))) {
+            $hash = substr(hash_file('sha256', public_path($source)), 0, 16);
+            if (file_get_contents($path, false, null, 0, 20) === '/*'.$hash.'*/') {
+                return self::asset($build);
+            }
+        }
+
+        return self::asset($source);
     }
 
     /** Cache-busted asset URL for files we edit (css/js). */

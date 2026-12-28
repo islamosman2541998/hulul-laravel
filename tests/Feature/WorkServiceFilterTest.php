@@ -115,6 +115,35 @@ class WorkServiceFilterTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('data-work-home', false);
     }
 
+    public function test_large_home_galleries_load_the_requested_service_separately_in_the_current_language(): void
+    {
+        $services = $this->seedWork();
+        Project::query()->where('slug', 'logo-work')->update(['is_featured' => true]);
+        for ($i = 1; $i <= 8; $i++) {
+            $this->project('more-'.$i, 'Other work '.$i, $services['branding']);
+        }
+        $this->project('inactive', 'Hidden', $services['web'])->update(['is_active' => false]);
+        Project::query()->where('slug', 'store-work')->update(['title' => ['en' => 'Shop', 'ar' => 'متجر']]);
+
+        $this->get('/ar')->assertOk()
+            ->assertSee('data-work-open="logo-work"', false)
+            ->assertSee('data-cards-url="'.url('ar/home/work/web-development').'"', false)
+            ->assertDontSee('store-work')->assertDontSee('more-1');
+
+        $response = $this->get('/ar/home/work/web-development')->assertOk()
+            ->assertHeader('X-Robots-Tag', 'noindex')
+            ->assertJsonCount(1, 'works')
+            ->assertJsonPath('works.store-work.title', 'متجر')
+            ->assertJsonPath('works.store-work.url', url('ar/work/store-work'));
+        $this->assertStringContainsString('data-work-open="store-work"', $response->json('cards'));
+        $this->assertStringNotContainsString('inactive', $response->json('cards'));
+    }
+
+    public function test_unknown_service_filter_returns_404(): void
+    {
+        $this->getJson('/home/work/unknown')->assertNotFound();
+    }
+
     public function test_work_page_shows_every_work_without_the_home_marks(): void
     {
         $this->seedWork();

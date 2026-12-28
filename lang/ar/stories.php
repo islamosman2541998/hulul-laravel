@@ -2,6 +2,7 @@
 
 /** Client success stories page (/success-stories): texts of the site; the page texts are editable under Pages. */
 return [
+    'nav' => 'قصص النجاح',
     'eyebrow' => 'قصص النجاح',
     'tabs_aria' => 'أقسام القصص',
     'start' => 'البداية',

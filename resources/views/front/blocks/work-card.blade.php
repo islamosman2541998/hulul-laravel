@@ -30,7 +30,7 @@
             <video data-src="{{ $video->getUrl() }}"@if ($posterSrc) poster="{{ $posterSrc }}"@endif muted playsinline loop preload="none" aria-hidden="true" data-card-video style="object-position: {{ $focus }}"></video>
             @break
           @case('video_blur')
-            @if ($posterSrc)<img class="wcard__fill" src="{{ $posterSrc }}" alt="" loading="lazy" decoding="async">@endif
+            @if ($posterSrc)<img class="wcard__fill" src="{{ $posterSrc }}" {{ Front::imageDimensions($posterSrc) }} alt="" loading="lazy" decoding="async">@endif
             <video class="wcard__fit" data-src="{{ $video->getUrl() }}"@if ($posterSrc) poster="{{ $posterSrc }}"@endif muted playsinline loop preload="none" aria-hidden="true" data-card-video></video>
             @break
           @case('video_embed')

@@ -4,6 +4,7 @@
   $accepted = preg_match('/(?:^|;\s*)hulul_tracking_consent=accepted(?:;|$)/', (string) request()->header('Cookie')) === 1;
   $marketingAllowed = ! Front::$preview && (! $tracking->cookie_banner_enabled || $accepted);
   $googleTracking = $tracking->enabled('gtm') || $tracking->enabled('ga4') || $tracking->enabled('google_ads');
+  $isHome = ($cls ?? '') === 'home';
 @endphp
 <!doctype html>
 <html lang="{{ $T['lang'] }}" dir="{{ $T['dir'] }}">
@@ -25,11 +26,18 @@ gtag('consent','default',{
 @if ($marketingAllowed){!! $scripts->code('head_start') !!}@endif
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-@include('front.partials.seo')
-<link rel="alternate" type="application/rss+xml" title="{{ $V['blog']['feedTitle'] }}" href="{{ Front::url('feed') }}">
-<link rel="preconnect" href="https://images.pexels.com">
+@if ($isHome)
+<link rel="stylesheet" href="{{ Front::optimizedAsset('assets/css/main.css', 'assets/css/home.min.css') }}">
+@foreach (['Bold', 'Light'] as $weight)
+<link rel="preload" href="{{ asset('assets/fonts/'.($lang === 'ar' ? 'HacenTunisia' : 'MyriadPro').'-'.$weight.'.woff2') }}" as="font" type="font/woff2" crossorigin>
+@endforeach
+@else
 <link rel="stylesheet" href="{{ Front::asset('assets/css/main.css') }}">
 <link rel="stylesheet" href="{{ Front::asset('assets/css/notyf.min.css') }}">
+<link rel="preconnect" href="https://images.pexels.com">
+@endif
+@include('front.partials.seo')
+<link rel="alternate" type="application/rss+xml" title="{{ $V['blog']['feedTitle'] }}" href="{{ Front::url('feed') }}">
 @if ($marketingAllowed)
 @include('front.partials.tracking-tags')
 {!! $seo->model?->marketing_head_script !!}
@@ -62,10 +70,12 @@ gtag('consent','default',{
   'linkedinLeadConversionId' => $tracking->linkedin_lead_conversion_id,
   'linkedinContactConversionId' => $tracking->linkedin_contact_conversion_id,
 ]) }};</script>
+@unless ($isHome)
 @if (config('services.turnstile.site_key'))<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>@endif
 <script src="{{ Front::asset('assets/js/notyf.min.js') }}" defer></script>
-<script src="{{ Front::asset('assets/js/tracking.js') }}" defer></script>
-<script src="{{ Front::asset('assets/js/main.js') }}" defer></script>
+@endunless
+<script src="{{ Front::optimizedAsset('assets/js/tracking.js', 'assets/js/tracking.min.js') }}" defer></script>
+<script src="{{ Front::optimizedAsset('assets/js/main.js', 'assets/js/main.min.js') }}" defer></script>
 @stack('scripts')
 @if ($marketingAllowed)
 {!! $seo->model?->marketing_body_script !!}

@@ -5,11 +5,26 @@ namespace Tests\Feature;
 use App\Models\Partner;
 use App\Support\Front;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PartnerLogoTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_large_logos_get_a_smaller_copy_with_intrinsic_dimensions(): void
+    {
+        Storage::fake('public');
+        $partner = Partner::query()->create(['name' => 'Client', 'sort_order' => 1]);
+        $media = $partner->addMedia(UploadedFile::fake()->image('logo.png', 1000, 500))->toMediaCollection('logo');
+        $this->assertTrue($media->hasGeneratedConversion('logo-small'));
+
+        $url = Front::partnerLogo($media);
+        $this->assertStringContainsString('logo-small.webp', $url);
+        $this->assertSame('width="288" height="144"', (string) Front::imageDimensions($url));
+        $this->assertFileExists($media->getPath());
+    }
 
     public function test_missing_seeded_logo_uses_the_original_design_asset(): void
     {
