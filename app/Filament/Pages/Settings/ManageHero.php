@@ -32,7 +32,7 @@ class ManageHero extends SettingsBase
     protected static ?int $navigationSort = 3;
 
     /** media fields of a slide (path on the public disk, or a full link in "{name}__url") */
-    private const SLIDE_MEDIA = ['image', 'video', 'video_mobile', 'poster'];
+    private const SLIDE_MEDIA = ['image', 'video', 'video_mobile'];
 
     public function form(Schema $schema): Schema
     {
@@ -61,11 +61,10 @@ class ManageHero extends SettingsBase
                                     ->icons(['image' => Heroicon::OutlinedPhoto, 'video' => Heroicon::OutlinedFilm]),
                                 Toggle::make('grayscale')->label($t('grayscale'))->helperText($t('grayscale_help'))->default(true)->inline(false),
                             ]),
-                            Grid::make(['default' => 1, 'md' => 3])->schema([
+                            Grid::make(['default' => 1, 'md' => 2])->schema([
                                 static::mediaField('image', $t('image'), $image, 'settings/hero')->visible(fn (Get $get) => ! $isVideo($get)),
                                 static::mediaField('video', $t('video_desktop'), $video, 'settings/hero')->visible($isVideo),
                                 static::mediaField('video_mobile', $t('video_mobile'), $video, 'settings/hero')->visible($isVideo),
-                                static::mediaField('poster', $t('poster'), $image, 'settings/hero')->visible($isVideo),
                             ]),
                         ]),
                         Lang::tabs(fn (string $l) => [
@@ -123,6 +122,7 @@ class ManageHero extends SettingsBase
                 $slide[$name] = ($name === 'image') === ! $video ? $value : null;
                 unset($slide[$name.'__url']);
             }
+            unset($slide['poster']); // video slides show no picture before the video
 
             return $slide;
         }, $data['slides'] ?? []));

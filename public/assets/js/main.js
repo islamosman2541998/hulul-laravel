@@ -50,9 +50,7 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.classList.contains('is-open')) close(); });
   }
 
-  /* hero: the active slide's video always plays (loaded only when its slide is shown).
-     With a poster, the video waits for the visitor's first move (scroll, touch, mouse, key): the poster shows the same
-     picture, and the page finishes loading without the video's megabytes. Without a poster it starts after load. */
+  /* hero: the active slide's video always plays (loaded only when its slide is shown), starting once the page has loaded. */
   const heroSec = $('.hero');
   let heroVisible = true;
   let heroArmed = false;
@@ -65,13 +63,8 @@
   };
   const armHero = () => { if (heroArmed) return; heroArmed = true; playHero(); };
   if (heroSec) {
-    const firstMoves = ['pointerdown', 'pointermove', 'touchstart', 'scroll', 'wheel', 'keydown'];
-    const onFirstMove = () => { firstMoves.forEach((e) => window.removeEventListener(e, onFirstMove)); armHero(); };
-    firstMoves.forEach((e) => window.addEventListener(e, onFirstMove, { passive: true }));
-    if (!heroVideo()?.poster) {
-      if (document.readyState === 'complete') armHero();
-      else window.addEventListener('load', () => requestAnimationFrame(armHero), { once: true });
-    }
+    if (document.readyState === 'complete') armHero();
+    else window.addEventListener('load', () => requestAnimationFrame(armHero), { once: true });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(([entry]) => {
         if (heroVisible === entry.isIntersecting) return;

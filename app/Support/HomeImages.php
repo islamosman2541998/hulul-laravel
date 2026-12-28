@@ -34,7 +34,7 @@ class HomeImages
         $count = 0;
         $disk = Storage::disk('public');
         foreach (app(HeroSettings::class)->slides as $slide) {
-            $path = $slide[($slide['media_type'] ?? 'image') === 'video' ? 'poster' : 'image'] ?? null;
+            $path = ($slide['media_type'] ?? 'image') === 'video' ? null : ($slide['image'] ?? null);
             $variant = self::variant($path);
             if (! $variant || is_file($disk->path($variant))) {
                 continue;

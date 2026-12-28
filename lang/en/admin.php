@@ -601,7 +601,6 @@ return [
         'case_url_help' => 'Empty opens the case study PDF from the site details, or the work page until one is uploaded.',
         'video_desktop' => 'Video (desktop)',
         'video_mobile' => 'Video (mobile)',
-        'poster' => 'Image shown before the video',
     ],
     'home' => [
         'nav' => 'Home page',

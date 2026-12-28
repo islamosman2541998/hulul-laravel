@@ -22,7 +22,7 @@ class HeroSlides
             $slides[] = [
                 'video' => $video,
                 'video_mobile' => $video ? (Front::fileUrl($slide['video_mobile'] ?? null) ?: $video) : null,
-                'image' => HomeImages::heroUrl($slide[$isVideo ? 'poster' : 'image'] ?? null),
+                'image' => $isVideo ? null : HomeImages::heroUrl($slide['image'] ?? null),
                 'grayscale' => (bool) ($slide['grayscale'] ?? true),
                 'eyebrow' => $tr('eyebrow'),
                 'line1' => $tr('line1'),
