@@ -20,7 +20,7 @@
         <span class="bfeat__body">
           @include('front.blocks.blog-meta', ['p' => $first, 'link' => false])
           <h2>{{ $first->title }}</h2>
-          <p>{{ $first->excerpt }}</p>
+          <p>{{ Front::txt($first->excerpt) }}</p>
           <span class="more">{{ $B['read'] }}</span>
         </span>
       </a>

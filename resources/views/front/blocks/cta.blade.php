@@ -6,13 +6,13 @@
       <div class="cta__text">
         <p class="eyebrow">{{ $V['eyebrows']['contact'] }}</p>
         <h2 class="h2" id="cta-h">{{ $K['h2'] }}</h2>
-        <p>{{ $K['p'] }}</p>
+        <p>{{ Front::txt($K['p']) }}</p>
       </div>
       <div class="cta__btns">
         <div class="cta__wa" data-cta-wa>
           <button type="button" class="pill pill--gold" aria-expanded="false" aria-controls="cta-wa-menu">{{ Icon::get('whatsapp') }}<span>{{ $K['wa'] }}</span></button>
           <div class="cta__menu" id="cta-wa-menu" hidden>
-            <p>{{ $T['waChoose'] }}</p>
+            <p>{{ Front::txt($T['waChoose']) }}</p>
             @foreach ($site['branches'] as $b)<a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $b['name'][$lang] }}</a>@endforeach
           </div>
         </div>

@@ -4,7 +4,7 @@
     <span class="jcard__num" dir="ltr">{{ Front::pad($n) }}</span>
     <div class="jcard__main">
       <h3>{{ $job->title }}</h3>
-      @if (filled($job->summary))<p>{{ $job->summary }}</p>@endif
+      @if (filled($job->summary))<p>{{ Front::txt($job->summary) }}</p>@endif
     </div>
     <ul class="jcard__meta">
       @if (filled($job->department))<li class="tag">{{ $job->department }}</li>@endif
