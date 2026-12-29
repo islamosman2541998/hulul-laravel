@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Auth\Login;
 use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Faq;
@@ -13,13 +14,47 @@ use App\Models\Project;
 use App\Models\Service;
 use App\Models\Testimonial;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class AdminPagesSmokeTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_super_admin_can_authenticate_and_invalid_credentials_return_error(): void
+    {
+        Role::findOrCreate('super_admin', 'web');
+        $user = User::factory()->create([
+            'email' => 'admin@hulul.test',
+            'password' => 'secret-pass-123',
+        ]);
+        $user->assignRole('super_admin');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $user->email,
+                'password' => 'wrong-password',
+            ])
+            ->call('authenticate')
+            ->assertHasFormErrors(['email']);
+
+        $this->assertGuest();
+
+        Livewire::test(Login::class)
+            ->fillForm([
+                'email' => $user->email,
+                'password' => 'secret-pass-123',
+            ])
+            ->call('authenticate')
+            ->assertHasNoFormErrors()
+            ->assertRedirect(Filament::getUrl());
+
+        $this->assertAuthenticatedAs($user);
+    }
 
     public function test_super_admin_can_open_dashboard_lists_forms_and_settings(): void
     {
