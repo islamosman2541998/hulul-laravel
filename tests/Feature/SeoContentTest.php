@@ -181,6 +181,29 @@ class SeoContentTest extends TestCase
         $this->assertSame("# Our own guide\n- [CRM](https://hululeg.com/services/crm)\n", $settings->refresh()->llms_txt);
     }
 
+    public function test_the_printing_works_are_filed_under_printing_too(): void
+    {
+        Storage::fake('public');
+        $branding = $this->service('branding');
+        $printing = $this->service('printing');
+        $billboards = $this->project('rovan-billboards', 'Rovan billboards', $branding);
+        $signs = $this->project('lake-west-gate-sign', 'Lake West gate sign', $branding);
+        $signs->services()->attach($printing->id);
+        $identity = $this->project('epd-brand-identity', 'EPD identity', $branding);
+
+        (require database_path('migrations/2026_12_30_140355_link_printing_works_to_the_printing_service.php'))->up();
+        (require database_path('migrations/2026_12_30_140355_link_printing_works_to_the_printing_service.php'))->up();
+        Once::flush();
+
+        $this->assertEqualsCanonicalizing([$branding->id, $printing->id], $billboards->services()->pluck('services.id')->all());
+        $this->assertSame(1, $signs->services()->where('services.id', $printing->id)->count());
+        $this->assertSame([$branding->id], $identity->services()->pluck('services.id')->all());
+        $this->get('/services/printing')->assertOk()
+            ->assertSee('Our work in Printing')
+            ->assertSee('Rovan billboards')
+            ->assertDontSee('EPD identity');
+    }
+
     private function migrate(): void
     {
         (require database_path(self::MIGRATION))->up();
