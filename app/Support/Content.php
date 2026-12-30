@@ -123,7 +123,8 @@ class Content
 
     /**
      * Cards and viewer data of the full work page, cached: building them for every work takes about 2s on the live server.
-     * The key is a fingerprint of what they are built from (the works shown, their media and services, the language,
+     * The key is a fingerprint of what they are built from (the works shown, their media, the services each is filed under
+     * (linking one does not change the work's updated_at), the services, the language,
      * the site address and the template/code files), so an edit in the dashboard or a deploy gets a fresh copy without any cache clearing.
      *
      * @param  Collection<int, Project>  $works
@@ -131,7 +132,8 @@ class Content
      */
     public static function workPageMarkup(Collection $works): array
     {
-        $fingerprint = $works->map(fn (Project $p): string => $p->id.'@'.$p->updated_at?->timestamp.':'.$p->media->map(fn ($m): string => $m->id.'@'.$m->updated_at?->timestamp)->implode(','))->implode('|')
+        $fingerprint = $works->map(fn (Project $p): string => $p->id.'@'.$p->updated_at?->timestamp.':'.$p->media->map(fn ($m): string => $m->id.'@'.$m->updated_at?->timestamp)->implode(',')
+            .':'.$p->services->pluck('id')->sort()->implode(','))->implode('|')
             .'#'.self::services()->map(fn (Service $s): string => $s->id.'@'.$s->updated_at?->timestamp)->implode(',')
             .'#'.collect([
                 resource_path('views/front/blocks/work-card.blade.php'),

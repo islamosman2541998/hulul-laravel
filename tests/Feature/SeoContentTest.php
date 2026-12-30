@@ -204,6 +204,21 @@ class SeoContentTest extends TestCase
             ->assertDontSee('EPD identity');
     }
 
+    public function test_the_work_page_shows_a_service_linked_after_it_was_cached(): void
+    {
+        Storage::fake('public');
+        Page::query()->create(['key' => 'work', 'title' => ['ar' => 'أعمالنا', 'en' => 'Our work'], 'status' => 'published', 'published_at' => now(), 'is_active' => true]);
+        $branding = $this->service('branding');
+        $printing = $this->service('printing');
+        $billboards = $this->project('rovan-billboards', 'Rovan billboards', $branding);
+        $this->get('/work')->assertOk()->assertSee('data-services="branding"', false);
+
+        $billboards->services()->attach($printing->id); // no updated_at change, as from a migration or the dashboard
+        Once::flush();
+
+        $this->get('/work')->assertOk()->assertSee('data-services="branding printing"', false);
+    }
+
     private function migrate(): void
     {
         (require database_path(self::MIGRATION))->up();
