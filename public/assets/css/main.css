@@ -1,13 +1,14 @@
 /* =========================================================
    Hulul v2 — dark editorial direction, Hulul identity
    ========================================================= */
-@font-face { font-family: 'Hacen Tunisia'; src: url('../fonts/HacenTunisia-Light.woff2') format('woff2'), url('../fonts/HacenTunisia-Light.ttf') format('truetype'); font-weight: 300; font-display: swap; }
+/* Light and Bold are preloaded (layout.blade.php) and "optional": a font that misses the first paint waits for the next page instead of reflowing the text (layout shift). */
+@font-face { font-family: 'Hacen Tunisia'; src: url('../fonts/HacenTunisia-Light.woff2') format('woff2'), url('../fonts/HacenTunisia-Light.ttf') format('truetype'); font-weight: 300; font-display: optional; }
 @font-face { font-family: 'Hacen Tunisia'; src: url('../fonts/HacenTunisia-Regular.woff2') format('woff2'), url('../fonts/HacenTunisia-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Hacen Tunisia'; src: url('../fonts/HacenTunisia-Bold.woff2') format('woff2'), url('../fonts/HacenTunisia-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
-@font-face { font-family: 'Myriad Latin'; src: url('../fonts/MyriadPro-Light.woff2') format('woff2'), url('../fonts/MyriadPro-Light.otf') format('opentype'); font-weight: 300; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
+@font-face { font-family: 'Hacen Tunisia'; src: url('../fonts/HacenTunisia-Bold.woff2') format('woff2'), url('../fonts/HacenTunisia-Bold.ttf') format('truetype'); font-weight: 700; font-display: optional; }
+@font-face { font-family: 'Myriad Latin'; src: url('../fonts/MyriadPro-Light.woff2') format('woff2'), url('../fonts/MyriadPro-Light.otf') format('opentype'); font-weight: 300; font-display: optional; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
 @font-face { font-family: 'Myriad Latin'; src: url('../fonts/MyriadPro-Regular.woff2') format('woff2'), url('../fonts/MyriadPro-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
 @font-face { font-family: 'Myriad Latin'; src: url('../fonts/MyriadPro-Semibold.woff2') format('woff2'), url('../fonts/MyriadPro-Semibold.otf') format('opentype'); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
-@font-face { font-family: 'Myriad Latin'; src: url('../fonts/MyriadPro-Bold.woff2') format('woff2'), url('../fonts/MyriadPro-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
+@font-face { font-family: 'Myriad Latin'; src: url('../fonts/MyriadPro-Bold.woff2') format('woff2'), url('../fonts/MyriadPro-Bold.otf') format('opentype'); font-weight: 700; font-display: optional; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2013-2014, U+2018-201E, U+2022, U+2026, U+20AC, U+2122; }
 
 :root {
   --bg: #0B0340;
