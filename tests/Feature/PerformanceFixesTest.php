@@ -36,6 +36,18 @@ class PerformanceFixesTest extends TestCase
             ->assertSee('posts/blocks/gallery.png" width="300" height="200" alt="gallery"', false);
     }
 
+    public function test_every_page_preloads_the_body_and_heading_fonts_of_its_language(): void
+    {
+        Post::query()->create(['slug' => 'fonts', 'title' => ['ar' => 'خطوط', 'en' => 'Fonts'], 'body' => ['ar' => '<p>نص</p>', 'en' => '<p>Text</p>'], 'status' => 'published', 'published_at' => now()]);
+
+        $this->get('/ar/blog/fonts')->assertOk()
+            ->assertSee('fonts/HacenTunisia-Bold.woff2" as="font"', false)
+            ->assertSee('fonts/HacenTunisia-Light.woff2" as="font"', false);
+        $this->get('/blog/fonts')->assertOk()
+            ->assertSee('fonts/MyriadPro-Light.woff2" as="font"', false)
+            ->assertDontSee('HacenTunisia-Light.woff2" as="font"', false);
+    }
+
     public function test_work_page_cards_are_cached_until_a_work_changes(): void
     {
         Storage::fake('public');

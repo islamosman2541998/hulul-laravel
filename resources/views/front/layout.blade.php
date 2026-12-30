@@ -26,6 +26,10 @@ gtag('consent','default',{
 @if ($marketingAllowed){!! $scripts->code('head_start') !!}@endif
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{{-- every page: the body and heading fonts load with the stylesheet, so the text does not jump when they arrive (CLS) --}}
+@foreach (['Bold', 'Light'] as $weight)
+<link rel="preload" href="{{ asset('assets/fonts/'.($lang === 'ar' ? 'HacenTunisia' : 'MyriadPro').'-'.$weight.'.woff2') }}" as="font" type="font/woff2" crossorigin>
+@endforeach
 @if ($isHome)
 {{-- home: its slim stylesheet goes inside the page, so the first paint does not wait for another request --}}
 @if ($homeCss = Front::inlineCss('assets/css/main.css', 'assets/css/home.min.css'))
@@ -33,9 +37,6 @@ gtag('consent','default',{
 @else
 <link rel="stylesheet" href="{{ Front::asset('assets/css/main.css') }}">
 @endif
-@foreach (['Bold', 'Light'] as $weight)
-<link rel="preload" href="{{ asset('assets/fonts/'.($lang === 'ar' ? 'HacenTunisia' : 'MyriadPro').'-'.$weight.'.woff2') }}" as="font" type="font/woff2" crossorigin>
-@endforeach
 @else
 <link rel="stylesheet" href="{{ Front::asset('assets/css/main.css') }}">
 <link rel="stylesheet" href="{{ Front::asset('assets/css/notyf.min.css') }}">
