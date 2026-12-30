@@ -26,6 +26,22 @@ class HomePerformanceTest extends TestCase
         $this->get('/ar')->assertOk()->assertHeaderMissing('Content-Encoding')->assertSee('</html>', false);
     }
 
+    public function test_compressed_dashboard_login_page_still_includes_livewire_scripts(): void
+    {
+        $response = $this->withHeaders(['Accept-Encoding' => 'gzip, deflate, br'])
+            ->get('/admin/login')
+            ->assertOk()
+            ->assertHeader('Content-Encoding', 'gzip');
+
+        $html = gzdecode((string) $response->getContent());
+
+        $this->assertIsString($html);
+        $this->assertStringContainsString('livewire.js', $html);
+        $this->assertStringContainsString('data-update-uri', $html);
+        $this->assertStringContainsString('wire:submit="authenticate"', $html);
+        $this->assertSame((string) strlen((string) $response->getContent()), $response->headers->get('Content-Length'));
+    }
+
     public function test_the_home_page_carries_its_styles_inline_with_absolute_font_paths(): void
     {
         $this->get('/')->assertOk()

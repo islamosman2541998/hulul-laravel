@@ -2,8 +2,16 @@
 
 namespace App\Providers;
 
+use App\Support\Content;
+use App\Support\Front;
+use App\Support\Icons;
+use App\Support\ResponseCompression;
 use Illuminate\Foundation\AliasLoader;
+use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Spatie\Activitylog\Models\Activity;
+use Spatie\MediaLibrary\Conversions\Events\ConversionWillStartEvent;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,9 +21,9 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         // Short names for the front views: Front::url(), Icon::get()
-        AliasLoader::getInstance()->alias('Front', \App\Support\Front::class);
-        AliasLoader::getInstance()->alias('Icon', \App\Support\Icons::class);
-        AliasLoader::getInstance()->alias('Content', \App\Support\Content::class);
+        AliasLoader::getInstance()->alias('Front', Front::class);
+        AliasLoader::getInstance()->alias('Icon', Icons::class);
+        AliasLoader::getInstance()->alias('Content', Content::class);
     }
 
     /**
@@ -23,8 +31,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Gzip text responses after RequestHandled listeners (such as Livewire asset injection) finish editing HTML.
+        $this->app->booted(function (): void {
+            Event::listen(RequestHandled::class, function (RequestHandled $event): void {
+                ResponseCompression::handle($event->request, $event->response);
+            });
+        });
+
         // full-page screenshots (1440 x 8000) need more memory than PHP's usual 128M while their sizes are made (spec 4.3)
-        \Illuminate\Support\Facades\Event::listen(\Spatie\MediaLibrary\Conversions\Events\ConversionWillStartEvent::class, function () {
+        Event::listen(ConversionWillStartEvent::class, function () {
             $limit = trim((string) ini_get('memory_limit'));
             $bytes = (int) $limit * (['g' => 1 << 30, 'm' => 1 << 20, 'k' => 1 << 10][strtolower(substr($limit, -1))] ?? 1);
             if ($limit !== '-1' && $bytes < (512 << 20)) {
@@ -33,14 +48,14 @@ class AppServiceProvider extends ServiceProvider
         });
 
         // keep the last 30 versions of each content item (spec 7.10)
-        \Spatie\Activitylog\Models\Activity::created(function ($activity) {
+        Activity::created(function ($activity) {
             if (! $activity->subject_type || ! $activity->subject_id) {
                 return;
             }
-            $keep = \Spatie\Activitylog\Models\Activity::query()
+            $keep = Activity::query()
                 ->where('subject_type', $activity->subject_type)->where('subject_id', $activity->subject_id)
                 ->latest('id')->limit(30)->pluck('id');
-            \Spatie\Activitylog\Models\Activity::query()
+            Activity::query()
                 ->where('subject_type', $activity->subject_type)->where('subject_id', $activity->subject_id)
                 ->whereNotIn('id', $keep)->delete();
         });

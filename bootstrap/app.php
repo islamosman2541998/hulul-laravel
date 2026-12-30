@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Middleware\CanonicalUrl;
-use App\Http\Middleware\CompressResponse;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\NotFound;
 use Illuminate\Foundation\Application;
@@ -19,8 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // http://, www. and /index.php/ go to the APP_URL address (one indexed copy of every page)
         $middleware->prepend(CanonicalUrl::class);
-        // gzip for pages, feeds and sitemaps (the hosting does not compress PHP responses)
-        $middleware->append(CompressResponse::class);
         // browser protection headers (https only, no framing by other sites, no type guessing, short referrer)
         $middleware->append(SecurityHeaders::class);
     })

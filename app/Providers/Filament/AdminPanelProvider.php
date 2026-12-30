@@ -95,6 +95,10 @@ class AdminPanelProvider extends PanelProvider
                 fn (): string => '<link rel="stylesheet" href="'.asset('css/admin.css').'?v='.@filemtime(public_path('css/admin.css')).'">',
             )
             ->renderHook(
+                PanelsRenderHook::SCRIPTS_AFTER,
+                fn (): string => '<script src="'.asset('js/admin.js').'?v='.@filemtime(public_path('js/admin.js')).'" defer></script>',
+            )
+            ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn (): string => view('filament.partials.locale-switcher', ['class' => 'hl-locale--topbar'])->render(),
             )

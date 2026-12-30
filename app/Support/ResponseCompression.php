@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Support;
 
-use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as LaravelResponse;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -11,34 +11,35 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /**
  * Gzips pages and other text responses when the browser accepts it. The hosting serves PHP responses uncompressed,
  * and the home page alone is about 100 KB of HTML, so this cuts the first download on phones to about a fifth.
- * Responses a server layer already compressed, files and streams are left as they are.
+ * Runs on RequestHandled after all providers boot so Livewire can inject its scripts into the uncompressed HTML first.
  */
-class CompressResponse
+class ResponseCompression
 {
     private const MIN_BYTES = 1024;
 
-    public function handle(Request $request, Closure $next): Response
+    public static function handle(Request $request, Response $response): void
     {
-        $response = $next($request);
-
-        if (! $this->shouldCompress($request, $response)) {
-            return $response;
+        if (! self::shouldCompress($request, $response)) {
+            return;
         }
 
         $compressed = gzencode((string) $response->getContent(), 6);
         if ($compressed === false) {
-            return $response;
+            return;
         }
 
+        $original = $response instanceof LaravelResponse ? $response->original : null;
         $response->setContent($compressed);
+        if ($response instanceof LaravelResponse) {
+            $response->original = $original;
+        }
+
         $response->headers->set('Content-Encoding', 'gzip');
         $response->headers->set('Content-Length', (string) strlen($compressed));
         $response->setVary('Accept-Encoding', false);
-
-        return $response;
     }
 
-    private function shouldCompress(Request $request, Response $response): bool
+    private static function shouldCompress(Request $request, Response $response): bool
     {
         if ($response instanceof BinaryFileResponse || $response instanceof StreamedResponse || ! function_exists('gzencode')) {
             return false;

@@ -20,3 +20,8 @@
 .dark .hl-locale:hover { background: var(--primary-400); color: #0B0340; }
 .hl-locale--login { background: rgba(255, 255, 255, .14); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 @media (max-width: 640px) { .hl-locale--topbar span { display: none; } .hl-locale--topbar { padding: 0 .6rem; } }
+
+/* password reveal: make the entire eye box clickable with a pointer cursor */
+.fi-fo-text-input:has(input.fi-revealable) .fi-input-wrp-suffix { padding: 0; }
+.fi-fo-text-input:has(input.fi-revealable) .fi-input-wrp-actions { height: 100%; }
+.fi-fo-text-input:has(input.fi-revealable) .fi-input-wrp-actions .fi-icon-btn { margin: 0; width: 2.75rem; height: 100%; min-height: 2.25rem; cursor: pointer; }
