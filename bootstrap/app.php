@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CanonicalUrl;
 use App\Http\Middleware\CompressResponse;
+use App\Http\Middleware\SecurityHeaders;
 use App\Support\NotFound;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +21,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(CanonicalUrl::class);
         // gzip for pages, feeds and sitemaps (the hosting does not compress PHP responses)
         $middleware->append(CompressResponse::class);
+        // browser protection headers (https only, no framing by other sites, no type guessing, short referrer)
+        $middleware->append(SecurityHeaders::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
