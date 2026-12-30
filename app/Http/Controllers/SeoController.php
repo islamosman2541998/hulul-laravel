@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Branch;
 use App\Models\Service;
 use App\Settings\BrandingSettings;
 use App\Settings\SeoSettings;
@@ -47,9 +48,19 @@ class SeoController extends Controller
         $text = strtr(str_replace("\r", '', $text), [
             '{services}' => $this->serviceLines('en'),
             '{services_ar}' => $this->serviceLines('ar'),
+            '{offices}' => $this->offices(),
         ]);
 
         return response($text, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** The offices shown in the footer and on the contact page, in English: "Egypt (address); Saudi Arabia (address)". */
+    private function offices(): string
+    {
+        return Branch::query()->where('is_active', true)->translatedIn('en')->ordered()->get()
+            ->map(fn (Branch $branch) => trim($branch->getTranslation('name', 'en')
+                .(filled($address = Str::squish((string) $branch->getTranslation('address', 'en'))) ? " ({$address})" : '')))
+            ->join('; ');
     }
 
     /** The services shown on the site in one language, one Markdown link a line with its short description. */

@@ -14,7 +14,7 @@ return [
 <p><strong>آخر تحديث: 30 ديسمبر 2026</strong></p>
 <p>توضح هذه السياسة كيف تجمع حلول (Hulul) البيانات الشخصية وتستخدمها وتحميها عند زيارتك لموقع hululeg.com أو تواصلك معنا من خلاله. باستخدامك للموقع فإنك تقر بأنك قرأت هذه السياسة.</p>
 <h2>من نحن</h2>
-<p>حلول وكالة تسويق وإبداع وتقنية تعمل منذ 2018 بين مصر والسعودية، ولها مكتبان: في مصر (7 شارع عبد الرحمن حسين، الدقي) وفي السعودية (جدة، حي الشرفية، طريق الملك فهد). لأي سؤال عن بياناتك راسلنا على <a href="mailto:info@hululeg.com">info@hululeg.com</a>.</p>
+<p>حلول وكالة تسويق وإبداع وتقنية تعمل منذ 2018 بين مصر والسعودية، ولها مكتبان: في مصر (3 شارع النرجس متفرع من شارع الثورة، الدقي، الجيزة) وفي السعودية (جدة، حي الشرفية، طريق الملك فهد). لأي سؤال عن بياناتك راسلنا على <a href="mailto:info@hululeg.com">info@hululeg.com</a>.</p>
 <h2>البيانات التي نجمعها</h2>
 <h3>بيانات تقدمها أنت</h3>
 <ul>
@@ -61,7 +61,7 @@ HTML,
 <p><strong>Last updated: 30 December 2026</strong></p>
 <p>This policy explains how Hulul collects, uses and protects personal data when you visit hululeg.com or contact us through it. By using the site, you confirm that you have read this policy.</p>
 <h2>Who we are</h2>
-<p>Hulul is a marketing, creative and technology agency working across Egypt and Saudi Arabia since 2018, with two offices: in Egypt (7 Abdelrahman Hussein St., Dokki) and in Saudi Arabia (Jeddah, Al-Sharafiyah District, King Fahd Road). For any question about your data, email <a href="mailto:info@hululeg.com">info@hululeg.com</a>.</p>
+<p>Hulul is a marketing, creative and technology agency working across Egypt and Saudi Arabia since 2018, with two offices: in Egypt (3 El Narges St., off El Thawra St., Dokki, Giza) and in Saudi Arabia (Jeddah, Al-Sharafiyah District, King Fahd Road). For any question about your data, email <a href="mailto:info@hululeg.com">info@hululeg.com</a>.</p>
 <h2>The data we collect</h2>
 <h3>Data you give us</h3>
 <ul>

@@ -2,8 +2,8 @@
 
 /**
  * The default /llms.txt: a short guide to the site for AI assistants (llmstxt.org format), used by SeoSeeder and
- * migration 2026_12_30_000002. {services} and {services_ar} are replaced on every request with the services shown
- * on the site (SeoController::llms), so the list never goes stale when a service is added, renamed or hidden.
+ * its migrations. {services}, {services_ar} and {offices} are replaced on every request with the services shown on the
+ * site and the offices in the dashboard (SeoController::llms), so they never go stale when one is added or changed.
  *
  * @return Closure(string): string the text, given the site address without a trailing slash
  */
@@ -12,7 +12,7 @@ return fn (string $base): string => <<<TXT
 
 > Hulul is a marketing, creative and technology agency working across Egypt and Saudi Arabia since 2018, with an office in each. The site is in Arabic (/ar) and English (/).
 
-Offices: Cairo, Egypt (7 Abdelrahman Hussein St., Dokki) and Jeddah, Saudi Arabia (King Fahd Road, Al-Sharafiyah). Email: info@hululeg.com.
+Offices: {offices}. Email: info@hululeg.com.
 
 ## Main pages
 - [About Hulul]({$base}/about): who we are and how we work

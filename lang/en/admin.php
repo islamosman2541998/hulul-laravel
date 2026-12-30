@@ -749,7 +749,7 @@ return [
         'indexnow_help' => 'Tells Bing and Yandex as soon as a page is published or changed. Works on the live server only.',
         'indexnow_key' => 'Key file',
         'llms' => 'llms.txt (optional)',
-        'llms_help' => 'A text file describing the site for AI tools. Empty means /llms.txt returns 404. Write {services} or {services_ar} where the list of the services shown on the site should go (English or Arabic); it updates itself.',
+        'llms_help' => 'A text file describing the site for AI tools. Empty means /llms.txt returns 404. Write {services} or {services_ar} where the list of the services shown on the site should go (English or Arabic), and {offices} for the branch addresses; they update themselves.',
         'files' => 'Files',
     ],
     'branding' => [

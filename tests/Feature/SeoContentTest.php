@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Branch;
 use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Project;
@@ -217,6 +218,24 @@ class SeoContentTest extends TestCase
         Once::flush();
 
         $this->get('/work')->assertOk()->assertSee('data-services="branding printing"', false);
+    }
+
+    public function test_llms_txt_shows_the_offices_from_the_dashboard_instead_of_the_old_address(): void
+    {
+        Branch::query()->create(['key' => 'eg', 'name' => ['ar' => 'مصر', 'en' => 'Egypt'], 'address' => ['ar' => '3 شارع النرجس', 'en' => '3 El Narges St., Dokki'], 'is_active' => true, 'sort_order' => 1]);
+        Branch::query()->create(['key' => 'sa', 'name' => ['ar' => 'السعودية', 'en' => 'Saudi Arabia'], 'address' => ['ar' => 'جدة', 'en' => 'Jeddah'], 'is_active' => true, 'sort_order' => 2]);
+        Branch::query()->create(['key' => 'old', 'name' => ['ar' => 'قديم', 'en' => 'Closed'], 'is_active' => false, 'sort_order' => 3]);
+        $settings = app(SeoSettings::class);
+        $settings->llms_txt = "# Hulul (حلول)\n\nOffices: Cairo, Egypt (7 Abdelrahman Hussein St., Dokki) and Jeddah. Email: info@hululeg.com.\n";
+        $settings->save();
+
+        (require database_path('migrations/2026_12_30_144855_use_live_offices_in_llms_txt.php'))->up();
+
+        $this->assertSame("# Hulul (حلول)\n\nOffices: {offices}. Email: info@hululeg.com.\n", $settings->refresh()->llms_txt);
+        $this->get('/llms.txt')->assertOk()
+            ->assertSee('Offices: Egypt (3 El Narges St., Dokki); Saudi Arabia (Jeddah). Email: info@hululeg.com.', false)
+            ->assertDontSee('Closed')
+            ->assertDontSee('Abdelrahman');
     }
 
     private function migrate(): void
