@@ -10,6 +10,8 @@
   $featuredIds = $page ? null : $featured->pluck('id')->flip();
   $used = $all->flatMap(fn ($p) => $p->services->pluck('slug'))->unique();
   $filters = Content::services()->whereIn('slug', $used->all());
+  // work page: the cards and viewer data come from the cache (Content::workPageMarkup); the home page builds its few cards
+  $cachedMarkup = $page && $featured->isNotEmpty() ? Content::workPageMarkup($items) : null;
 @endphp
 @if ($featured->isNotEmpty())
 <section class="work sec" id="work" data-work data-step="{{ $page ? 9 : $featured->count() }}" @unless ($page) data-work-home @endunless>
@@ -20,7 +22,7 @@
       @foreach ($filters as $filterService)<span aria-hidden="true">/</span><button type="button" data-filter="{{ $filterService->slug }}"@if ($deferFilters) data-cards-url="{{ route($lang.'.home.work', $filterService->slug) }}"@endif aria-pressed="false">{{ $filterService->name }}</button>@endforeach
     </div>
     <ul class="wgrid" data-grid @unless ($page) data-wswipe aria-label="{{ $W['h2'] }}" @endunless>
-      @foreach ($items as $i => $w)@include('front.blocks.work-card')@endforeach
+      @if ($cachedMarkup){!! $cachedMarkup['cards'] !!}@else @foreach ($items as $i => $w)@include('front.blocks.work-card')@endforeach @endif
     </ul>
     @unless ($page)
     {{-- phones: the cards become a swiper (drag or swipe, arrows, autoplay that stops on touch); main.js [data-wswipe] --}}
@@ -37,7 +39,7 @@
     @if ($deferFilters)<p class="work__empty" role="status" hidden data-filter-error>{{ $lang === 'ar' ? 'تعذر تحميل الأعمال. اختر الخدمة مرة أخرى لإعادة المحاولة.' : 'Unable to load projects. Select the service again to retry.' }}</p>@endif
     @if ($page)<div class="work__more"><button type="button" class="box-btn" data-more>{{ $V['loadMore'] }}</button></div>@endif
   </div>
-  <script type="application/json" data-work-data>{!! Content::viewerJson($items) !!}</script>
+  <script type="application/json" data-work-data>{!! $cachedMarkup['json'] ?? Content::viewerJson($items) !!}</script>
 </section>
 @pushOnce('scripts')<script src="{{ Front::optimizedAsset('assets/js/work-viewer.js', 'assets/js/work-viewer.min.js') }}" defer></script>@endPushOnce
 @endif

@@ -15,6 +15,7 @@ use App\Models\Testimonial;
 use App\Models\Vacancy;
 use App\Settings\HomeSettings;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * What the public site shows, read from the database (one query per list per request).
@@ -106,6 +107,31 @@ class Content
             'labels' => __('front.T.viewer'),
             'works' => $works->mapWithKeys(fn (Project $p) => [$p->slug => self::viewerData($p)]),
         ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
+    }
+
+    /**
+     * Cards and viewer data of the full work page, cached: building them for every work takes about 2s on the live server.
+     * The key is a fingerprint of what they are built from (the works shown, their media and services, the language,
+     * the site address and the template/code files), so an edit in the dashboard or a deploy gets a fresh copy without any cache clearing.
+     *
+     * @param  Collection<int, Project>  $works
+     * @return array{cards: string, json: string}
+     */
+    public static function workPageMarkup(Collection $works): array
+    {
+        $fingerprint = $works->map(fn (Project $p): string => $p->id.'@'.$p->updated_at?->timestamp.':'.$p->media->map(fn ($m): string => $m->id.'@'.$m->updated_at?->timestamp)->implode(','))->implode('|')
+            .'#'.self::services()->map(fn (Service $s): string => $s->id.'@'.$s->updated_at?->timestamp)->implode(',')
+            .'#'.collect([
+                resource_path('views/front/blocks/work-card.blade.php'),
+                app_path('Support/Content.php'),
+                app_path('Support/Front.php'),
+                lang_path(app()->getLocale().'/front.php'),
+            ])->map(fn (string $file): int => (int) @filemtime($file))->implode(',');
+
+        return Cache::remember('work-page:'.app()->getLocale().':'.md5(request()->getSchemeAndHttpHost().'#'.$fingerprint), now()->addWeek(), fn (): array => [
+            'cards' => $works->values()->map(fn (Project $w, int $i): string => view('front.blocks.work-card', ['w' => $w, 'i' => $i, 'featuredIds' => null])->render())->implode(''),
+            'json' => self::viewerJson($works),
+        ]);
     }
 
     /** Featured works for the home page, newest first. */
