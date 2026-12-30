@@ -184,34 +184,10 @@ class SeoSeeder extends Seeder
         }
     }
 
-    /** /llms.txt: a short guide to the site for AI assistants, with links to the main pages. */
+    /** /llms.txt: a short guide to the site for AI assistants; the services list fills itself on each request. */
     private static function llms(): string
     {
-        $lines = [
-            '# Hulul (حلول)',
-            '',
-            '> Hulul is a marketing, creative and technology agency working across Egypt and Saudi Arabia since 2018, with an office in each. The site is in Arabic (/ar) and English (/).',
-            '',
-            '## Main pages',
-            '- [About Hulul]('.Front::url('about', 'en').')',
-            '- [Services]('.Front::url('services', 'en').')',
-            '- [Work]('.Front::url('work', 'en').')',
-            '- [Client success stories]('.Front::url('success-stories', 'en').')',
-            '- [Blog]('.Front::url('blog', 'en').')',
-            '- [Contact]('.Front::url('contact', 'en').')',
-            '- [Start a project]('.Front::url('start-project', 'en').')',
-            '- [Careers]('.Front::url('jobs', 'en').')',
-            '',
-            '## Services',
-        ];
-        foreach (Service::query()->where('is_active', true)->orderBy('sort_order')->get() as $service) {
-            $lines[] = '- ['.$service->getTranslation('name', 'en').']('.Front::url('services/'.$service->slug, 'en').')';
-        }
-        $lines[] = '';
-        $lines[] = '## Arabic';
-        $lines[] = '- [الصفحة الرئيسية]('.Front::url('', 'ar').')';
-
-        return implode("\n", $lines)."\n";
+        return (require database_path('data/llms-txt.php'))(rtrim(Front::url('', 'en'), '/'));
     }
 
     /** key => [[ar, en] title, [ar, en] description] */

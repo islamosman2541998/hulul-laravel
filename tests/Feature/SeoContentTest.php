@@ -7,6 +7,7 @@ use App\Models\Page;
 use App\Models\Project;
 use App\Models\Service;
 use App\Models\SuccessStory;
+use App\Settings\SeoSettings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Once;
@@ -144,6 +145,42 @@ class SeoContentTest extends TestCase
         }
     }
 
+    public function test_llms_txt_lists_the_services_shown_on_the_site_in_both_languages(): void
+    {
+        $this->service('branding');
+        $this->service('strategy')->update(['is_active' => false]);
+        $settings = app(SeoSettings::class);
+        $settings->llms_txt = "# Hulul\n\n## Services\n{services}\n\n### الخدمات\n{services_ar}\n";
+        $settings->save();
+
+        $this->get('/llms.txt')->assertOk()
+            ->assertSee('- [Branding](http://hulul-laravel.test/services/branding): Description', false)
+            ->assertSee('- [الهوية](http://hulul-laravel.test/ar/services/branding): وصف', false)
+            ->assertDontSee('strategy')
+            ->assertDontSee('{services', false);
+    }
+
+    public function test_the_old_llms_txt_becomes_the_new_default_but_a_written_one_is_kept(): void
+    {
+        $this->service('printing');
+        $settings = app(SeoSettings::class);
+        $settings->llms_txt = "# Hulul (حلول)\n\n> Agency.\n\n## Main pages\n- [About Hulul](https://hululeg.com/about)\n\n## Services\n- [CRM Solutions](https://hululeg.com/services/crm)\n";
+        $settings->save();
+
+        (require database_path('migrations/2026_12_30_132446_refresh_llms_txt_services.php'))->up();
+
+        $text = (string) $settings->refresh()->llms_txt;
+        $this->assertStringContainsString("## Services\n{services}\n", $text);
+        $this->assertStringContainsString('- [Client success stories](https://hululeg.com/success-stories)', $text);
+        $this->assertStringNotContainsString('crm', $text);
+        $this->get('/llms.txt')->assertOk()->assertSee('/services/printing): Description', false);
+
+        $settings->llms_txt = "# Our own guide\n- [CRM](https://hululeg.com/services/crm)\n";
+        $settings->save();
+        (require database_path('migrations/2026_12_30_132446_refresh_llms_txt_services.php'))->up();
+        $this->assertSame("# Our own guide\n- [CRM](https://hululeg.com/services/crm)\n", $settings->refresh()->llms_txt);
+    }
+
     private function migrate(): void
     {
         (require database_path(self::MIGRATION))->up();
@@ -153,7 +190,7 @@ class SeoContentTest extends TestCase
     /** @param  array<string, string>  $body */
     private function service(string $slug, array $body = []): Service
     {
-        $names = ['branding' => ['ar' => 'الهوية', 'en' => 'Branding'], 'strategy' => ['ar' => 'الاستراتيجية', 'en' => 'Strategy'], 'digital-marketing' => ['ar' => 'الإعلانات', 'en' => 'Ads']];
+        $names = ['branding' => ['ar' => 'الهوية', 'en' => 'Branding'], 'strategy' => ['ar' => 'الاستراتيجية', 'en' => 'Strategy'], 'digital-marketing' => ['ar' => 'الإعلانات', 'en' => 'Ads'], 'printing' => ['ar' => 'الطباعة', 'en' => 'Printing']];
 
         return Service::query()->create(['slug' => $slug, 'name' => $names[$slug], 'short' => ['ar' => 'وصف', 'en' => 'Description'], 'items' => ['ar' => ['بند'], 'en' => ['Item']], 'body' => $body ?: null]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Service;
 use App\Settings\BrandingSettings;
 use App\Settings\SeoSettings;
 use App\Support\Favicons;
@@ -9,6 +10,7 @@ use App\Support\Front;
 use App\Support\Sitemap;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 /** Files for search engines and browsers (spec 6.1, 6.3): sitemaps, robots.txt, llms.txt, manifest, IndexNow key. */
 class SeoController extends Controller
@@ -42,7 +44,21 @@ class SeoController extends Controller
         $text = app(SeoSettings::class)->llms_txt;
         abort_if(blank($text), 404);
 
-        return response(str_replace("\r", '', $text), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        $text = strtr(str_replace("\r", '', $text), [
+            '{services}' => $this->serviceLines('en'),
+            '{services_ar}' => $this->serviceLines('ar'),
+        ]);
+
+        return response($text, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /** The services shown on the site in one language, one Markdown link a line with its short description. */
+    private function serviceLines(string $locale): string
+    {
+        return Service::query()->visible($locale)->ordered()->get()
+            ->map(fn (Service $service) => '- ['.$service->getTranslation('name', $locale).']('.Front::url('services/'.$service->slug, $locale).'): '
+                .Str::squish(strip_tags($service->getTranslation('short', $locale))))
+            ->join("\n");
     }
 
     public function manifest(): JsonResponse

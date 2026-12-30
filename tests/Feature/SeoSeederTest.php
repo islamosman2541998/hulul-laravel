@@ -49,7 +49,7 @@ class SeoSeederTest extends TestCase
     {
         $about = Page::query()->create(['key' => 'about', 'title' => ['ar' => 'من نحن', 'en' => 'About'],
             'seo_title' => ['ar' => 'عنوان كتبه المدير'], 'is_active' => true]);
-        $service = Service::query()->create(['name' => ['ar' => 'استراتيجية', 'en' => 'Strategy'], 'slug' => 'strategy', 'is_active' => true, 'sort_order' => 1]);
+        $service = Service::query()->create(['name' => ['ar' => 'استراتيجية', 'en' => 'Strategy'], 'short' => ['ar' => 'خطة واضحة', 'en' => 'A clear plan'], 'slug' => 'strategy', 'is_active' => true, 'sort_order' => 1]);
         $other = Service::query()->create(['name' => ['ar' => 'أخرى', 'en' => 'Other'], 'slug' => 'not-listed', 'is_active' => true, 'sort_order' => 2]);
 
         $this->seed(SeoSeeder::class);
@@ -63,7 +63,8 @@ class SeoSeederTest extends TestCase
 
         $seo = app(SeoSettings::class)->refresh();
         $this->assertTrue($seo->indexnow_enabled);
-        $this->assertStringContainsString('services/strategy', (string) $seo->llms_txt);
+        $this->assertStringContainsString("## Services\n{services}\n", (string) $seo->llms_txt);
+        $this->get('/llms.txt')->assertOk()->assertSee('/services/strategy): A clear plan', false);
 
         config(['seo_seed.force' => true]);
         $this->seed(SeoSeeder::class);
