@@ -54,6 +54,18 @@ class Content
         return $others->filter($same)->concat($others->reject($same))->take($n)->values();
     }
 
+    /** Up to $n works filed under this service, in the work page order. */
+    public static function serviceProjects(Service $service, int $n = 6): Collection
+    {
+        return self::projects()->filter(fn (Project $p) => $p->services->contains('id', $service->id))->take($n)->values();
+    }
+
+    /** The questions answered on a service page (FAQs linked to the service in the dashboard). */
+    public static function serviceFaqs(Service $service): Collection
+    {
+        return Faq::query()->visible()->where('service_id', $service->id)->ordered()->get();
+    }
+
     /** What the work viewer shows for one work (spec 4.5), as plain data for JSON. */
     public static function viewerData(Project $p): array
     {

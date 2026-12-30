@@ -15,6 +15,7 @@ use App\Support\Front;
 use App\Support\Uploads;
 use BackedEnum;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -58,6 +59,8 @@ class ServiceResource extends ContentResource
                         ])
                         ->itemLabel(fn (array $state) => $state['t'] ?? null)
                         ->collapsed()->reorderableWithDragAndDrop()->defaultItems(0),
+                    RichEditor::make("body.{$l}")->label(__('admin.services.body'))->helperText(__('admin.services.body_help'))
+                        ->toolbarButtons([['bold', 'italic', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList'], ['undo', 'redo']]),
                 ], ['name', 'short']),
             ]),
             ContentForm::seo('name', 'intro'),

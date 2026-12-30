@@ -221,6 +221,8 @@ return [
         'method' => 'Method',
         'method_t' => 'Step',
         'method_d' => 'Details',
+        'body' => 'About the service (long text)',
+        'body_help' => 'Shown on the service page after the list of what is included. Use H2 and H3 headings and short paragraphs, written the way clients search for the service.',
         'mascot' => 'Mascot',
         'cover' => 'Services section photo',
         'cover_help' => 'Shown in the services section on the home page and /services, at 5:4 (e.g. 1500x1200). When empty, the page header photo is used.',

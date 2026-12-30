@@ -96,6 +96,7 @@ class FrontController extends Controller
 
         return view('front.pages.service', [
             's' => $s, 'i' => $i, 'others' => $list->reject(fn ($o) => $o->id === $s->id)->take(3)->values(),
+            'works' => Content::serviceProjects($s), 'faqs' => Content::serviceFaqs($s),
             'seo' => $seo->schema(Schema::service($s, $seo)), 'active' => 'services',
         ]);
     }

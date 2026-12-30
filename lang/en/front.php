@@ -113,6 +113,8 @@ return array (
       'prev' => 'Previous service',
       'next' => 'Next service',
       'otherAria' => 'Other services',
+      'work' => 'Our work in :p1',
+      'faq' => 'Questions about :p1',
     ),
     'work' => 
     array (
