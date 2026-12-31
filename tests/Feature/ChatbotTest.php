@@ -124,6 +124,8 @@ class ChatbotTest extends TestCase
         $this->assertStringContainsString('الهوية البصرية', $body['system'][0]['text']);
         $this->assertStringContainsString('مواعيد الواتساب', $body['system'][0]['text']);
         $this->assertStringNotContainsString('خدمة مخفية', $body['system'][0]['text']);
+        // the visible services are counted for it, so it never miscounts them
+        $this->assertStringContainsString("Hulul offers exactly 1 services:\n1. الهوية البصرية", $body['system'][0]['text']);
         $this->assertSame([['role' => 'user', 'content' => 'بتعملوا إيه؟']], $body['messages']);
         $this->assertSame('Bearer sk-test-secret-9876', $this->claudeRequests[0]['request']->getHeaderLine('Authorization'));
         $this->assertStringContainsString('server-side-fallback-2026-07-01', $this->claudeRequests[0]['request']->getHeaderLine('anthropic-beta'));

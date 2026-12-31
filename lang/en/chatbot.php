@@ -4,6 +4,7 @@ return [
     'visitor' => 'Visitor',
     'open' => 'Chat with :name',
     'assistant_tag' => "I'm your personal assistant",
+    'open_link' => 'Open link',
     'close' => 'Close the chat',
     'online' => 'Online now',
     'placeholder' => 'Type your question...',

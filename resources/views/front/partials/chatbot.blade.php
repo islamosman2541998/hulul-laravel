@@ -16,6 +16,7 @@
   'typing' => __('chatbot.typing'),
   'network' => __('chatbot.network'),
   'tooFast' => __('chatbot.too_fast'),
+  'openLink' => __('chatbot.open_link'),
   'error' => __('chatbot.error'),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
   <section class="hchat__panel" id="hchat-panel" role="dialog" aria-label="{{ __('chatbot.open', ['name' => $chatName]) }}" hidden>

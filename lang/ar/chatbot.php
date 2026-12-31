@@ -4,6 +4,7 @@ return [
     'visitor' => 'الزائر',
     'open' => 'كلّم :name',
     'assistant_tag' => 'أنا مساعدك الشخصي',
+    'open_link' => 'افتح الرابط',
     'close' => 'اقفل الشات',
     'online' => 'متاح دلوقتي',
     'placeholder' => 'اكتب سؤالك هنا...',

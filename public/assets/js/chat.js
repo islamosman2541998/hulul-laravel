@@ -25,9 +25,11 @@
   // phones typed on an Arabic keyboard
   const latinDigits = (text) => text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 15));
   const escape = (text) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // plain text from the assistant: links become clickable, line breaks stay
+  // plain text from the assistant: [name](url) links show as their name, a bare URL as a short "open link"; line breaks stay
+  const link = (url, label) => `<a href="${url}" target="${url.startsWith(location.origin) ? '_self' : '_blank'}" rel="noopener">${label}</a>`;
   const format = (text) => escape(text)
-    .replace(/https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g, (url) => `<a href="${url}" target="${url.startsWith(location.origin) ? '_self' : '_blank'}" rel="noopener">${url}</a>`)
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s<>"')]+)\)|https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g,
+      (match, label, url) => (url ? link(url, label) : link(match, config.openLink)))
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/\n/g, '<br>');
 

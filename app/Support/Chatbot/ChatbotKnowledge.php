@@ -44,12 +44,7 @@ class ChatbotKnowledge
                 $branch->email ? 'Email: '.$branch->email : null,
                 filled($branch->opening_hours) ? 'Hours: '.self::plain($branch->opening_hours) : null,
             ])))->all()),
-            self::section('Services', Content::services()->map(fn (Service $service) => implode("\n", array_filter([
-                '## '.$service->name.' — '.Front::url('services/'.$service->slug),
-                self::plain($service->short),
-                $service->items ? 'Includes: '.implode('; ', array_map(self::plain(...), $service->items)) : null,
-                self::plain($service->body, 1500),
-            ])))->all()),
+            self::section('Services', self::serviceLines()),
             self::section('Selected work', Content::projects()->map(fn (Project $project) => '- '.implode(' | ', array_filter([
                 $project->title,
                 filled($project->client_name) ? 'Client: '.$project->client_name : null,
@@ -96,6 +91,30 @@ class ChatbotKnowledge
     }
 
     /** @param  list<string>  $lines */
+    /**
+     * The services, counted and named up front so the assistant never has to count them itself, then each in detail.
+     *
+     * @return list<string>
+     */
+    private static function serviceLines(): array
+    {
+        $services = Content::services();
+        if ($services->isEmpty()) {
+            return [];
+        }
+
+        return [
+            'Hulul offers exactly '.$services->count().' services:',
+            ...$services->values()->map(fn (Service $service, int $i) => ($i + 1).'. '.$service->name)->all(),
+            ...$services->map(fn (Service $service) => implode("\n", array_filter([
+                '## '.$service->name.' — '.Front::url('services/'.$service->slug),
+                self::plain($service->short),
+                $service->items ? 'Includes: '.implode('; ', array_map(self::plain(...), $service->items)) : null,
+                self::plain($service->body, 1500),
+            ])))->all(),
+        ];
+    }
+
     private static function section(string $title, array $lines): ?string
     {
         return $lines ? '# '.$title."\n".implode("\n", $lines) : null;

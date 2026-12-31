@@ -27,7 +27,7 @@
 [lang="en"] .hchat__msg { line-height: 1.55; }
 .hchat__msg--bot { align-self: flex-start; background: rgba(248, 250, 252, .07); border-start-start-radius: 6px; }
 .hchat__msg--me { align-self: flex-end; background: #54E0C5; color: #0B0340; font-weight: 400; border-start-end-radius: 6px; }
-.hchat__msg a { color: #54E0C5; text-decoration: underline; text-underline-offset: 2px; direction: ltr; unicode-bidi: isolate; }
+.hchat__msg a { color: #54E0C5; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; unicode-bidi: isolate; }
 .hchat__msg--me a { color: #0B0340; }
 .hchat__msg--error { background: rgba(242, 191, 4, .12); color: #F2BF04; }
 @keyframes hchat-msg { from { opacity: 0; transform: translateY(6px); } }
