@@ -7,6 +7,7 @@ use App\Filament\Support\SettingsBase;
 use App\Settings\GeneralSettings;
 use App\Support\Uploads;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -16,6 +17,8 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageGeneral extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = GeneralSettings::class;
 
     protected static string $langKey = 'general';

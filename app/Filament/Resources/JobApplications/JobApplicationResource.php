@@ -77,11 +77,6 @@ class JobApplicationResource extends Resource
         return false;
     }
 
-    public static function canViewAny(): bool
-    {
-        return auth()->user()?->hasAnyRole(['super_admin', 'editor']) ?? false;
-    }
-
     public static function getNavigationBadge(): ?string
     {
         $count = JobApplication::query()->where('status', 'new')->count();

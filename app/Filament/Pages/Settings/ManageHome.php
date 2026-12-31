@@ -6,6 +6,7 @@ use App\Filament\Support\Lang;
 use App\Filament\Support\SettingsBase;
 use App\Settings\HomeSettings;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -25,6 +26,8 @@ use Filament\Support\Icons\Heroicon;
 /** Home page (spec 7.4): order and show/hide of sections, headings, how many items and which ones, numbers. */
 class ManageHome extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = HomeSettings::class;
 
     protected static string $langKey = 'home';

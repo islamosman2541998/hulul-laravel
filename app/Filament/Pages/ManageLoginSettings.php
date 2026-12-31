@@ -5,6 +5,7 @@ namespace App\Filament\Pages;
 use App\Settings\LoginSettings;
 use App\Support\Uploads;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Slider;
@@ -23,9 +24,11 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use UnitEnum;
 
-/** Spec 7.2: login page background + card, with a live preview. Super Admin only. */
+/** Spec 7.2: login page background + card, with a live preview. Super Admin by default (permission View:ManageLoginSettings). */
 class ManageLoginSettings extends SettingsPage
 {
+    use HasPageShield;
+
     protected static string $settings = LoginSettings::class;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLockClosed;
@@ -52,11 +55,6 @@ class ManageLoginSettings extends SettingsPage
     public function getTitle(): string
     {
         return __('admin.login_settings.title');
-    }
-
-    public static function canAccess(): bool
-    {
-        return (bool) auth()->user()?->hasRole('super_admin');
     }
 
     public function form(Schema $schema): Schema

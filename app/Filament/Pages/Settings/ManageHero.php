@@ -7,6 +7,7 @@ use App\Filament\Support\SettingsBase;
 use App\Settings\HeroSettings;
 use App\Support\HomeImages;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -21,6 +22,8 @@ use Filament\Support\Icons\Heroicon;
 /** The home page slider: slides with an image or a video, texts and buttons, changing by themselves. */
 class ManageHero extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = HeroSettings::class;
 
     protected static string $langKey = 'hero';

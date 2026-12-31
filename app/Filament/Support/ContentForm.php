@@ -108,7 +108,7 @@ class ContentForm
                         CodeEditor::make('marketing_head_script')->label(__('admin.scripts.page_head'))->language(Language::Html),
                         CodeEditor::make('marketing_body_script')->label(__('admin.scripts.page_body'))->language(Language::Html),
                     ])
-                    ->visible(fn () => auth()->user()?->hasRole('super_admin') ?? false)
+                    ->visible(fn () => auth()->user()?->can('View:ManageScripts') ?? false)
                     ->dehydratedWhenHidden(false)] : []),
             ]);
     }

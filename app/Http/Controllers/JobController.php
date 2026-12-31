@@ -119,7 +119,7 @@ class JobController extends Controller
         }
 
         try {
-            User::query()->role(['super_admin', 'editor'])->get()->each(function (User $user) use ($application): void {
+            User::query()->permittedTo('ViewAny:JobApplication')->get()->each(function (User $user) use ($application): void {
                 if (! $user->notify_database) {
                     return;
                 }

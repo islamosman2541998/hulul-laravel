@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\SettingsBase;
 use App\Settings\ScriptsSettings;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\CodeEditor;
 use Filament\Forms\Components\CodeEditor\Enums\Language;
 use Filament\Forms\Components\Toggle;
@@ -14,6 +15,8 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageScripts extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = ScriptsSettings::class;
 
     protected static string $langKey = 'scripts';
@@ -23,11 +26,6 @@ class ManageScripts extends SettingsBase
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCodeBracket;
 
     protected static ?int $navigationSort = 2;
-
-    public static function canAccess(): bool
-    {
-        return auth()->user()?->hasRole('super_admin') ?? false;
-    }
 
     public function form(Schema $schema): Schema
     {

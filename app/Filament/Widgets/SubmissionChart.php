@@ -3,18 +3,16 @@
 namespace App\Filament\Widgets;
 
 use App\Models\FormSubmission;
+use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Widgets\ChartWidget;
 
 class SubmissionChart extends ChartWidget
 {
+    use HasWidgetShield;
+
     protected static ?int $sort = 3;
 
     protected ?string $heading = null;
-
-    public static function canView(): bool
-    {
-        return auth()->user()?->hasAnyRole(['super_admin', 'editor']) ?? false;
-    }
 
     public function getHeading(): string
     {

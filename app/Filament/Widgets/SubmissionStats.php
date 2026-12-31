@@ -4,19 +4,17 @@ namespace App\Filament\Widgets;
 
 use App\Filament\Resources\FormSubmissions\FormSubmissionResource;
 use App\Models\FormSubmission;
+use BezhanSalleh\FilamentShield\Traits\HasWidgetShield;
 use Filament\Widgets\StatsOverviewWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 
 class SubmissionStats extends StatsOverviewWidget
 {
+    use HasWidgetShield;
+
     protected static ?int $sort = 1;
 
     protected ?string $pollingInterval = '30s';
-
-    public static function canView(): bool
-    {
-        return auth()->user()?->hasAnyRole(['super_admin', 'editor']) ?? false;
-    }
 
     protected function getStats(): array
     {

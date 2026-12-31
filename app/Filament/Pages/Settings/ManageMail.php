@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\SettingsBase;
 use App\Settings\MailSettings;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -19,6 +20,8 @@ use Throwable;
 
 class ManageMail extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = MailSettings::class;
 
     protected static string $langKey = 'mail_settings';

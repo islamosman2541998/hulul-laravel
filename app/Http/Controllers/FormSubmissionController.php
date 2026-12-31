@@ -63,7 +63,7 @@ class FormSubmissionController extends Controller
         }
 
         try {
-            User::query()->role(['super_admin', 'editor'])->get()->each(function (User $user) use ($submission): void {
+            User::query()->permittedTo('ViewAny:FormSubmission')->get()->each(function (User $user) use ($submission): void {
                 if (! $user->notify_database) {
                     return;
                 }

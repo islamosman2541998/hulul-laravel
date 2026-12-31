@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use App\Filament\Resources\Users\UserResource;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
 use Filament\Pages\Dashboard;
 use Filament\Widgets\AccountWidget;
@@ -71,8 +72,10 @@ return [
     'super_admin' => [
         'enabled' => true,
         'name' => 'super_admin',
-        'define_via_gate' => false,
-        'intercept_gate' => 'before',
+        'define_via_gate' => true,
+        // 'after': super_admin passes every permission check, but a policy's explicit "no" still holds
+        // (the last active Super Admin, the super_admin role itself: App\Policies\UserPolicy, RolePolicy)
+        'intercept_gate' => 'after',
     ],
 
     /*
@@ -87,7 +90,7 @@ return [
     */
 
     'panel_user' => [
-        'enabled' => true,
+        'enabled' => false,
         'name' => 'panel_user',
     ],
 
@@ -195,7 +198,9 @@ return [
             ],
         ],
         'exclude' => [
-            //
+            // Users and roles are managed by Super Admins only (App\Policies\UserPolicy, RolePolicy), never by a permission.
+            RoleResource::class,
+            UserResource::class,
         ],
     ],
 

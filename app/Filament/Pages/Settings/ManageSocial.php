@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\SettingsBase;
 use App\Settings\SocialSettings;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -15,6 +16,8 @@ use Filament\Support\Icons\Heroicon;
 /** Social links in the header menu and footer, in this order. */
 class ManageSocial extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = SocialSettings::class;
 
     protected static string $langKey = 'social';

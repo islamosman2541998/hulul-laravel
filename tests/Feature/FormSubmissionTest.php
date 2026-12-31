@@ -174,11 +174,10 @@ class FormSubmissionTest extends TestCase
         $this->assertStringContainsString('bad@example.com', $submission->fresh()->mail_error);
     }
 
-    public function test_editor_can_open_submission_in_dashboard(): void
+    public function test_sales_can_open_submission_in_dashboard(): void
     {
-        Role::findOrCreate('editor', 'web');
         $user = User::factory()->create();
-        $user->assignRole('editor');
+        $user->assignRole('sales');
         $submission = FormSubmission::query()->create([
             'form' => 'contact', 'name' => 'Mona', 'email' => 'mona@example.com',
             'phone' => '+201012345678', 'services' => ['other'], 'message' => 'Hello',
@@ -189,7 +188,7 @@ class FormSubmissionTest extends TestCase
         $this->assertSame('read', $submission->fresh()->status);
         $this->get('/admin/form-submissions')->assertOk();
         $this->get('/admin/profile')->assertOk();
-        $this->get('/admin/manage-mail')->assertOk();
+        $this->get('/admin/manage-mail')->assertForbidden();
         $this->get('/admin')->assertOk();
         Livewire::actingAs($user)->test(SubmissionServicesChart::class)->assertOk();
     }

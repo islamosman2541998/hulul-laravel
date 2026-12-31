@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\SettingsBase;
 use App\Settings\TrackingSettings;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -15,6 +16,8 @@ use Filament\Support\Icons\Heroicon;
 
 class ManageTracking extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = TrackingSettings::class;
 
     protected static string $langKey = 'tracking';
@@ -24,11 +27,6 @@ class ManageTracking extends SettingsBase
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static ?int $navigationSort = 1;
-
-    public static function canAccess(): bool
-    {
-        return auth()->user()?->hasRole('super_admin') ?? false;
-    }
 
     public function form(Schema $schema): Schema
     {

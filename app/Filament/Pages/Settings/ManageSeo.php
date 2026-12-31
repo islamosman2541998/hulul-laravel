@@ -8,6 +8,7 @@ use App\Settings\SeoSettings;
 use App\Support\Sitemap;
 use App\Support\Uploads;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Textarea;
@@ -22,6 +23,8 @@ use Illuminate\Support\HtmlString;
 /** Site-wide SEO (spec 6.3, 7.11): titles, default description, organization, verification, robots, IndexNow, llms.txt. */
 class ManageSeo extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = SeoSettings::class;
 
     protected static string $langKey = 'seo';

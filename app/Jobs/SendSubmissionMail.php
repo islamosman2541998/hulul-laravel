@@ -52,7 +52,7 @@ class SendSubmissionMail implements ShouldQueue
             'mail_error' => $failed ? collect($failed)->map(fn ($error, $email) => "$email: $error")->implode("\n") : null,
         ]);
 
-        User::query()->role(['super_admin', 'editor'])->where('notify_email', true)->get()
+        User::query()->permittedTo('ViewAny:FormSubmission')->where('notify_email', true)->get()
             ->each(function (User $user) use ($submission, $recipients): void {
                 if (in_array($user->email, $recipients, true)) {
                     return;

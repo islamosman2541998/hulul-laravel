@@ -65,11 +65,6 @@ class FormSubmissionResource extends Resource
         return false;
     }
 
-    public static function canViewAny(): bool
-    {
-        return auth()->user()?->hasAnyRole(['super_admin', 'editor']) ?? false;
-    }
-
     public static function getNavigationBadge(): ?string
     {
         $count = FormSubmission::query()->where('status', 'new')->count();

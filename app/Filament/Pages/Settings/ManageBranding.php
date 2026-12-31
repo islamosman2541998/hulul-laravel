@@ -7,6 +7,7 @@ use App\Settings\BrandingSettings;
 use App\Support\Favicons;
 use App\Support\Uploads;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\ColorPicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Schemas\Components\Section;
@@ -16,6 +17,8 @@ use Filament\Support\Icons\Heroicon;
 /** Brand files (spec 6.1, 6.2): one square image for every icon, the browser color, the default share image. */
 class ManageBranding extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = BrandingSettings::class;
 
     protected static string $langKey = 'branding';

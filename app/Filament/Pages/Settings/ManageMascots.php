@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Settings;
 use App\Filament\Support\SettingsBase;
 use App\Settings\MascotSettings;
 use BackedEnum;
+use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -13,6 +14,8 @@ use Filament\Support\Icons\Heroicon;
 /** The animated characters of the site: on or off. */
 class ManageMascots extends SettingsBase
 {
+    use HasPageShield;
+
     protected static string $settings = MascotSettings::class;
 
     protected static string $langKey = 'mascots';

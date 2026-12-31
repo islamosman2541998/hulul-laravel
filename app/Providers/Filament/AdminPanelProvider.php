@@ -46,6 +46,8 @@ class AdminPanelProvider extends PanelProvider
             ->path(config('hulul.admin_path'))
             ->login(Login::class)
             ->passwordReset()
+            // every resource needs a policy (app/Policies): a missing one is an error, never open access
+            ->strictAuthorization()
             ->profile(EditProfile::class, isSimple: false)
             ->databaseNotifications(livewireComponent: DatabaseNotifications::class)
             ->databaseNotificationsPollingInterval('30s')

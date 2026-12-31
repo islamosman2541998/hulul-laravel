@@ -15,6 +15,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\HtmlString;
 use Spatie\Activitylog\Models\Activity;
 
@@ -67,7 +68,9 @@ abstract class HistoryPage extends Page implements HasTable
                 TextColumn::make('causer.name')->label(__('admin.history.who'))->placeholder(__('admin.history.system')),
                 TextColumn::make('event')->label(__('admin.history.event'))->badge()
                     ->formatStateUsing(fn (?string $state) => __('admin.history.events.'.$state))
-                    ->color(fn (?string $state) => match ($state) { 'created' => 'success', 'deleted' => 'danger', default => 'info' }),
+                    ->color(fn (?string $state) => match ($state) {
+                        'created' => 'success', 'deleted' => 'danger', default => 'info'
+                    }),
                 TextColumn::make('changes_list')->label(__('admin.history.changes'))
                     ->state(fn (Activity $a) => array_map(fn ($k) => $this->fieldLabel($k), array_keys($this->changed($a))))
                     ->badge()->color('gray')->limitList(4)->expandableLimitedList(),
@@ -83,7 +86,7 @@ abstract class HistoryPage extends Page implements HasTable
                     ->modalSubmitAction(false),
                 Action::make('restore')->label(__('admin.history.restore'))->icon(Heroicon::OutlinedArrowUturnLeft)->color('warning')
                     ->requiresConfirmation()->modalDescription(__('admin.history.restore_confirm'))
-                    ->hidden(fn (Activity $a) => empty($a->properties['attributes']))
+                    ->hidden(fn (Activity $a) => empty($a->properties['attributes']) || ! static::getResource()::canEdit($this->getRecord()))
                     ->action(function (Activity $a) {
                         $record = $this->getRecord();
                         $record->fill(Arr::except($a->properties['attributes'], self::SKIP))->save();
@@ -149,7 +152,7 @@ abstract class HistoryPage extends Page implements HasTable
         }
 
         if (is_string($v) && preg_match('/^\d{4}-\d\d-\d\d[T ]\d\d:\d\d/', $v)) {
-            return \Illuminate\Support\Carbon::parse($v)->timezone(config('app.timezone'))->format('Y-m-d H:i');
+            return Carbon::parse($v)->timezone(config('app.timezone'))->format('Y-m-d H:i');
         }
 
         return is_bool($v) ? ($v ? __('admin.common.yes') : __('admin.common.no')) : (string) $v;
