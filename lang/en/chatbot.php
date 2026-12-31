@@ -9,7 +9,6 @@ return [
     'placeholder' => 'Type your question...',
     'send' => 'Send',
     'typing' => 'typing...',
-    'suggestions' => ['What services do you offer?', 'I want to start a project', 'Where can I see your work?', 'Where are your offices?'],
     'lead_title' => 'Leave your name and number and our team will call you',
     'lead_name' => 'Name',
     'lead_phone' => 'Mobile number',

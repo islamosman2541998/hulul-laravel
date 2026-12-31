@@ -87,7 +87,7 @@
       if (m.lead && i === lastLead && !state.leadDone) log.append(leadForm());
       if (m.whatsapp) log.append(fromTemplate('wa'));
     });
-    chips.hidden = state.items.some((m) => m.role === 'user');
+    chips.hidden = !chips.children.length || state.items.some((m) => m.role === 'user');
     log.scrollTop = log.scrollHeight;
   };
 

@@ -35,6 +35,9 @@ class ChatbotSettings extends Settings
 
     public array $welcome;
 
+    /** Quick questions the visitor can tap under the greeting: ['ar' => [...], 'en' => [...]]. */
+    public array $suggestions;
+
     /** Free text the assistant may answer from, beside the site content (ways of working, policies, answers...). */
     public string $knowledge;
 

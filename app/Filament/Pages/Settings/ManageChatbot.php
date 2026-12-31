@@ -12,6 +12,7 @@ use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -25,7 +26,7 @@ use Illuminate\Support\Str;
 
 /**
  * The site chat assistant: on or off, which AI answers (Claude, ChatGPT or Gemini) with its key and model,
- * the assistant's name and greeting, and extra information it may answer from.
+ * the assistant's name, greeting and quick questions, and extra information it may answer from.
  * Saved keys are never sent back to the browser: an empty key field keeps the saved key.
  */
 class ManageChatbot extends SettingsBase
@@ -55,6 +56,9 @@ class ManageChatbot extends SettingsBase
                 Lang::tabs(fn (string $l) => [
                     TextInput::make("name.{$l}")->label($t('name'))->required()->maxLength(40),
                     Textarea::make("welcome.{$l}")->label($t('welcome'))->required()->rows(2)->maxLength(300),
+                    Repeater::make("suggestions.{$l}")->label($t('suggestions'))->helperText($t('suggestions_help'))
+                        ->simple(TextInput::make('text')->label($t('suggestion'))->required()->maxLength(60))
+                        ->reorderableWithDragAndDrop()->maxItems(8)->defaultItems(0)->addActionLabel($t('suggestion_add')),
                 ], ['name', 'welcome']),
             ]),
             Section::make($t('knowledge'))->description($t('knowledge_help'))->schema([
@@ -107,6 +111,9 @@ class ManageChatbot extends SettingsBase
             unset($data[$provider.'_key_remove']);
         }
         $data['knowledge'] = (string) ($data['knowledge'] ?? '');
+        foreach (['ar', 'en'] as $locale) {
+            $data['suggestions'][$locale] = collect($data['suggestions'][$locale] ?? [])->map(fn ($s) => trim((string) $s))->filter()->values()->all();
+        }
 
         return parent::mutateFormDataBeforeSave($data);
     }

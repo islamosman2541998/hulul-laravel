@@ -17,6 +17,7 @@ use App\Support\Chatbot\Providers\ClaudeProvider;
 use App\Support\Chatbot\Providers\GeminiProvider;
 use App\Support\Chatbot\Providers\OpenAiProvider;
 use Filament\Facades\Filament;
+use Filament\Forms\Components\Repeater;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
@@ -333,5 +334,24 @@ class ChatbotTest extends TestCase
 
         $this->actingAs($admin)->get('/admin/manage-chatbot')->assertOk();
         Livewire::actingAs($admin)->test(ListChatConversations::class)->assertCanSeeTableRecords([$chat]);
+    }
+
+    public function test_the_quick_questions_are_edited_in_the_dashboard_and_show_in_the_chat(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $admin = tap(User::factory()->create())->assignRole(User::SUPER_ADMIN);
+        $this->startPage();
+        $this->enable();
+        $this->get('/ar/start-project')->assertSee('أشوف أعمالكم فين؟');
+
+        $undoRepeaterFake = Repeater::fake();
+        Livewire::actingAs($admin)->test(ManageChatbot::class)
+            ->fillForm(['suggestions' => ['ar' => [['text' => 'عندكم عروض؟'], ['text' => 'خدماتكم إيه؟']], 'en' => [['text' => 'Any offers?']]]])
+            ->call('save')->assertHasNoFormErrors();
+        $undoRepeaterFake();
+
+        $this->assertSame(['عندكم عروض؟', 'خدماتكم إيه؟'], app(ChatbotSettings::class)->suggestions['ar']);
+        $this->get('/ar/start-project')->assertSeeInOrder(['data-chat-chip>عندكم عروض؟', 'data-chat-chip>خدماتكم إيه؟'], false)->assertDontSee('أشوف أعمالكم فين؟');
+        $this->get('/start-project')->assertSee('data-chat-chip>Any offers?', false);
     }
 }

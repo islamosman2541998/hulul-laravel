@@ -3,7 +3,9 @@
 @php($chatbot = app(\App\Support\Chatbot\Chatbot::class))
 @if (! Front::$preview && $chatbot->isReady())
 @php($chatName = $chatbot->name())
-@php($chatWelcome = app(\App\Settings\ChatbotSettings::class)->welcome[$lang] ?? '')
+@php($chatSettings = app(\App\Settings\ChatbotSettings::class))
+@php($chatWelcome = $chatSettings->welcome[$lang] ?? '')
+@php($chatSuggestions = $chatSettings->suggestions[$lang] ?? [])
 <link rel="stylesheet" href="{{ Front::asset('assets/css/chat.css') }}">
 <div class="hchat" data-chat data-config="{{ json_encode([
   'endpoint' => route($lang.'.chat'),
@@ -25,7 +27,7 @@
     </header>
     <div class="hchat__log" data-chat-log aria-live="polite"></div>
     <div class="hchat__chips" data-chat-chips>
-      @foreach (__('chatbot.suggestions') as $suggestion)<button type="button" data-chat-chip>{{ $suggestion }}</button>@endforeach
+      @foreach ($chatSuggestions as $suggestion)<button type="button" data-chat-chip>{{ $suggestion }}</button>@endforeach
     </div>
     <form class="hchat__form" data-chat-form>
       <textarea name="message" rows="1" maxlength="1000" required placeholder="{{ __('chatbot.placeholder') }}" aria-label="{{ __('chatbot.placeholder') }}" dir="auto"></textarea>
