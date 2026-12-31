@@ -518,8 +518,9 @@ html.locked { overflow: hidden; }
 }
 
 /* ---------- WhatsApp ---------- */
-.wa { position: fixed; z-index: 55; left: 24px; bottom: 24px; display: grid; justify-items: start; gap: 10px; }
-[dir="ltr"] .wa { left: auto; right: 24px; justify-items: end; }
+/* items line up on the screen edge the widget sits on, so the mascot stays put when the wider consultation button docks above it */
+.wa { position: fixed; z-index: 55; left: 24px; bottom: 24px; display: grid; justify-items: left; gap: 10px; }
+[dir="ltr"] .wa { left: auto; right: 24px; justify-items: right; }
 .wa__row { display: flex; align-items: center; gap: 10px; flex-direction: row-reverse; }
 [dir="ltr"] .wa__row { flex-direction: row; }
 /* the mascot holding the WhatsApp logo is the button */
