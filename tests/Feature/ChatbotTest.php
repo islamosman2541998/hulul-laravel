@@ -469,4 +469,22 @@ class ChatbotTest extends TestCase
         $this->assertStringContainsString('- مصر | Phones: +20 106 100 1368, +20 106 100 1515 | WhatsApp: +201061001368', $knowledge);
         $this->assertStringContainsString('- السعودية | Phones: +966 56 161 1117 | WhatsApp: +966561611117', $knowledge);
     }
+
+    public function test_the_starter_reference_fills_only_an_empty_knowledge_field(): void
+    {
+        $migration = fn () => (require database_path('settings/2026_12_31_133808_fill_chatbot_knowledge.php'))->up();
+        $settings = app(ChatbotSettings::class);
+
+        $settings->knowledge = 'مواعيد الواتساب من 10 الصبح لـ 6 المسا.';
+        $settings->save();
+        $migration();
+        $this->assertSame('مواعيد الواتساب من 10 الصبح لـ 6 المسا.', app(ChatbotSettings::class)->refresh()->knowledge);
+
+        $settings->knowledge = '';
+        $settings->save();
+        $migration();
+        $knowledge = app(ChatbotSettings::class)->refresh()->knowledge;
+        $this->assertStringContainsString('## إزاي العميل بيوصف احتياجه، وده يبقى أنهي خدمة', $knowledge);
+        $this->assertStringContainsString('"بكام؟"', $knowledge);
+    }
 }
