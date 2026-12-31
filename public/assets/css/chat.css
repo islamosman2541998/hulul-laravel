@@ -69,8 +69,9 @@
 
 @media (max-width: 560px) {
   .hchat { --hc-side: 18px; --hc-bottom: 18px; }
-  .hchat__panel { z-index: 90; inset: 0; width: auto; height: 100dvh; border-radius: 0; }
-  html.hchat-lock, html.hchat-lock body { overflow: hidden; }
+  /* phones: a popup above the mascot, the page still showing around it */
+  .hchat__panel, [dir="ltr"] .hchat__panel { left: 12px; right: 12px; width: auto; bottom: calc(var(--hc-bottom) + 80px); height: min(540px, calc(100dvh - 150px)); border-radius: 20px; }
+  .hchat__log { overscroll-behavior: contain; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hchat__panel, .hchat__msg, .hchat__lead, .hchat__wa, .hchat__typing i { animation: none !important; transition: none !important; }

@@ -152,7 +152,6 @@
     panel.hidden = !open;
     root.classList.toggle('is-open', open);
     openers.forEach((opener) => opener.setAttribute('aria-expanded', String(open)));
-    document.documentElement.classList.toggle('hchat-lock', open && mobile.matches);
     if (open) {
       render();
       if (!mobile.matches) setTimeout(() => input.focus(), 50);
