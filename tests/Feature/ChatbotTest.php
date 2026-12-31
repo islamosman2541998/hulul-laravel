@@ -6,6 +6,7 @@ use App\Filament\Pages\Settings\ManageChatbot;
 use App\Filament\Resources\ChatConversations\Pages\ListChatConversations;
 use App\Filament\Resources\ChatConversations\Pages\ViewChatConversation;
 use App\Jobs\SendSubmissionMail;
+use App\Models\Branch;
 use App\Models\ChatConversation;
 use App\Models\FormSubmission;
 use App\Models\Page;
@@ -84,7 +85,9 @@ class ChatbotTest extends TestCase
     public function test_the_widget_shows_only_when_the_chatbot_is_on_and_its_provider_has_a_key(): void
     {
         $this->startPage();
-        $this->get('/ar/start-project')->assertOk()->assertDontSee('data-chat ', false);
+        Branch::query()->create(['key' => 'eg', 'name' => ['ar' => 'مصر', 'en' => 'Egypt'], 'phones' => ['+201000000000'], 'email' => 'eg@example.com', 'whatsapp' => '+201000000000', 'is_active' => true, 'sort_order' => 1]);
+        $this->get('/ar/start-project')->assertOk()->assertDontSee('data-chat ', false)
+            ->assertDontSee('data-chat-open', false)->assertSee('data-wa-toggle', false);
 
         $this->enable('claude', ['claude_key' => null]);
         $this->get('/ar/start-project')->assertOk()->assertDontSee('data-chat ', false);
@@ -92,6 +95,8 @@ class ChatbotTest extends TestCase
         $this->enable();
         $page = $this->get('/ar/start-project')->assertOk();
         $page->assertSee('data-chat ', false)->assertSee(route('ar.chat'), false)->assertSee('حلول');
+        // the assistant mascot takes the WhatsApp mascot's place and opens the chat
+        $page->assertSee('data-chat-open', false)->assertSee('أنا مساعدك الشخصي')->assertDontSee('data-wa-toggle', false);
         $page->assertDontSee('sk-test-secret-9876');
     }
 

@@ -1,4 +1,5 @@
-{{-- The site chat assistant (on every page once it is switched on in the dashboard). The chat itself lives on the server; chat.js talks to it. --}}
+{{-- The site chat assistant (on every page once it is switched on in the dashboard). The chat itself lives on the server; chat.js talks to it.
+     It opens from the assistant mascot in the footer partial ([data-chat-open]). --}}
 @php($chatbot = app(\App\Support\Chatbot\Chatbot::class))
 @if (! Front::$preview && $chatbot->isReady())
 @php($chatName = $chatbot->name())
@@ -15,10 +16,6 @@
   'tooFast' => __('chatbot.too_fast'),
   'error' => __('chatbot.error'),
 ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) }}">
-  <button class="hchat__launch" type="button" aria-expanded="false" aria-controls="hchat-panel" data-chat-toggle aria-label="{{ __('chatbot.open', ['name' => $chatName]) }}">
-    <img class="hchat__launch-img" src="{{ asset('assets/img/chat-launcher.webp') }}" alt="" width="200" height="178" decoding="async" draggable="false">
-    <svg class="hchat__launch-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
-  </button>
   <section class="hchat__panel" id="hchat-panel" role="dialog" aria-label="{{ __('chatbot.open', ['name' => $chatName]) }}" hidden>
     <header class="hchat__head">
       <img class="hchat__avatar" src="{{ asset('assets/img/mascots/chat-avatar.webp') }}" alt="" width="44" height="44" decoding="async" loading="lazy">

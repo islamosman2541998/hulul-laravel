@@ -27,15 +27,25 @@
      on the home page it flies there as a paper plane on the first scroll (main.js) --}}
 @php($dock = collect(\App\Support\HeroSlides::all($site['company_profile']))->first(fn ($s) => $s['primary_text'] && $s['primary_url']))
 @php($onHome = request()->routeIs('en.home', 'ar.home'))
-@if ($mascots->whatsapp && count($site['branches']))
+{{-- while the chat assistant is on, its mascot takes the WhatsApp mascot's place and opens the chat (chat.js) --}}
+@php($chatbot = app(\App\Support\Chatbot\Chatbot::class))
+@php($chatDock = ! Front::$preview && $chatbot->isReady())
+@php($waDock = ! $chatDock && $mascots->whatsapp && count($site['branches']))
+@if ($chatDock || $waDock)
 <div class="wa" data-wa>
   @if ($dock)<a class="pill fcta" href="{{ $dock['primary_url'] }}" data-track-consultation data-fcta @if ($onHome) hidden @endif>{{ $dock['primary_text'] }}</a>@endif
+  @if ($waDock)
   <div class="wa__menu" id="wa-menu" hidden>
     <p>{{ Front::txt($T['waChoose']) }}</p>
     @foreach ($site['branches'] as $b)<a href="{{ $b['whatsapp'] }}" target="_blank" rel="noopener">{{ $b['name'][$lang] }}</a>@endforeach
   </div>
+  @endif
   <div class="wa__row">
+    @if ($chatDock)
+    <button class="wa__btn wa__btn--chat" type="button" aria-expanded="false" aria-controls="hchat-panel" aria-label="{{ __('chatbot.open', ['name' => $chatbot->name()]) }}" data-chat-open><img class="wa__mascot" src="{{ asset('assets/img/mascots/assistant.webp') }}" alt="" width="229" height="234" decoding="async" draggable="false"><span class="wa__tag" aria-hidden="true">{{ __('chatbot.assistant_tag') }}</span></button>
+    @else
     <button class="wa__btn" type="button" aria-expanded="false" aria-controls="wa-menu" aria-label="{{ $T['waAria'] }}" data-wa-toggle><img class="wa__mascot" src="{{ asset('assets/img/mascots/whatsapp.webp') }}" alt="" width="251" height="300" decoding="async" draggable="false"></button>
+    @endif
   </div>
 </div>
 @elseif ($dock)

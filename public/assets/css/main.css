@@ -527,6 +527,13 @@ html.locked { overflow: hidden; }
 .wa__btn::before { content: ""; position: absolute; z-index: -1; left: 50%; bottom: -4px; width: 70%; height: 12px; border-radius: 50%; background: rgba(0, 0, 0, .45); filter: blur(6px); transform: translateX(-50%); transition: transform .3s var(--ease), opacity .3s; }
 .wa__mascot { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 14px rgba(37, 211, 102, .35)); transform-origin: 50% 100%; transition: transform .35s var(--ease), filter .35s; }
 .wa__btn:hover .wa__mascot, .wa__btn:focus-visible .wa__mascot, .wa__btn[aria-expanded="true"] .wa__mascot { filter: drop-shadow(0 10px 22px rgba(37, 211, 102, .6)); }
+/* while the chat assistant is on, its mascot stands here instead and opens the chat; a speech bubble beside it says who it is */
+.wa__btn--chat { aspect-ratio: 229 / 234; }
+.wa__btn--chat .wa__mascot { filter: drop-shadow(0 6px 14px rgba(84, 224, 197, .35)); }
+.wa__btn--chat:hover .wa__mascot, .wa__btn--chat:focus-visible .wa__mascot, .wa__btn--chat[aria-expanded="true"] .wa__mascot { filter: drop-shadow(0 10px 22px rgba(84, 224, 197, .6)); }
+.wa__tag { position: absolute; inset-inline-end: calc(100% + 10px); top: 26%; padding: 8px 14px; border-radius: 14px; background: var(--text); color: var(--bg); font-size: .85rem; font-weight: 700; line-height: 1.3; white-space: nowrap; box-shadow: 0 12px 28px rgba(3, 0, 24, .4); transition: opacity .25s, transform .25s var(--ease); }
+.wa__tag::after { content: ""; position: absolute; inset-inline-end: -5px; top: 50%; width: 10px; height: 10px; background: inherit; transform: translateY(-50%) rotate(45deg); }
+.wa__btn--chat[aria-expanded="true"] .wa__tag { opacity: 0; transform: scale(.9); pointer-events: none; }
 /* hero consultation button, docked above the WhatsApp mascot (main.js flies it there) */
 .fcta { position: relative; padding: .85em 1.6em; font-size: .95rem; box-shadow: 0 14px 30px rgba(3, 0, 24, .45); will-change: transform; }
 .fcta[hidden] { display: none; }
@@ -732,6 +739,7 @@ a.bcat:hover { color: var(--gold); }
   .wa { left: 18px; bottom: 18px; }
   [dir="ltr"] .wa { right: 18px; }
   .wa__btn { width: 66px; }
+  .wa__tag { padding: 6px 10px; font-size: .78rem; }
   .fcta { font-size: .86rem; padding: .75em 1.25em; }
   .fcta--solo { left: 18px; bottom: 18px; }
   [dir="ltr"] .fcta--solo { right: 18px; }

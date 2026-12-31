@@ -6,7 +6,7 @@
   const config = JSON.parse(root.dataset.config || '{}');
   const $ = (s, el = root) => el.querySelector(s);
   const panel = $('#hchat-panel');
-  const toggle = $('[data-chat-toggle]');
+  const openers = [...document.querySelectorAll('[data-chat-open]')];
   const log = $('[data-chat-log]');
   const chips = $('[data-chat-chips]');
   const form = $('[data-chat-form]');
@@ -144,7 +144,7 @@
   const setOpen = (open) => {
     panel.hidden = !open;
     root.classList.toggle('is-open', open);
-    toggle.setAttribute('aria-expanded', String(open));
+    openers.forEach((opener) => opener.setAttribute('aria-expanded', String(open)));
     document.documentElement.classList.toggle('hchat-lock', open && mobile.matches);
     if (open) {
       render();
@@ -152,10 +152,11 @@
     }
   };
 
-  toggle.addEventListener('click', () => setOpen(panel.hidden));
-  $('[data-chat-close]').addEventListener('click', () => { setOpen(false); toggle.focus(); });
+  const backToOpener = () => openers[0]?.focus();
+  openers.forEach((opener) => opener.addEventListener('click', () => setOpen(panel.hidden)));
+  $('[data-chat-close]').addEventListener('click', () => { setOpen(false); backToOpener(); });
   $('[data-chat-reset]').addEventListener('click', () => { state = blank(); save(); render(); input.focus(); });
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
+  document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !panel.hidden) { setOpen(false); backToOpener(); } });
   chips.addEventListener('click', (event) => { const chip = event.target.closest('[data-chat-chip]'); if (chip) send(chip.textContent); });
   form.addEventListener('submit', (event) => { event.preventDefault(); send(input.value); });
   input.addEventListener('input', grow);

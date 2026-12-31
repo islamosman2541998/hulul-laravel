@@ -3,6 +3,7 @@
 return [
     'visitor' => 'الزائر',
     'open' => 'كلّم :name',
+    'assistant_tag' => 'أنا مساعدك الشخصي',
     'close' => 'اقفل الشات',
     'online' => 'متاح دلوقتي',
     'placeholder' => 'اكتب سؤالك هنا...',

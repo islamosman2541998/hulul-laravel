@@ -591,7 +591,7 @@
 
   /* WhatsApp chooser */
   const wa = $('[data-wa]');
-  if (wa) {
+  if (wa && $('[data-wa-toggle]', wa)) {
     const btn = $('[data-wa-toggle]', wa);
     const list = $('.wa__menu', wa);
     const set = (o) => { list.hidden = !o; btn.setAttribute('aria-expanded', String(o)); };
