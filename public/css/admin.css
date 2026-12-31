@@ -47,3 +47,14 @@
 .dark .hl-quick__item:hover { background: var(--primary-400); color: #0B0340; }
 @media (max-width: 640px) { .hl-quick__list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: .15rem; width: 100%; } }
 .fi-page-dashboard .fi-wi-chart-canvas-ctn { height: 260px; aspect-ratio: auto; }
+
+/* Chat log: one chat with the site assistant as bubbles */
+.hl-chatlog { display: grid; gap: .75rem; }
+.hl-chatlog__msg { max-width: min(80%, 40rem); justify-self: start; padding: .6rem .9rem; border-radius: 1rem; background: var(--gray-100); }
+.hl-chatlog__msg--bot { justify-self: end; background: color-mix(in srgb, var(--primary-500, #54E0C5) 14%, transparent); }
+.hl-chatlog__msg p { margin: 0; white-space: pre-line; line-height: 1.7; }
+.hl-chatlog__who { display: flex; gap: .5rem; align-items: baseline; font-size: .75rem; font-weight: 600; opacity: .7; margin-bottom: .15rem; }
+.hl-chatlog__who time { font-weight: 400; }
+.dark .hl-chatlog__msg { background: rgba(255, 255, 255, .06); }
+.dark .hl-chatlog__msg--bot { background: color-mix(in srgb, var(--primary-500, #54E0C5) 18%, transparent); }
+.hl-chatlog__empty { opacity: .6; }

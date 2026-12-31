@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Models\Service;
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -13,13 +14,20 @@ class StoreSubmissionRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('phone')) {
+            $this->merge(['phone' => Phone::latinDigits($this->input('phone'))]);
+        }
+    }
+
     /** Contact and start-a-project use the same form. Only the name and the phone are required. */
     public function rules(): array
     {
         $shared = [
             'name' => ['required', 'string', 'max:150'],
             'email' => ['nullable', 'email:rfc', 'max:255'],
-            'phone' => ['required', 'string', 'regex:/^[+0-9 ()-]{8,40}$/'],
+            'phone' => ['required', 'string', Phone::RULE],
             'consent' => ['accepted'],
             'website' => ['nullable', 'string', 'max:0'],
             'page_url' => ['nullable', 'url', 'max:2000'],

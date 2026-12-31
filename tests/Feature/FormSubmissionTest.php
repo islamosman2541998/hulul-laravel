@@ -205,4 +205,16 @@ class FormSubmissionTest extends TestCase
         $this->postJson(route('en.contact.submit'), ['_token' => 'tok', 'name' => 'Bot', 'phone' => '+201012345678', 'consent' => '1', 'website' => 'x'])->assertStatus(422);
         $this->assertSame(1, FormSubmission::query()->count());
     }
+
+    public function test_a_phone_typed_on_an_arabic_keyboard_counts_and_a_phone_needs_8_digits(): void
+    {
+        Queue::fake();
+
+        $this->postJson(route('ar.contact.submit'), ['name' => 'منى', 'phone' => '(--- --- --)', 'consent' => '1'])
+            ->assertStatus(422)->assertJsonValidationErrors('phone');
+        $this->postJson(route('ar.contact.submit'), ['name' => 'منى', 'phone' => '+٢٠ ١٠١ ٢٣٤ ٥٦٧٨', 'consent' => '1'])->assertCreated();
+        $this->postJson(route('ar.start.submit'), ['name' => 'سامي', 'phone' => '۰۵۰۰۰۰۰۰۰۰', 'consent' => '1'])->assertCreated();
+
+        $this->assertSame(['+20 101 234 5678', '0500000000'], FormSubmission::query()->orderBy('id')->pluck('phone')->all());
+    }
 }

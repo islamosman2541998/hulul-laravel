@@ -6,9 +6,12 @@ use App\Support\Content;
 use App\Support\Front;
 use App\Support\Icons;
 use App\Support\ResponseCompression;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\AliasLoader;
 use Illuminate\Foundation\Http\Events\RequestHandled;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\MediaLibrary\Conversions\Events\ConversionWillStartEvent;
@@ -37,6 +40,14 @@ class AppServiceProvider extends ServiceProvider
                 ResponseCompression::handle($event->request, $event->response);
             });
         });
+
+        // the site chat has its own counters, so chatting never uses up the contact forms' limit (or the other way round)
+        // a burst limit, and a daily one so a script cannot run up the AI provider bill with new chats
+        RateLimiter::for('chat', fn (Request $request) => [
+            Limit::perMinute(20)->by('chat|'.$request->ip()),
+            Limit::perDay(150)->by('chat-day|'.$request->ip()),
+        ]);
+        RateLimiter::for('chat-lead', fn (Request $request) => Limit::perMinute(5)->by('chat-lead|'.$request->ip()));
 
         // full-page screenshots (1440 x 8000) need more memory than PHP's usual 128M while their sizes are made (spec 4.3)
         Event::listen(ConversionWillStartEvent::class, function () {

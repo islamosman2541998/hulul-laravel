@@ -489,6 +489,7 @@
     if (!input) return true;
     let ok = input.checkValidity();
     if (ok && input.type === 'email' && input.value) ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.value);
+    if (input.type === 'tel') input.value = input.value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 15)); // Arabic keyboard digits
     if (ok && input.type === 'tel' && input.value) ok = input.value.replace(/\D/g, '').length >= 8;
     if (ok && input.type === 'file' && input.files[0]) ok = input.files[0].size <= Number(input.dataset.max || Infinity) && /\.(pdf|docx?)$/i.test(input.files[0].name);
     field.classList.toggle('is-bad', !ok);

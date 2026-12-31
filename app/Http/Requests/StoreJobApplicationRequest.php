@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\Phone;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -17,13 +18,20 @@ class StoreJobApplicationRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('phone')) {
+            $this->merge(['phone' => Phone::latinDigits($this->input('phone'))]);
+        }
+    }
+
     public function rules(): array
     {
         return [
             'vacancy' => ['nullable', 'string', 'max:120'],
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email:rfc', 'max:255'],
-            'phone' => ['required', 'string', 'regex:/^[+0-9 ()-]{8,40}$/'],
+            'phone' => ['required', 'string', Phone::RULE],
             'city' => ['nullable', 'string', 'max:150'],
             'experience_years' => ['nullable', 'integer', 'min:0', 'max:60'],
             'linkedin_url' => ['nullable', 'url:http,https', 'max:500'],

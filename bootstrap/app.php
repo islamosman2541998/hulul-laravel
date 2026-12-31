@@ -20,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->prepend(CanonicalUrl::class);
         // browser protection headers (https only, no framing by other sites, no type guessing, short referrer)
         $middleware->append(SecurityHeaders::class);
+        // the site chat has its own conversation token and rate limit; a page left open past the session (or a dashboard login in another tab) must not break it
+        $middleware->validateCsrfTokens(except: ['chat', 'chat/lead', '*/chat', '*/chat/lead']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\FormSubmissionController;
 use App\Http\Controllers\FrontController;
 use App\Http\Controllers\JobController;
@@ -66,6 +67,8 @@ foreach (Front::LOCALES as $locale) {
             Route::get('jobs', [JobController::class, 'index'])->name('jobs');
             Route::get('jobs/{slug}', [JobController::class, 'show'])->name('job');
             Route::post('jobs/apply', [JobController::class, 'apply'])->middleware('throttle:5,1')->name('jobs.apply');
+            Route::post('chat', [ChatbotController::class, 'message'])->middleware('throttle:chat')->name('chat');
+            Route::post('chat/lead', [ChatbotController::class, 'lead'])->middleware('throttle:chat-lead')->name('chat.lead');
             Route::get('privacy', 'privacy')->name('privacy');
             Route::get('terms', 'terms')->name('terms');
         });

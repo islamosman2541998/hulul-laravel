@@ -13,6 +13,7 @@ return [
     'open' => 'افتح في لوحة التحكم',
     'contact' => 'تواصل معنا',
     'start_project' => 'ابدأ مشروعك',
+    'chatbot' => 'الشات بوت',
     'mail_subject' => 'رسالة جديدة من :name',
     'mail_new_title' => 'رسالة جديدة إلى حلول',
     'mail_form' => 'نوع النموذج',

@@ -48,7 +48,7 @@ return [
     'preferences' => 'Notification preferences',
     'notify_database' => 'Dashboard notifications',
     'notify_email' => 'Email notifications',
-    'forms' => ['contact' => 'Contact', 'start_project' => 'Start a project'],
+    'forms' => ['contact' => 'Contact', 'start_project' => 'Start a project', 'chatbot' => 'Chatbot'],
     'statuses' => ['new' => 'New', 'read' => 'Read', 'replied' => 'Replied', 'closed' => 'Closed'],
     'mail' => ['pending' => 'Pending', 'sent' => 'Sent', 'failed' => 'Failed'],
 ];

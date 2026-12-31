@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\ContentStatus;
+use App\Models\ChatConversation;
 use App\Models\FormSubmission;
 use App\Models\JobApplication;
 use App\Models\Post;
@@ -54,6 +55,9 @@ Artisan::command('submissions:anonymize-ip', function () {
         ->whereNotNull('ip')->where('created_at', '<', now()->subDays($days))
         ->update(['ip' => null]);
     $count += JobApplication::withTrashed()
+        ->whereNotNull('ip')->where('created_at', '<', now()->subDays($days))
+        ->update(['ip' => null]);
+    $count += ChatConversation::query()
         ->whereNotNull('ip')->where('created_at', '<', now()->subDays($days))
         ->update(['ip' => null]);
     $this->info("Anonymized {$count} submission IP address(es).");

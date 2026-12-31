@@ -65,6 +65,7 @@ gtag('consent','default',{
 @if ($tracking->cookie_banner_enabled && ! Front::$preview)
 @include('front.partials.cookie-consent')
 @endif
+@include('front.partials.chatbot')
 <script>window.hululTrackingConfig={{ \Illuminate\Support\Js::from([
   'active' => $marketingAllowed,
   'consentRequired' => $tracking->cookie_banner_enabled,

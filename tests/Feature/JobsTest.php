@@ -150,6 +150,7 @@ class JobsTest extends TestCase
             ['cv' => $this->cv('cv.exe', 10, 'application/x-msdownload')],
             ['cv' => $this->cv('cv.pdf', 6000)],
             ['linkedin_url' => 'not a link'],
+            ['phone' => '(--- --- --)'],
             ['consent' => null],
         ] as $bad) {
             $this->post(route('en.jobs.apply'), array_filter($this->form($bad), fn ($v) => $v !== null), ['Accept' => 'application/json'])
@@ -231,5 +232,15 @@ class JobsTest extends TestCase
         Livewire::test(ViewJobApplication::class, ['record' => $application->id])
             ->callAction('cv')
             ->assertFileDownloaded('Mona CV.pdf');
+    }
+
+    public function test_a_phone_typed_on_an_arabic_keyboard_counts(): void
+    {
+        Storage::fake('local');
+        Queue::fake();
+
+        $this->post(route('ar.jobs.apply'), $this->form(['phone' => '٠١٠١٢٣٤٥٦٧٨']), ['Accept' => 'application/json'])->assertCreated();
+
+        $this->assertSame('01012345678', JobApplication::sole()->phone);
     }
 }

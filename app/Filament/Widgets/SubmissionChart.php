@@ -24,7 +24,7 @@ class SubmissionChart extends ChartWidget
         $days = collect(range(6, 0))->map(fn ($offset) => today()->subDays($offset));
         $counts = FormSubmission::query()->where('created_at', '>=', today()->subDays(6))
             ->get(['form', 'created_at'])->groupBy(fn (FormSubmission $submission) => $submission->created_at->format('Y-m-d'));
-        $colors = ['contact' => '#54E0C5', 'start_project' => '#F2BF04'];
+        $colors = ['contact' => '#54E0C5', 'start_project' => '#F2BF04', 'chatbot' => '#A78BFA'];
 
         return [
             'labels' => $days->map(fn ($day) => $day->locale(app()->getLocale())->format('j/n'))->all(),

@@ -48,7 +48,7 @@ return [
     'preferences' => 'تفضيلات التنبيهات',
     'notify_database' => 'تنبيهات لوحة التحكم',
     'notify_email' => 'تنبيهات البريد الإلكتروني',
-    'forms' => ['contact' => 'تواصل معنا', 'start_project' => 'ابدأ مشروعك'],
+    'forms' => ['contact' => 'تواصل معنا', 'start_project' => 'ابدأ مشروعك', 'chatbot' => 'الشات بوت'],
     'statuses' => ['new' => 'جديدة', 'read' => 'مقروءة', 'replied' => 'تم الرد', 'closed' => 'مغلقة'],
     'mail' => ['pending' => 'قيد الإرسال', 'sent' => 'أُرسل', 'failed' => 'فشل'],
 ];

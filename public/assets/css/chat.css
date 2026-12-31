@@ -1,0 +1,93 @@
+/* Hulul site chat assistant (resources/views/front/partials/chatbot.blade.php + assets/js/chat.js) */
+.hchat { --hc-side: 24px; --hc-bottom: 24px; font-family: var(--font, system-ui, sans-serif); }
+.hchat [hidden] { display: none !important; }
+
+/* launcher: on the back-to-top side, above it while it shows */
+.hchat__launch { position: fixed; z-index: 56; right: var(--hc-side); bottom: var(--hc-bottom); width: 62px; height: 62px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 30% 25%, #2a1a9c, #0F0552 70%); box-shadow: 0 0 0 2px rgba(84, 224, 197, .55), 0 14px 30px rgba(3, 0, 24, .5); display: grid; place-items: center; overflow: hidden;
+  transition: bottom .45s var(--ease, ease), transform .3s var(--ease, ease), box-shadow .3s; }
+[dir="ltr"] .hchat__launch { right: auto; left: var(--hc-side); }
+.totop.is-on ~ .hchat .hchat__launch { bottom: calc(var(--hc-bottom) + 64px); }
+.hchat__launch:hover, .hchat__launch:focus-visible { transform: translateY(-3px) scale(1.04); box-shadow: 0 0 0 2px #54E0C5, 0 18px 36px rgba(3, 0, 24, .55); outline: none; }
+.hchat__launch::after { content: ""; position: absolute; top: 6px; right: 6px; width: 12px; height: 12px; border-radius: 50%; background: #54E0C5; box-shadow: 0 0 0 2px #0F0552; animation: hchat-pulse 2.4s infinite; }
+.hchat__launch-img { width: 100%; height: 100%; object-fit: cover; transform: translateY(4px) scale(1.06); transition: opacity .2s, transform .3s; }
+.hchat__launch-x { position: absolute; width: 26px; height: 26px; fill: none; stroke: #F8FAFC; stroke-width: 2.2; stroke-linecap: round; opacity: 0; transform: rotate(-90deg); transition: opacity .2s, transform .3s; }
+.hchat.is-open .hchat__launch-img { opacity: 0; transform: scale(.6); }
+.hchat.is-open .hchat__launch-x { opacity: 1; transform: none; }
+.hchat.is-open .hchat__launch::after { display: none; }
+@keyframes hchat-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.25); opacity: .65; } }
+
+/* panel */
+.hchat__panel { position: fixed; z-index: 61; right: var(--hc-side); bottom: calc(var(--hc-bottom) + 76px); width: min(380px, calc(100vw - 32px)); height: min(600px, calc(100dvh - 140px));
+  display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; color: #F8FAFC;
+  background: linear-gradient(180deg, #160a6e 0%, #0B0340 38%); box-shadow: 0 0 0 1px rgba(248, 250, 252, .12), 0 30px 60px rgba(3, 0, 24, .6);
+  transform-origin: bottom right; animation: hchat-in .28s var(--ease, ease); }
+[dir="ltr"] .hchat__panel { right: auto; left: var(--hc-side); transform-origin: bottom left; }
+.totop.is-on ~ .hchat .hchat__panel { bottom: calc(var(--hc-bottom) + 140px); height: min(600px, calc(100dvh - 204px)); }
+@keyframes hchat-in { from { opacity: 0; transform: translateY(12px) scale(.97); } }
+
+.hchat__head { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid rgba(248, 250, 252, .1); }
+.hchat__avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; background: #0F0552; box-shadow: 0 0 0 2px rgba(84, 224, 197, .5); }
+.hchat__who { flex: 1; display: grid; line-height: 1.3; min-width: 0; }
+.hchat__who strong { font-weight: 700; font-size: 1.02rem; }
+.hchat__who span { display: inline-flex; align-items: center; gap: 6px; font-size: .78rem; color: rgba(248, 250, 252, .64); }
+.hchat__who i { width: 8px; height: 8px; border-radius: 50%; background: #54E0C5; }
+.hchat__icon { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: rgba(248, 250, 252, .7); display: grid; place-items: center; cursor: pointer; transition: background-color .2s, color .2s; }
+.hchat__icon:hover, .hchat__icon:focus-visible { background: rgba(248, 250, 252, .08); color: #F8FAFC; outline: none; }
+.hchat__icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.hchat__log { flex: 1; overflow-y: auto; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 10px; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(248, 250, 252, .2) transparent; }
+.hchat__msg { max-width: 86%; padding: 9px 13px; border-radius: 16px; font-size: .95rem; line-height: 1.7; white-space: normal; overflow-wrap: anywhere; animation: hchat-msg .25s var(--ease, ease); }
+[lang="en"] .hchat__msg { line-height: 1.55; }
+.hchat__msg--bot { align-self: flex-start; background: rgba(248, 250, 252, .07); border-start-start-radius: 6px; }
+.hchat__msg--me { align-self: flex-end; background: #54E0C5; color: #0B0340; font-weight: 400; border-start-end-radius: 6px; }
+.hchat__msg a { color: #54E0C5; text-decoration: underline; text-underline-offset: 2px; direction: ltr; unicode-bidi: isolate; }
+.hchat__msg--me a { color: #0B0340; }
+.hchat__msg--error { background: rgba(242, 191, 4, .12); color: #F2BF04; }
+@keyframes hchat-msg { from { opacity: 0; transform: translateY(6px); } }
+.hchat__typing { align-self: flex-start; display: inline-flex; gap: 5px; padding: 13px 15px; border-radius: 16px; border-start-start-radius: 6px; background: rgba(248, 250, 252, .07); }
+.hchat__typing i { width: 7px; height: 7px; border-radius: 50%; background: rgba(248, 250, 252, .6); animation: hchat-dot 1.2s infinite; }
+.hchat__typing i:nth-child(2) { animation-delay: .15s; }
+.hchat__typing i:nth-child(3) { animation-delay: .3s; }
+@keyframes hchat-dot { 0%, 60%, 100% { transform: none; opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+.hchat__chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 14px 10px; }
+.hchat__chips button { border: 1px solid rgba(84, 224, 197, .45); background: transparent; color: #F8FAFC; border-radius: 999px; padding: 5px 12px; font: inherit; font-size: .84rem; cursor: pointer; transition: background-color .2s, color .2s; }
+.hchat__chips button:hover, .hchat__chips button:focus-visible { background: #54E0C5; color: #0B0340; outline: none; }
+
+.hchat__form { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid rgba(248, 250, 252, .1); }
+.hchat__form textarea { flex: 1; resize: none; overflow-y: hidden; max-height: 120px; min-height: 44px; padding: 11px 14px; border: 1px solid rgba(248, 250, 252, .14); border-radius: 14px; background: rgba(248, 250, 252, .05); color: #F8FAFC; font: inherit; font-size: .95rem; line-height: 1.45; }
+.hchat__form textarea::placeholder { color: rgba(248, 250, 252, .45); }
+.hchat__form textarea:focus { outline: none; border-color: #54E0C5; }
+.hchat__form button { flex: none; width: 44px; height: 44px; border: 0; border-radius: 14px; background: #F2BF04; color: #0B0340; display: grid; place-items: center; cursor: pointer; transition: transform .2s, opacity .2s; }
+.hchat__form button:disabled { opacity: .45; cursor: default; }
+.hchat__form button:not(:disabled):hover { transform: translateY(-2px); }
+.hchat__form button svg { width: 20px; height: 20px; fill: currentColor; }
+[dir="rtl"] .hchat__form button svg { transform: scaleX(-1); }
+
+/* name and phone form, WhatsApp buttons (inside the chat) */
+.hchat__lead, .hchat__wa { align-self: stretch; display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: rgba(84, 224, 197, .08); box-shadow: inset 0 0 0 1px rgba(84, 224, 197, .3); animation: hchat-msg .25s var(--ease, ease); }
+.hchat__lead p, .hchat__wa p { margin: 0; font-size: .88rem; font-weight: 400; }
+.hchat__lead input { width: 100%; min-height: 42px; padding: 8px 12px; border: 1px solid rgba(248, 250, 252, .16); border-radius: 12px; background: rgba(11, 3, 64, .6); color: #F8FAFC; font: inherit; font-size: .92rem; }
+.hchat__lead input:focus { outline: none; border-color: #54E0C5; }
+.hchat__lead input[aria-invalid="true"] { border-color: #F2BF04; }
+.hchat__lead button { min-height: 42px; border: 0; border-radius: 12px; background: #54E0C5; color: #0B0340; font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; }
+.hchat__lead button:disabled { opacity: .6; cursor: default; }
+.hchat__lead small { font-size: .74rem; color: rgba(248, 250, 252, .6); line-height: 1.5; }
+.hchat__lead small a { color: inherit; }
+.hchat__hp { position: absolute !important; width: 1px !important; height: 1px !important; opacity: 0; pointer-events: none; }
+.hchat__wa a { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 14px; border-radius: 12px; background: #25D366; color: #06321a; font-weight: 700; font-size: .92rem; text-decoration: none; transition: transform .2s; }
+.hchat__wa a:hover { transform: translateY(-2px); }
+.hchat__wa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+
+@media (max-width: 560px) {
+  .hchat { --hc-side: 18px; --hc-bottom: 18px; }
+  .hchat__launch { width: 56px; height: 56px; }
+  .totop.is-on ~ .hchat .hchat__launch { bottom: calc(var(--hc-bottom) + 58px); }
+  .hchat__panel, .totop.is-on ~ .hchat .hchat__panel { z-index: 90; inset: 0; width: auto; height: 100dvh; border-radius: 0; }
+  .hchat.is-open .hchat__launch { display: none; }
+  html.hchat-lock, html.hchat-lock body { overflow: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hchat__launch, .hchat__panel, .hchat__msg, .hchat__lead, .hchat__wa, .hchat__launch::after, .hchat__typing i { animation: none !important; transition: none !important; }
+}

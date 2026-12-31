@@ -136,7 +136,7 @@ class FormSubmissionResource extends Resource
                 TextColumn::make('created_at')->label(__('submissions.date'))->dateTime()->sortable(),
             ])
             ->filters([
-                SelectFilter::make('form')->label(__('submissions.form'))->options(['contact' => __('submissions.forms.contact'), 'start_project' => __('submissions.forms.start_project')]),
+                SelectFilter::make('form')->label(__('submissions.form'))->options(['contact' => __('submissions.forms.contact'), 'start_project' => __('submissions.forms.start_project'), 'chatbot' => __('submissions.forms.chatbot')]),
                 SelectFilter::make('status')->label(__('submissions.status'))->options(self::statuses()),
                 SelectFilter::make('locale')->label(__('submissions.locale'))->options(['ar' => 'العربية', 'en' => 'English']),
                 SelectFilter::make('service')->label(__('submissions.services'))

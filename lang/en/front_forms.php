@@ -13,6 +13,7 @@ return [
     'open' => 'Open in dashboard',
     'contact' => 'Contact us',
     'start_project' => 'Start a project',
+    'chatbot' => 'Chatbot',
     'mail_subject' => 'New message from :name',
     'mail_new_title' => 'New message for Hulul',
     'mail_form' => 'Form',
