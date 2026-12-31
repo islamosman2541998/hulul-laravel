@@ -88,7 +88,8 @@ class RedirectResource extends Resource
                 TextColumn::make('hits')->label($t('hits'))->numeric()->sortable(),
                 TextColumn::make('last_hit_at')->label($t('last_hit'))->since()->sortable()->placeholder('—'),
                 TextColumn::make('note')->label($t('note'))->toggleable(isToggledHiddenByDefault: true),
-                ToggleColumn::make('is_active')->label(__('admin.common.is_active')),
+                ToggleColumn::make('is_active')->label(__('admin.common.is_active'))
+                    ->disabled(fn (Redirect $record) => ! (auth()->user()?->can('update', $record) ?? false)),
             ])
             ->filters([
                 SelectFilter::make('status')->label($t('status'))->options([301 => '301', 302 => '302']),

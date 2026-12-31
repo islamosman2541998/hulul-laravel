@@ -5,11 +5,16 @@ namespace Tests\Feature;
 use App\Filament\Pages\Settings\ManageHome;
 use App\Filament\Pages\Settings\ManageMail;
 use App\Filament\Resources\Branches\Pages\BranchHistory;
+use App\Filament\Resources\Faqs\Pages\ListFaqs;
+use App\Filament\Resources\FormSubmissions\Pages\ListFormSubmissions;
+use App\Filament\Resources\NotFoundLogs\Pages\ManageNotFoundLogs;
 use App\Filament\Resources\Users\Pages\CreateUser;
 use App\Filament\Resources\Users\Pages\EditUser;
 use App\Models\Branch;
+use App\Models\Faq;
 use App\Models\FormSubmission;
 use App\Models\JobApplication;
+use App\Models\NotFoundLog;
 use App\Models\Post;
 use App\Models\Redirect;
 use App\Models\User;
@@ -17,6 +22,7 @@ use App\Models\Vacancy;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
+use Filament\Pages\Dashboard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use LogicException;
@@ -285,5 +291,101 @@ class DashboardAccessTest extends TestCase
             ->assertActionHidden(TestAction::make('restore')->table($firstVersion));
         Livewire::actingAs($this->userWithRole('editor'))->test(BranchHistory::class, ['record' => $branch->id])
             ->assertActionVisible(TestAction::make('restore')->table($firstVersion));
+    }
+
+    /** @return array<string, array{string}> */
+    public static function roles(): array
+    {
+        return array_combine(User::ROLES, array_map(fn (string $role) => [$role], User::ROLES));
+    }
+
+    /** Every resource and page of the panel, for every default role: open exactly when the role has its permission. */
+    #[DataProvider('roles')]
+    public function test_every_dashboard_page_follows_the_role_permissions(string $roleName): void
+    {
+        $this->actingAs($this->userWithRole($roleName));
+        $role = Role::findByName($roleName);
+        $isSuperAdmin = $roleName === User::SUPER_ADMIN;
+        $panel = Filament::getPanel('admin');
+        $checked = 0;
+
+        foreach ($panel->getResources() as $resource) {
+            $model = class_basename($resource::getModel());
+            $allowed = $isSuperAdmin || (! in_array($model, ['User', 'Role'], true) && $role->hasPermissionTo("ViewAny:{$model}"));
+            $this->get($resource::getUrl('index'))->assertStatus($allowed ? 200 : 403);
+            $checked++;
+        }
+        foreach ($panel->getPages() as $page) {
+            $allowed = $page === Dashboard::class || $isSuperAdmin || $role->hasPermissionTo('View:'.class_basename($page));
+            $this->get($page::getUrl())->assertStatus($allowed ? 200 : 403);
+            $checked++;
+        }
+
+        $this->assertGreaterThan(25, $checked);
+    }
+
+    private function viewOnlyUser(string ...$models): User
+    {
+        $permissions = collect($models)->flatMap(fn (string $model) => ["ViewAny:{$model}", "View:{$model}"])->all();
+        Role::create(['name' => 'viewer', 'guard_name' => 'web'])->syncPermissions($permissions);
+
+        return $this->userWithRole('viewer');
+    }
+
+    public function test_table_switches_need_the_edit_permission(): void
+    {
+        $faq = Faq::create(['question' => ['en' => 'Question?'], 'answer' => ['en' => 'Answer'], 'is_active' => true]);
+
+        Livewire::actingAs($this->viewOnlyUser('Faq'))->test(ListFaqs::class)
+            ->call('updateTableColumnState', 'is_active', (string) $faq->getKey(), false);
+        $this->assertTrue($faq->fresh()->is_active);
+
+        Livewire::actingAs($this->userWithRole('editor'))->test(ListFaqs::class)
+            ->call('updateTableColumnState', 'is_active', (string) $faq->getKey(), false);
+        $this->assertFalse($faq->fresh()->is_active);
+    }
+
+    public function test_undo_delete_needs_the_restore_permission(): void
+    {
+        $faq = Faq::create(['question' => ['en' => 'Question?'], 'answer' => ['en' => 'Answer']]);
+        $faq->delete();
+
+        Livewire::actingAs($this->viewOnlyUser('Faq'))->test(ListFaqs::class)->call('undoDelete', [$faq->getKey()]);
+        $this->assertSoftDeleted($faq);
+
+        Livewire::actingAs($this->userWithRole('editor'))->test(ListFaqs::class)->call('undoDelete', [$faq->getKey()]);
+        $this->assertNotSoftDeleted($faq);
+    }
+
+    public function test_submission_actions_need_the_edit_permission(): void
+    {
+        $submission = FormSubmission::query()->create([
+            'form' => 'contact', 'name' => 'Mona', 'email' => 'mona@example.com', 'phone' => '+201012345678',
+            'services' => ['other'], 'message' => 'Hello', 'locale' => 'en', 'consent_at' => now(),
+        ]);
+
+        Livewire::actingAs($this->viewOnlyUser('FormSubmission'))->test(ListFormSubmissions::class)
+            ->assertActionHidden(TestAction::make('star')->table($submission))
+            ->assertActionHidden(TestAction::make('status')->table($submission))
+            ->callAction(TestAction::make('mark_read')->table()->bulk(), ['records' => [$submission->getKey()]]);
+        $this->assertFalse($submission->fresh()->is_starred);
+        $this->assertSame('new', $submission->fresh()->status);
+
+        Livewire::actingAs($this->userWithRole('sales'))->test(ListFormSubmissions::class)
+            ->callAction(TestAction::make('star')->table($submission))
+            ->assertHasNoActionErrors();
+        $this->assertTrue($submission->fresh()->is_starred);
+    }
+
+    public function test_turning_a_404_into_a_redirect_needs_the_redirect_permission(): void
+    {
+        $log = NotFoundLog::create(['path' => 'lost-page', 'hits' => 1, 'last_seen_at' => now()]);
+        $logsOnly = Role::create(['name' => 'logs only', 'guard_name' => 'web']);
+        $logsOnly->syncPermissions(['ViewAny:NotFoundLog', 'View:NotFoundLog', 'Delete:NotFoundLog']);
+
+        Livewire::actingAs($this->userWithRole('logs only'))->test(ManageNotFoundLogs::class)
+            ->assertActionHidden(TestAction::make('redirect')->table($log));
+        Livewire::actingAs($this->userWithRole('seo'))->test(ManageNotFoundLogs::class)
+            ->assertActionVisible(TestAction::make('redirect')->table($log));
     }
 }

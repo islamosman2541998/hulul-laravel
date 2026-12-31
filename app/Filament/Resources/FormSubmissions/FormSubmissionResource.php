@@ -160,13 +160,13 @@ class FormSubmissionResource extends Resource
             ->recordActions([
                 ViewAction::make(), EditAction::make(),
                 Action::make('star')->label(fn (FormSubmission $record) => $record->is_starred ? __('submissions.unstar') : __('submissions.star'))
-                    ->icon(Heroicon::OutlinedStar)->action(fn (FormSubmission $record) => $record->update(['is_starred' => ! $record->is_starred])),
-                Action::make('status')->label(__('submissions.change_status'))->icon(Heroicon::OutlinedPencilSquare)
+                    ->icon(Heroicon::OutlinedStar)->authorize('update')->action(fn (FormSubmission $record) => $record->update(['is_starred' => ! $record->is_starred])),
+                Action::make('status')->label(__('submissions.change_status'))->icon(Heroicon::OutlinedPencilSquare)->authorize('update')
                     ->schema([Select::make('status')->options(self::statuses())->required()])
                     ->fillForm(fn (FormSubmission $record) => ['status' => $record->status])
                     ->action(fn (FormSubmission $record, array $data) => $record->update(['status' => $data['status']])),
                 Action::make('resend')->label(__('submissions.resend'))->icon(Heroicon::OutlinedArrowPath)
-                    ->visible(fn (FormSubmission $record) => $record->mail_status === 'failed')
+                    ->visible(fn (FormSubmission $record) => $record->mail_status === 'failed')->authorize('update')
                     ->action(function (FormSubmission $record): void {
                         $record->update(['mail_status' => 'pending', 'mail_error' => null]);
                         SendSubmissionMail::dispatch($record->id);
@@ -174,13 +174,13 @@ class FormSubmissionResource extends Resource
                     }),
             ])
             ->toolbarActions([BulkActionGroup::make([
-                BulkAction::make('mark_read')->label(__('submissions.mark_read'))
+                BulkAction::make('mark_read')->label(__('submissions.mark_read'))->authorizeIndividualRecords('update')
                     ->action(fn (Collection $records) => $records->each(fn (FormSubmission $record) => $record->update(['status' => 'read', 'read_at' => now(), 'read_by' => auth()->id()])))
                     ->deselectRecordsAfterCompletion(),
-                BulkAction::make('mark_unread')->label(__('submissions.mark_unread'))
+                BulkAction::make('mark_unread')->label(__('submissions.mark_unread'))->authorizeIndividualRecords('update')
                     ->action(fn (Collection $records) => $records->each(fn (FormSubmission $record) => $record->update(['status' => 'new', 'read_at' => null, 'read_by' => null])))
                     ->deselectRecordsAfterCompletion(),
-                BulkAction::make('archive')->label(__('submissions.archive'))
+                BulkAction::make('archive')->label(__('submissions.archive'))->authorizeIndividualRecords('update')
                     ->action(fn (Collection $records) => $records->each(fn (FormSubmission $record) => $record->update(['status' => 'closed'])))
                     ->deselectRecordsAfterCompletion(),
                 DeleteBulkAction::make(),

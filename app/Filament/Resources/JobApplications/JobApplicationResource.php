@@ -213,13 +213,13 @@ class JobApplicationResource extends Resource
                 ViewAction::make(), EditAction::make(),
                 self::downloadCvAction(),
                 Action::make('star')->label(fn (JobApplication $record) => $record->is_starred ? __('submissions.unstar') : __('submissions.star'))
-                    ->icon(Heroicon::OutlinedStar)->action(fn (JobApplication $record) => $record->update(['is_starred' => ! $record->is_starred])),
-                Action::make('status')->label(__('jobs.applications.change_status'))->icon(Heroicon::OutlinedPencilSquare)
+                    ->icon(Heroicon::OutlinedStar)->authorize('update')->action(fn (JobApplication $record) => $record->update(['is_starred' => ! $record->is_starred])),
+                Action::make('status')->label(__('jobs.applications.change_status'))->icon(Heroicon::OutlinedPencilSquare)->authorize('update')
                     ->schema([Select::make('status')->options(self::statuses())->required()])
                     ->fillForm(fn (JobApplication $record) => ['status' => $record->status])
                     ->action(fn (JobApplication $record, array $data) => $record->update(['status' => $data['status']])),
                 Action::make('resend')->label(__('submissions.resend'))->icon(Heroicon::OutlinedArrowPath)
-                    ->visible(fn (JobApplication $record) => $record->mail_status === 'failed')
+                    ->visible(fn (JobApplication $record) => $record->mail_status === 'failed')->authorize('update')
                     ->action(function (JobApplication $record): void {
                         $record->update(['mail_status' => 'pending', 'mail_error' => null]);
                         SendJobApplicationMail::dispatch($record->id);
@@ -227,7 +227,7 @@ class JobApplicationResource extends Resource
                     }),
             ])
             ->toolbarActions([BulkActionGroup::make([
-                BulkAction::make('set_status')->label(__('jobs.applications.change_status'))->icon(Heroicon::OutlinedPencilSquare)
+                BulkAction::make('set_status')->label(__('jobs.applications.change_status'))->icon(Heroicon::OutlinedPencilSquare)->authorizeIndividualRecords('update')
                     ->schema([Select::make('status')->options(self::statuses())->required()])
                     ->action(fn (Collection $records, array $data) => $records->each(fn (JobApplication $record) => $record->update(['status' => $data['status']])))
                     ->deselectRecordsAfterCompletion(),

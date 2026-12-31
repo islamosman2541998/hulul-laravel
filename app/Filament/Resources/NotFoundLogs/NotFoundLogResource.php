@@ -77,6 +77,7 @@ class NotFoundLogResource extends Resource
             ])
             ->recordActions([
                 Action::make('redirect')->label($t('make_redirect'))->icon(Heroicon::OutlinedArrowUturnRight)->color('primary')
+                    ->authorize(fn (NotFoundLog $record) => (auth()->user()?->can('create', Redirect::class) ?? false) && auth()->user()->can('delete', $record))
                     ->modalHeading(fn (NotFoundLog $r) => $t('make_redirect').': '."\u{2066}/".$r->path."\u{2069}")
                     ->schema([
                         TextInput::make('to_path')->label(__('admin.redirects.to'))->helperText(__('admin.redirects.to_help'))

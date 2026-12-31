@@ -134,6 +134,7 @@ class ContentTable
     {
         return ToggleColumn::make($column)
             ->label($label)
+            ->disabled(fn (Model $record) => ! (auth()->user()?->can('update', $record) ?? false))
             ->afterStateUpdated(fn () => Notification::make()->success()->title(__('filament-actions::edit.single.notifications.saved.title'))->duration(2500)->send())
             ->sortable()
             ->toggleable();
