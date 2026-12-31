@@ -1,9 +1,13 @@
 <?php
 
 declare(strict_types=1);
+use App\Filament\Pages\Dashboard;
 use App\Filament\Resources\Users\UserResource;
+use App\Filament\Widgets\ContentStats;
+use App\Filament\Widgets\JobStats;
+use App\Filament\Widgets\QuickActions;
+use App\Filament\Widgets\RecentApplications;
 use BezhanSalleh\FilamentShield\Resources\Roles\RoleResource;
-use Filament\Pages\Dashboard;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
 
@@ -240,6 +244,11 @@ return [
         'exclude' => [
             AccountWidget::class,
             FilamentInfoWidget::class,
+            // shown by the permissions of the sections they link to (canView in each widget), not by a widget permission
+            QuickActions::class,
+            JobStats::class,
+            RecentApplications::class,
+            ContentStats::class,
         ],
     ],
 

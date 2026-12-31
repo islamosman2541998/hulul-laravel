@@ -25,3 +25,25 @@
 .fi-fo-text-input:has(input.fi-revealable) .fi-input-wrp-suffix { padding: 0; }
 .fi-fo-text-input:has(input.fi-revealable) .fi-input-wrp-actions { height: 100%; }
 .fi-fo-text-input:has(input.fi-revealable) .fi-input-wrp-actions .fi-icon-btn { margin: 0; width: 2.75rem; height: 100%; min-height: 2.25rem; cursor: pointer; }
+
+/* dashboard home */
+.fi-page-dashboard .fi-header-subheading { color: var(--gray-500); font-size: .9rem; }
+.fi-page-dashboard .fi-wi-stats-overview-stat { transition: border-color .2s, box-shadow .2s, transform .2s; }
+.fi-page-dashboard a.fi-wi-stats-overview-stat:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(11, 3, 64, .35); }
+.fi-page-dashboard .fi-wi-stats-overview-stat-value { font-size: 2rem; letter-spacing: -.01em; }
+.fi-page-dashboard .fi-wi-stats-overview > .fi-section-header, .fi-page-dashboard .fi-wi-stats-overview-header { margin-bottom: .25rem; }
+.fi-page-dashboard .fi-ta-row { cursor: pointer; }
+
+/* quick add bar */
+.hl-quick__bar { display: flex; align-items: center; gap: .75rem 1rem; flex-wrap: wrap; padding: .85rem 1rem; border-radius: 1rem; background: #fff; box-shadow: 0 0 0 1px rgba(11, 3, 64, .06); }
+.hl-quick__title { font-size: .85rem; font-weight: 700; color: var(--gray-500); white-space: nowrap; }
+.hl-quick__list { display: flex; flex-wrap: wrap; gap: .5rem; }
+.hl-quick__item { display: inline-flex; align-items: center; gap: .45rem; height: 2.4rem; padding: 0 .95rem; border-radius: 999px; font-size: .85rem; font-weight: 600; color: var(--gray-800); background: var(--gray-50); box-shadow: inset 0 0 0 1px var(--gray-200); transition: background-color .2s, box-shadow .2s, color .2s; white-space: nowrap; }
+.hl-quick__item:hover { background: var(--primary-400); color: #0B0340; box-shadow: inset 0 0 0 1px var(--primary-500); }
+.hl-quick__icon { width: 1.15rem; height: 1.15rem; color: var(--primary-600); transition: color .2s; }
+.hl-quick__item:hover .hl-quick__icon { color: #0B0340; }
+.dark .hl-quick__bar { background: rgba(255, 255, 255, .03); box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+.dark .hl-quick__item { color: var(--gray-100); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.dark .hl-quick__item:hover { background: var(--primary-400); color: #0B0340; }
+@media (max-width: 640px) { .hl-quick__list { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: .15rem; width: 100%; } }
+.fi-page-dashboard .fi-wi-chart-canvas-ctn { height: 260px; aspect-ratio: auto; }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Settings\ManageHome;
 use App\Filament\Pages\Settings\ManageMail;
 use App\Filament\Resources\Branches\Pages\BranchHistory;
@@ -22,7 +23,6 @@ use App\Models\Vacancy;
 use BezhanSalleh\FilamentShield\Facades\FilamentShield;
 use Filament\Actions\Testing\TestAction;
 use Filament\Facades\Filament;
-use Filament\Pages\Dashboard;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use LogicException;
