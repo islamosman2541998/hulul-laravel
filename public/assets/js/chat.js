@@ -25,11 +25,16 @@
   // phones typed on an Arabic keyboard
   const latinDigits = (text) => text.replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 15));
   const escape = (text) => text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // plain text from the assistant: [name](url) links show as their name, a bare URL as a short "open link"; line breaks stay
+  // plain text from the assistant: [name](url) links show as their name, a bare URL as a short "open link",
+  // and a phone number becomes a call link kept left to right (in an Arabic line its digit groups would show reversed); line breaks stay
   const link = (url, label) => `<a href="${url}" target="${url.startsWith(location.origin) ? '_self' : '_blank'}" rel="noopener">${label}</a>`;
   const format = (text) => escape(text)
-    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s<>"')]+)\)|https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]/g,
-      (match, label, url) => (url ? link(url, label) : link(match, config.openLink)))
+    .replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s<>"')]+)\)|https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]]|(?:\+|\b0)\d[\d \-]{6,}\d/g,
+      (match, label, url) => {
+        if (url) return link(url, label);
+        if (/^https?:/.test(match)) return link(match, config.openLink);
+        return `<a href="tel:${match.replace(/[^\d+]/g, '')}" dir="ltr">${match}</a>`;
+      })
     .replace(/\*\*(.+?)\*\*/g, '$1')
     .replace(/\n/g, '<br>');
 

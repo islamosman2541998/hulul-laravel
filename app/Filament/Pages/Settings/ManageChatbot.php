@@ -7,6 +7,7 @@ use App\Filament\Support\SettingsBase;
 use App\Settings\ChatbotSettings;
 use App\Support\Chatbot\Chatbot;
 use App\Support\Chatbot\ChatbotException;
+use App\Support\Chatbot\ModelCatalog;
 use BackedEnum;
 use BezhanSalleh\FilamentShield\Traits\HasPageShield;
 use Filament\Actions\Action;
@@ -41,6 +42,9 @@ class ManageChatbot extends SettingsBase
 
     protected static ?int $navigationSort = 14;
 
+    /** @var array<string, array{models: array<string, array{label: string, free: bool}>, error: ?string}> this request's model lists, by provider and key */
+    private array $catalogs = [];
+
     public function form(Schema $schema): Schema
     {
         $t = fn (string $k, array $r = []) => __('admin.chatbot.'.$k, $r);
@@ -73,16 +77,32 @@ class ManageChatbot extends SettingsBase
         $saved = app(ChatbotSettings::class)->keyFor($provider);
         $isActive = fn (Get $get) => $get('provider') === $provider;
 
-        $model = $provider === 'claude'
-            ? Select::make('claude_model')->options(collect(ChatbotSettings::CLAUDE_MODELS)->mapWithKeys(fn (string $m) => [$m => $t('claude_models.'.$m)])->all())->selectablePlaceholder(false)
-            : TextInput::make($provider.'_model')->maxLength(80)->placeholder($t('model_placeholder_'.$provider))->helperText($t('model_help'));
+        // the provider's own list for the key in the form (typed or saved), newest first; the chosen model always stays in it
+        $model = Select::make($provider.'_model')->searchable()->native(false)
+            ->options(function (Get $get) use ($provider, $t): array {
+                $options = collect($this->catalog($provider, $get)['models'])
+                    ->map(fn (array $m, string $id) => $m['label'].($m['label'] !== $id ? ' ('.$id.')' : '').($m['free'] ? ' · '.$t('model_free') : ''))
+                    ->all();
+                $current = (string) $get($provider.'_model');
+
+                return $current !== '' && ! isset($options[$current]) ? [$current => $current] + $options : $options;
+            })
+            ->helperText(function (Get $get) use ($provider, $t): string {
+                $catalog = $this->catalog($provider, $get);
+
+                return match (true) {
+                    $catalog['error'] !== null => $t('models_failed', ['error' => Str::limit($catalog['error'], 200)]),
+                    $catalog['models'] === [] => $t('models_need_key'),
+                    default => $t('models_note_'.$provider),
+                };
+            });
 
         return Section::make($t('providers.'.$provider))
             ->description(fn (Get $get) => $isActive($get) ? $t('active') : null)
             ->collapsible()->collapsed(fn (Get $get) => ! $isActive($get))
             ->columns(2)
             ->schema([
-                TextInput::make($provider.'_key')->label($t('api_key'))->password()->revealable()->autocomplete('new-password')
+                TextInput::make($provider.'_key')->label($t('api_key'))->password()->revealable()->autocomplete('new-password')->live(onBlur: true)
                     ->maxLength(500)
                     ->placeholder($saved ? $t('key_saved', ['end' => Str::substr($saved, -4)]) : null)
                     ->helperText($saved ? $t('key_keep') : $t('key_help_'.$provider))
@@ -90,6 +110,26 @@ class ManageChatbot extends SettingsBase
                 $model->label($t('model'))->required(fn (Get $get) => $get('enabled') && $isActive($get)),
                 Checkbox::make($provider.'_key_remove')->label($t('key_remove'))->visible((bool) $saved),
             ]);
+    }
+
+    /**
+     * The models the provider offers to the key in the form now: the typed key, else the saved one unless it is being removed.
+     *
+     * @return array{models: array<string, array{label: string, free: bool}>, error: ?string}
+     */
+    private function catalog(string $provider, Get $get): array
+    {
+        $typed = trim((string) $get($provider.'_key'));
+        $key = $typed !== '' ? $typed : ($get($provider.'_key_remove') ? null : app(ChatbotSettings::class)->keyFor($provider));
+        if (blank($key)) {
+            return ['models' => [], 'error' => null];
+        }
+
+        return $this->catalogs[$provider.':'.hash('sha256', $key)] ??= rescue(
+            fn () => ['models' => app(ModelCatalog::class)->models($provider, $key), 'error' => null],
+            fn (\Throwable $e) => ['models' => [], 'error' => $e instanceof ChatbotException ? $e->getMessage() : 'unexpected error'],
+            report: fn (\Throwable $e) => ! $e instanceof ChatbotException,
+        );
     }
 
     protected function mutateFormDataBeforeFill(array $data): array

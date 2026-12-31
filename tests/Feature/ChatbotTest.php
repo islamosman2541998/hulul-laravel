@@ -13,15 +13,20 @@ use App\Models\Page;
 use App\Models\Service;
 use App\Models\User;
 use App\Settings\ChatbotSettings;
+use App\Support\Chatbot\Chatbot;
+use App\Support\Chatbot\ChatbotKnowledge;
+use App\Support\Chatbot\ModelCatalog;
 use App\Support\Chatbot\Providers\ClaudeProvider;
 use App\Support\Chatbot\Providers\GeminiProvider;
 use App\Support\Chatbot\Providers\OpenAiProvider;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Promise\Create;
 use GuzzleHttp\Psr7\Response as PsrResponse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
@@ -38,6 +43,44 @@ class ChatbotTest extends TestCase
 
     /** @var list<array{request: RequestInterface}> requests the Claude provider sent */
     private array $claudeRequests = [];
+
+    /** @var int calls to Anthropic's model list */
+    private int $claudeModelCalls = 0;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // the dashboard's model dropdowns read each provider's model list: never the real services
+        Http::preventStrayRequests();
+        Http::fake([
+            ModelCatalog::OPENAI_MODELS => fn (HttpRequest $request) => $request->hasHeader('Authorization', 'Bearer sk-wrong')
+                ? Http::response(['error' => ['message' => 'Incorrect API key provided']], 401)
+                : Http::response(['data' => [
+                    ['id' => 'gpt-5-mini', 'created' => 200], ['id' => 'gpt-5.5', 'created' => 300],
+                    ['id' => 'whisper-1', 'created' => 100], ['id' => 'dall-e-3', 'created' => 100], ['id' => 'gpt-4o-realtime-preview', 'created' => 250],
+                ]]),
+            'generativelanguage.googleapis.com/v1beta/models?*' => Http::response(['models' => [
+                ['name' => 'models/gemini-3.5-flash-lite', 'displayName' => 'Gemini 3.5 Flash-Lite', 'supportedGenerationMethods' => ['generateContent', 'countTokens']],
+                ['name' => 'models/gemini-3.1-pro-preview', 'displayName' => 'Gemini 3.1 Pro Preview', 'supportedGenerationMethods' => ['generateContent']],
+                ['name' => 'models/gemma-4-27b-it', 'displayName' => 'Gemma 4 27B', 'supportedGenerationMethods' => ['generateContent']],
+                ['name' => 'models/gemini-embedding-001', 'displayName' => 'Gemini Embedding', 'supportedGenerationMethods' => ['embedContent']],
+                ['name' => 'models/gemini-3.5-flash-image', 'displayName' => 'Nano Banana', 'supportedGenerationMethods' => ['generateContent']],
+                ['name' => 'models/lyria-4', 'displayName' => 'Lyria 4', 'supportedGenerationMethods' => ['generateContent']],
+            ]]),
+        ]);
+        $this->app->bind(ModelCatalog::class, fn () => new ModelCatalog(new GuzzleClient(['handler' => HandlerStack::create(function () {
+            $this->claudeModelCalls++;
+
+            return Create::promiseFor(new PsrResponse(200, ['Content-Type' => 'application/json'], json_encode([
+                'data' => [
+                    ['type' => 'model', 'id' => 'claude-opus-5-6', 'display_name' => 'Claude Opus 5.6', 'created_at' => '2026-11-01T00:00:00Z'],
+                    ['type' => 'model', 'id' => 'claude-haiku-5-5', 'display_name' => 'Claude Haiku 5.5', 'created_at' => '2026-10-01T00:00:00Z'],
+                ],
+                'has_more' => false, 'first_id' => 'claude-opus-5-6', 'last_id' => 'claude-haiku-5-5',
+            ])));
+        })])));
+    }
 
     private function enable(string $provider = 'claude', array $values = []): ChatbotSettings
     {
@@ -355,5 +398,75 @@ class ChatbotTest extends TestCase
         $this->assertSame(['عندكم عروض؟', 'خدماتكم إيه؟'], app(ChatbotSettings::class)->suggestions['ar']);
         $this->get('/ar/start-project')->assertSeeInOrder(['data-chat-chip>عندكم عروض؟', 'data-chat-chip>خدماتكم إيه؟'], false)->assertDontSee('أشوف أعمالكم فين؟');
         $this->get('/start-project')->assertSee('data-chat-chip>Any offers?', false);
+    }
+
+    public function test_each_provider_offers_its_chat_models_in_a_dropdown_and_says_which_are_free(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $admin = tap(User::factory()->create())->assignRole(User::SUPER_ADMIN);
+        $this->enable('claude', ['openai_key' => 'sk-openai', 'gemini_key' => 'gm-key']);
+
+        $page = Livewire::actingAs($admin)->test(ManageChatbot::class)
+            ->assertSee('Every Claude model is paid per use')->assertSee('free daily quota', false);
+        $page->assertFormFieldExists('claude_model', function (Select $select): bool {
+            $this->assertSame(['claude-opus-5-6' => 'Claude Opus 5.6 (claude-opus-5-6)', 'claude-haiku-5-5' => 'Claude Haiku 5.5 (claude-haiku-5-5)'], $select->getOptions());
+
+            return true;
+        });
+        $page->assertFormFieldExists('openai_model', function (Select $select): bool {
+            // chat models only, newest first
+            $this->assertSame(['gpt-5.5', 'gpt-5-mini'], array_keys($select->getOptions()));
+
+            return true;
+        });
+        $page->assertFormFieldExists('gemini_model', function (Select $select): bool {
+            $this->assertSame([
+                'gemini-3.5-flash-lite' => 'Gemini 3.5 Flash-Lite (gemini-3.5-flash-lite) · free tier',
+                'gemini-3.1-pro-preview' => 'Gemini 3.1 Pro Preview (gemini-3.1-pro-preview)',
+                'gemma-4-27b-it' => 'Gemma 4 27B (gemma-4-27b-it) · free tier',
+            ], $select->getOptions());
+
+            return true;
+        });
+
+        // the lists are kept, not fetched again on every click
+        Livewire::actingAs($admin)->test(ManageChatbot::class);
+        $this->assertSame(1, $this->claudeModelCalls);
+        Http::assertSentCount(2);
+
+        $page->fillForm(['gemini_model' => 'gemma-4-27b-it'])->call('save')->assertHasNoFormErrors();
+        $this->assertSame('gemma-4-27b-it', app(ChatbotSettings::class)->gemini_model);
+    }
+
+    public function test_the_model_dropdown_asks_for_a_key_first_and_says_when_the_key_is_refused(): void
+    {
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $admin = tap(User::factory()->create())->assignRole(User::SUPER_ADMIN);
+        $this->enable();
+
+        Livewire::actingAs($admin)->test(ManageChatbot::class)
+            ->assertFormFieldExists('openai_model', fn (Select $select) => $select->getOptions() === [])
+            ->assertSee('Type the API key first')
+            ->fillForm(['openai_key' => 'sk-wrong'])
+            ->assertFormFieldExists('openai_model', fn (Select $select) => $select->getOptions() === [])
+            ->assertSee('Incorrect API key provided');
+    }
+
+    public function test_common_egyptian_slips_in_a_reply_are_corrected(): void
+    {
+        $this->assertSame('تحب أوضحلك تفاصيل خدمة معينة؟ حابب أعرفك أكتر.', Chatbot::parse('حبك أوضحلك تفاصيل خدمة معينة؟ حببني أعرفك أكتر.')['text']);
+        $this->assertSame('الشغل محبوك.', Chatbot::parse('الشغل محبوك.')['text']);
+    }
+
+    public function test_the_assistant_knows_every_office_number_and_its_whatsapp(): void
+    {
+        app()->setLocale('ar');
+        Branch::query()->create(['key' => 'eg', 'name' => ['ar' => 'مصر', 'en' => 'Egypt'], 'phones' => ['+20 106 100 1368', '+20 106 100 1515'], 'whatsapp' => '+20 106 100 1368', 'is_active' => true, 'sort_order' => 1]);
+        Branch::query()->create(['key' => 'sa', 'name' => ['ar' => 'السعودية', 'en' => 'Saudi Arabia'], 'phones' => ['+966 56 161 1117'], 'whatsapp' => '966561611117', 'is_active' => true, 'sort_order' => 2]);
+
+        $knowledge = ChatbotKnowledge::build();
+
+        $this->assertStringContainsString('- مصر | Phones: +20 106 100 1368, +20 106 100 1515 | WhatsApp: +201061001368', $knowledge);
+        $this->assertStringContainsString('- السعودية | Phones: +966 56 161 1117 | WhatsApp: +966561611117', $knowledge);
     }
 }

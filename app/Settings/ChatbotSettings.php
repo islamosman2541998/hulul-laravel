@@ -12,8 +12,6 @@ class ChatbotSettings extends Settings
 {
     public const PROVIDERS = ['claude', 'openai', 'gemini'];
 
-    public const CLAUDE_MODELS = ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5'];
-
     public bool $enabled;
 
     /** One of PROVIDERS. */

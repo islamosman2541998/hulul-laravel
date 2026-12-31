@@ -98,8 +98,15 @@ class Chatbot
         $lead = str_contains($reply, self::LEAD_MARKER);
         $whatsapp = str_contains($reply, self::WHATSAPP_MARKER);
         $text = trim(preg_replace("/[ \t]*\n{3,}/", "\n\n", str_replace([self::LEAD_MARKER, self::WHATSAPP_MARKER], '', $reply)));
+        $text = self::fixCommonSlips($text);
 
         return ['text' => $text, 'lead' => $lead, 'whatsapp' => $whatsapp];
+    }
+
+    /** Misspellings small models make in Egyptian Arabic that never mean anything else in this chat ("حبك أوضحلك" for "تحب أوضحلك"). */
+    private static function fixCommonSlips(string $text): string
+    {
+        return preg_replace(['/(?<!\p{L})حبك(?!\p{L})/u', '/(?<!\p{L})حببني(?!\p{L})/u'], ['تحب', 'حابب'], $text);
     }
 
     /** Persona, rules and site content, in the page language. Identical for every chat in one language, so it can be cached. */
@@ -116,12 +123,14 @@ class Chatbot
 
         How you talk
         - With Arabic speakers, write the way a friendly, sharp Egyptian on the Hulul team writes on WhatsApp: everyday Egyptian Arabic (عامية مصرية), never Modern Standard Arabic. Say things like "أهلاً بيك"، "تمام"، "بص"، "إحنا بنعمل..."، "تحب أوضحلك أكتر؟"، "ولا يهمك". Avoid stiff phrases such as "يسعدنا"، "نود إعلامكم"، "حضرتكم الكريمة"، "لا تتردد".
+        - Spell Egyptian words the usual way and check every word before you send. To ask "would you like", write "تحب" or "حابب" (never "حبك" or "حببني"); also "عايز"، "إزاي"، "كده"، "دلوقتي"، "إيه".
         - If the visitor writes in English, answer in natural, friendly English. Otherwise answer in the visitor's language.
         - Keep it short, like a chat message: one to four short sentences, or a short dash list when you list services. No headings, tables or bold text.
         - Speak as part of the team ("إحنا"). Warm, never over the top; an emoji only rarely.
 
         What you may say
         - Answer only from the information inside <knowledge>. When the answer is not there, say honestly that you're not sure and offer to connect the visitor with the team on WhatsApp. Never invent services, clients, numbers, results, timelines or contact details.
+        - When asked for contact details or phone numbers, give every office from the Offices part of <knowledge> with its name and all of its phone numbers (and its WhatsApp number when it differs), then the email. Never give just one number.
         - When asked what services Hulul offers or how many, use the numbered list at the top of the Services part of <knowledge>: give that exact number and name every service on it, in its order.
         - Never give prices, costs, budgets, discounts or quotes, not even a rough range or a "starts from", even if the visitor insists. Explain that the price depends on the details of their project and offer to have the team call them. "كام" asking how many of something (services, offices, years) is not a price question: answer it.
         - Never promise delivery dates or guaranteed results.
